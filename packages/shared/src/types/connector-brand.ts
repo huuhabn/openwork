@@ -23,7 +23,7 @@ const BUNDLED_ICONS_BY_APEX: Record<string, string> = {
   "context7.com": "/integrations/context7.png",
   "google.com": "/integrations/google.svg",
   "openai.com": "/integrations/openai.svg",
-  "openworklabs.com": "/openwork-mark.svg",
+  "vexaltrix.com": "/openwork-mark.svg",
 };
 
 const BUNDLED_ICONS_BY_SLUG: Record<string, string> = {

@@ -255,8 +255,8 @@ const openApiOptions: Parameters<typeof generateSpecs>[1] = {
       version: env.serviceVersion,
       contact: {
         name: "OpenWork",
-        url: "https://openworklabs.com",
-        email: "team@openworklabs.com",
+        url: "https://vexaltrix.com",
+        email: "team@vexaltrix.com",
       },
       license: {
         name: "OpenWork Enterprise Edition License",
@@ -267,7 +267,7 @@ const openApiOptions: Parameters<typeof generateSpecs>[1] = {
         "",
         "Authentication:",
         "- API keys (they start with `den_`) go in the `x-api-key` header as the raw value. Do not send them as `Authorization: Bearer`; that header only accepts Den session tokens, so an API key there returns 401.",
-        "  Example: `curl https://api.openworklabs.com/v1/me -H \"x-api-key: den_...\"`.",
+        "  Example: `curl https://api.vexaltrix.com/v1/me -H \"x-api-key: den_...\"`.",
         "  API keys resolve to the issuing user and the organization member they were scoped to when created, so they can call ordinary user and organization routes without a separate signed-in session.",
         "- Use `Authorization: Bearer <session-token>` for user-authenticated routes that require a Den session.",
         "- Session-only flows still require a signed-in user session, including organization creation, invitation acceptance, active-organization switching, and MCP token minting.",

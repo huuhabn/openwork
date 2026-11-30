@@ -11,11 +11,8 @@ import { normalizeConfiguredPublicApiBaseUrl } from "./request-url.js"
 import { resolveDenServiceVersion } from "./service-version.js"
 import { denApiAppVersion } from "./version.js"
 import { z } from "zod"
-import { resolveArtifactStorageConfig } from "./mcp-app-storage/config.js"
 import { readFreeInferenceConfig } from "@saas/shared/types/den/inference"
-import { readWorkbotFreeGrantSecret } from "@openwork/free-auto/node"
 import { parseFeatureEnvironment } from "@saas/shared/features"
-import { partitionConfigSecretEnvAllowlist } from "./config-blobs/env-secrets.js"
 
 const EnvSchema = z.object({
   DATABASE_URL: z.string().min(1).optional(),
@@ -542,21 +539,7 @@ for (const problem of featureEnvironment.problems) {
 const corsHandledByEdge = parseBooleanFlag(parsed.DEN_CORS_HANDLED_BY_EDGE ?? "false")
 const openworkWebEnabled = parseBooleanFlag(parsed.DEN_OPENWORK_WEB_ENABLED ?? "false")
 
-const configSecretEnvAllowlist = partitionConfigSecretEnvAllowlist(splitCsv(parsed.DEN_CONFIG_BLOB_SECRET_ENV_ALLOWLIST))
-for (const { entry, problem } of configSecretEnvAllowlist.ignored) {
-  console.warn(`[config-blobs] DEN_CONFIG_BLOB_SECRET_ENV_ALLOWLIST entry "${entry}" is ignored: ${problem}`)
-}
-
 const devMode = (parsed.OPENWORK_DEV_MODE ?? "0").trim() === "1"
-const artifactStorage = resolveArtifactStorageConfig({
-  backend: parsed.DEN_ARTIFACT_STORAGE_BACKEND,
-  localDir: parsed.DEN_ARTIFACT_STORAGE_LOCAL_DIR,
-  celldUrl: parsed.DEN_ARTIFACT_STORAGE_CELLD_URL,
-  celldToken: parsed.DEN_ARTIFACT_STORAGE_CELLD_TOKEN,
-  maxBytes: parsed.DEN_ARTIFACT_STORAGE_MAX_BYTES,
-  maxRows: parsed.DEN_ARTIFACT_STORAGE_MAX_ROWS,
-  devMode,
-})
 const port = Number(parsed.PORT ?? "8790")
 const botIdProtectionEnabled = (parsed.DEN_BOTID_PROTECTION_ENABLED ?? "0").trim() === "1"
 const maintenanceToken = optionalString(parsed.DEN_MAINTENANCE_TOKEN)
@@ -690,9 +673,6 @@ export const env = {
   devMode,
   botIdProtectionEnabled,
   allowPrivateMcpUrls,
-  configBlobs: {
-    secretEnvAllowlist: configSecretEnvAllowlist.allowed,
-  },
   maintenanceToken,
   headlessRunnerCallbackToken,
   agentEvaluationApiKey: optionalString(parsed.DEN_AGENT_EVALUATION_API_KEY),
@@ -701,7 +681,6 @@ export const env = {
   planGatingEnabled,
   generatedArtifactViewsEnabled,
   appMcpServersEnabled,
-  artifactStorage,
   scimMaintenanceIntervalMs: Number(parsed.SCIM_MAINTENANCE_INTERVAL_MS ?? "300000"),
   lifecycleEmails: {
     enabled: parsed.LIFECYCLE_EMAILS_ENABLED?.trim() === "1",
@@ -866,11 +845,10 @@ export const env = {
   openworkWebEnabled,
   workspaceCreateLimit: {
     limit: parsed.DEN_WORKSPACE_CREATE_LIMIT,
-    contact: optionalString(parsed.DEN_WORKSPACE_CREATE_LIMIT_CONTACT) ?? "mailto:team@openworklabs.com",
+    contact: optionalString(parsed.DEN_WORKSPACE_CREATE_LIMIT_CONTACT) ?? "mailto:team@vexaltrix.com",
   },
   openaiSafety: { webhookSecret: optionalString(parsed.OPENAI_SAFETY_WEBHOOK_SECRET), readKey: optionalString(parsed.OPENAI_SAFETY_READ_KEY) },
   inferenceFree: readFreeInferenceConfig(process.env),
-  workbotFreeGrantSecret: readWorkbotFreeGrantSecret(process.env),
   inferenceProxyBaseUrl: optionalString(parsed.GATEWAY_PROXY_BASE_URL) ?? "http://127.0.0.1:8791",
   modelsPublicBaseUrl: gatewayDeployment.modelsPublicBaseUrl ?? optionalString(parsed.GATEWAY_PROXY_BASE_URL) ?? "http://127.0.0.1:8791",
   gatewayEnabled: gatewayDeployment.enabled,

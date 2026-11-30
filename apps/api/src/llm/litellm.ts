@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import { classifyLiteLlmAuthError, type LiteLlmAuthErrorReason } from "@saas/shared/gateway-catalog"
-import { createInferenceEgressFetch, validateInferenceUrl } from "@openwork-ee/gateway-upstreams"
+import { createInferenceEgressFetch, validateInferenceUrl } from "./gateway-upstreams.js"
 import type { ModelsDevProvider } from "./models-dev.js"
 import { matchTrueFoundryModel as matchCatalogModel } from "./truefoundry-models.js"
 

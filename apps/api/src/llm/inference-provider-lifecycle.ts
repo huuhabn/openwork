@@ -3,7 +3,7 @@ import { GatewayApiKeyTable, GatewayKeyTable, GatewayCredentialSetTable, Gateway
 import { parseGatewayProviderSecret } from "@saas/shared/types/den/gateway"
 import { db } from "../db.js"
 import { isLiteLlmProviderId, isTrueFoundryProviderId } from "@saas/shared/gateway-catalog"
-import { createInferenceEgressFetch, logoutAwsSso } from "@openwork-ee/gateway-upstreams"
+import { createInferenceEgressFetch, logoutAwsSso } from "./gateway-upstreams.js"
 import { revokeGoogleToken } from "./inference-provider-google-oauth.js"
 import { providerMemberSignInMethod, providerMemberSignInScope, sameMemberSignInConfiguration, sameMemberSignInScope } from "./gateway-member-sign-in.js"
 

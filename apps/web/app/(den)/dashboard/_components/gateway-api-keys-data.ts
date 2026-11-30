@@ -150,4 +150,4 @@ export function createOwnGatewayApiKeyRoute(orgSlug?: string | null): string {
   return `${getLibraryRoute(orgSlug)}?show=models&${CREATE_GATEWAY_API_KEY_PARAM}=1`;
 }
 
-export const GATEWAY_API_KEYS_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/third-party-tools";
+export const GATEWAY_API_KEYS_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/third-party-tools";

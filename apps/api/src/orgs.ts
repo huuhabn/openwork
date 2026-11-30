@@ -1,5 +1,3 @@
-import { deleteCloudCodingMemberData, revokeCloudCodingTokens } from "./cloud-coding/links.js"
-import { removeMemberPersonalAgentShares } from "./personal-agents/share-cleanup.js"
 import { recordFreeAutoFounder } from "@saas/db"
 import { assertWorkspaceCreateAllowed } from "./workspace-create-limit.js"
 import { peopleMemberCondition } from "./setup-agent-members.js"
@@ -2010,7 +2008,6 @@ export async function removeOrganizationMember(input: {
   requiredPermission?: PermissionKey
   actorlessAuthorityUserId?: typeof AuthUserTable.$inferSelect["id"] | null
 }): Promise<MemberMutationResult> {
-  let githubTokens: string[] = []
   let gatewayCredentials: Awaited<ReturnType<typeof revokeInferenceCredentialsForMembers>> = []
   const capture = currentAuditChangeCapture(input.organizationId)
   if (input.removedByOrgMemberId) {
@@ -2100,7 +2097,6 @@ export async function removeOrganizationMember(input: {
     }
 
     gatewayCredentials = await revokeInferenceCredentialsForMembers(tx, [member.id])
-    githubTokens = await deleteCloudCodingMemberData({ organizationId: input.organizationId, memberId: member.id }, tx)
     await tx
       .delete(ConnectedAccountTable)
       .where(and(
@@ -2199,9 +2195,6 @@ export async function removeOrganizationMember(input: {
       .update(MemberTable)
       .set({ removedAt, removedByOrgMember: input.removedByOrgMemberId ?? null })
       .where(and(eq(MemberTable.id, member.id), eq(MemberTable.organizationId, input.organizationId), isNull(MemberTable.removedAt)))
-    if (env.features.deployment === "cloud") {
-      await removeMemberPersonalAgentShares(tx, input.organizationId, member.id)
-    }
     const auditEventIds = await appendDomainChanges(tx, capture, [memberRemovedEvent({ organizationId: input.organizationId, member, removedByMemberId: input.removedByOrgMemberId })])
 
     return { ok: true, member, auditEventIds }
@@ -2212,7 +2205,6 @@ export async function removeOrganizationMember(input: {
   }
 
   await revokeUpstreamCredentials(gatewayCredentials)
-  await revokeCloudCodingTokens(githubTokens)
 
   await revokeOrganizationApiKeysForMember({
     organizationId: input.organizationId,

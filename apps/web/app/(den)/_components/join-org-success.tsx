@@ -15,7 +15,7 @@ import { useDesktopHandoffStatus } from "../_lib/use-desktop-handoff-status";
 import { JoinAlert, JoinFrame, JoinHeading, JoinPrimaryButton, JoinQuietButton, JoinText } from "./join-frame";
 import type { OrganizationBrand } from "./organization-brand-identity";
 
-const OPENWORK_DOWNLOAD_URL = "https://openworklabs.com/download";
+const OPENWORK_DOWNLOAD_URL = "https://vexaltrix.com/download";
 
 function ReturnToOpenWorkStatus({
   openworkUrl,

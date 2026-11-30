@@ -184,10 +184,10 @@ export function getMemberSignInBrand(method: GatewayMemberSignInMethod): string 
 }
 
 export const MEMBER_SIGN_IN_DOC_URLS: Record<GatewayMemberSignInMethod, string> = {
-  google: "https://openworklabs.com/docs/ai-gateway/google-agent-platform",
-  aws_sso: "https://openworklabs.com/docs/ai-gateway/amazon-bedrock",
-  microsoft: "https://openworklabs.com/docs/ai-gateway/microsoft-foundry",
-  oidc: "https://openworklabs.com/docs/ai-gateway/litellm-company-sso",
+  google: "https://vexaltrix.com/docs/ai-gateway/google-agent-platform",
+  aws_sso: "https://vexaltrix.com/docs/ai-gateway/amazon-bedrock",
+  microsoft: "https://vexaltrix.com/docs/ai-gateway/microsoft-foundry",
+  oidc: "https://vexaltrix.com/docs/ai-gateway/litellm-company-sso",
 };
 
 export type AwsSsoInput = GatewayAwsSsoSettings;

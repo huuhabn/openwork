@@ -1,9 +1,9 @@
 import type { OrganizationInviteEmailProps } from "@saas/email"
 import { env } from "./env.js"
 
-const CLOUD_SUPPORT_EMAIL = "team@openworklabs.com"
-const CLOUD_QUICKSTART_URL = "https://openworklabs.com/docs/cloud/team-quickstart"
-const SELF_HOSTED_QUICKSTART_URL = "https://openworklabs.com/docs/start-here/get-started"
+const CLOUD_SUPPORT_EMAIL = "team@vexaltrix.com"
+const CLOUD_QUICKSTART_URL = "https://vexaltrix.com/docs/cloud/team-quickstart"
+const SELF_HOSTED_QUICKSTART_URL = "https://vexaltrix.com/docs/start-here/get-started"
 
 type InvitationEmailSettings = {
   deployment: "cloud" | "self_hosted"
@@ -43,7 +43,7 @@ export function organizationInviteEmailProps(
     supportEmail,
     reportAbuseUrl: supportEmail ? reportAbuseLink(supportEmail, { inviterEmail, organizationName: input.organizationName }) : undefined,
     footerLines: cloud
-      ? [`© ${(settings.now ?? new Date()).getFullYear()} Different AI. All rights reserved.`, "openworklabs.com"]
+      ? [`© ${(settings.now ?? new Date()).getFullYear()} Different AI. All rights reserved.`, "vexaltrix.com"]
       : [`Sent by the OpenWork server at ${hostOf(settings.webUrl)} for ${input.organizationName}.`],
   }
 }

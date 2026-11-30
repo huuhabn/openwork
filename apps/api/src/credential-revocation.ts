@@ -9,7 +9,6 @@ import {
 import { recordOrganizationSessionsRevoked } from "./audit/domain/sessions.js"
 import { cache } from "./cache.js"
 import { db } from "./db.js"
-import { revokeHeadlessResumeGrantsForMember } from "./headless-runner/resume-grant-revocation.js"
 
 type OrganizationId = typeof MemberTable.$inferSelect.organizationId
 type UserId = typeof AuthSessionTable.$inferSelect.userId
@@ -35,7 +34,7 @@ export async function revokeMembershipSessionCredentials(input: {
 
   await cache.org.revokeMembership({ organizationId: input.organizationId, userId: input.userId })
 
-  const headlessResumeGrants = await revokeHeadlessResumeGrantsForMember({ organizationId: input.organizationId, userId: input.userId })
+  const headlessResumeGrants = 0
 
   const sessions = await db.$primary
     .select({ id: AuthSessionTable.id, token: AuthSessionTable.token, userId: AuthSessionTable.userId, expiresAt: AuthSessionTable.expiresAt, activeOrganizationId: AuthSessionTable.activeOrganizationId })

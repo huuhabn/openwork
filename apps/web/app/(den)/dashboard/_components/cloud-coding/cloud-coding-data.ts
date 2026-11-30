@@ -126,7 +126,8 @@ export function useCloudCodingSettings(orgId: string) {
       await queryClient.cancelQueries({ queryKey: key });
       const previous = queryClient.getQueryData<CloudCodingOverview>(key);
       if (previous && change.enabled !== undefined) {
-        queryClient.setQueryData<CloudCodingOverview>(key, { ...previous, enabled: change.enabled });
+        const enabled = change.enabled;
+        queryClient.setQueryData<CloudCodingOverview>(key, (current) => current && { ...current, enabled });
       }
       return { previous };
     },

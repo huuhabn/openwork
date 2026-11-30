@@ -3,7 +3,6 @@ import type { MiddlewareHandler } from "hono"
 import { beginAuditRequest } from "../audit/request-capture.js"
 import { INSUFFICIENT_SCOPE_CHALLENGE, requiresAdminError } from "../agent-error-envelope.js"
 import { normalizeDenTypeId } from "@saas/shared/utils/typeid"
-import { getMcpResourceContext, verifyMcpRequest } from "../mcp/auth.js"
 import { DEN_MCP_READ_SCOPE, DEN_MCP_WRITE_SCOPE } from "../mcp/scopes.js"
 import { getOrganizationContextForUser } from "../orgs.js"
 import { organizationRoleValueSatisfies } from "../organization-role-hierarchy.js"
@@ -29,36 +28,9 @@ type RouteAccessVariables =
   & Partial<MemberTeamsContext>
   & Partial<MemberPermissionsVariables>
 
-function createCloudTransportRouteHandler(requiredScope: typeof DEN_MCP_READ_SCOPE | typeof DEN_MCP_WRITE_SCOPE): MiddlewareHandler<{ Variables: OrganizationContextVariables }> {
-  return async (c, next) => {
-    const principal = await verifyMcpRequest(
-      c.req.raw.headers,
-      getMcpResourceContext(c.req.raw, "agent"),
-    )
-    if (principal instanceof Response) {
-      return principal
-    }
-    if (!principal.scopes.has(requiredScope)) {
-      return c.json({
-        error: "insufficient_mcp_scope",
-        requiredScope,
-      }, 403)
-    }
-
-    const organizationContext = await getOrganizationContextForUser({
-      userId: normalizeDenTypeId("user", principal.userId),
-      organizationId: normalizeDenTypeId("organization", principal.organizationId),
-    })
-    if (!organizationContext) {
-      return c.json({ error: "mcp_membership_revoked" }, 403)
-    }
-
-    c.set("organizationContext", organizationContext)
-    const auditBlocked = await beginAuditRequest(c, { origin: "mcp" })
-    if (auditBlocked) {
-      return auditBlocked
-    }
-    await next()
+function createCloudTransportRouteHandler(_requiredScope: typeof DEN_MCP_READ_SCOPE | typeof DEN_MCP_WRITE_SCOPE): MiddlewareHandler<{ Variables: OrganizationContextVariables }> {
+  return async (c) => {
+    return c.json({ error: "mcp_not_enabled" }, 404)
   }
 }
 

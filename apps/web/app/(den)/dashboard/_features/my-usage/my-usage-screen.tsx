@@ -37,7 +37,7 @@ import { useAskForMoreUsage, useMyGatewayLimits, useMyGatewayUsage } from "./my-
 const MUTED = "text-[color:var(--dls-text-secondary)]";
 const INK = "text-[color:var(--dls-text-primary)]";
 const ROW = "border-b border-[var(--den-list-line)] last:border-b-0";
-const COSTS_DOCS = "https://openworklabs.com/docs/ai-gateway/token-costs";
+const COSTS_DOCS = "https://vexaltrix.com/docs/ai-gateway/token-costs";
 
 export function MyUsageScreen() {
   const { orgId, orgContext } = useOrgDashboard();

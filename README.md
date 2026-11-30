@@ -6,7 +6,7 @@
 
 OpenWork is the free, open-source alternative to Claude Cowork and Codex: a desktop app for macOS, Windows, and Linux where AI agents do real work on your own files. It is built on [OpenCode](https://opencode.ai), works with any model — 50+ providers, your own API keys, or local models via Ollama — and lets teams share skills and MCP servers.
 
-[**Download OpenWork**](https://openworklabs.com/download) · [GitHub releases](https://github.com/different-ai/openwork/releases) · [Docs](https://openworklabs.com/docs)
+[**Download OpenWork**](https://vexaltrix.com/download) · [GitHub releases](https://github.com/different-ai/openwork/releases) · [Docs](https://vexaltrix.com/docs)
 
 Read this in: [简体中文](./translated_readmes/README_ZH.md) · [繁體中文](./translated_readmes/README_ZH_hk.md) · [日本語](./translated_readmes/README_JA.md)
 
@@ -19,19 +19,19 @@ The desktop app is there when you want a dedicated workspace, but it is not requ
 ## Why OpenWork instead of Claude Cowork
 
 - **Free and open source.** The desktop app is MIT-licensed; no OpenWork account is required to use it locally.
-- **Any model.** Bring your own API key, sign in with ChatGPT, or run local models through Ollama or any OpenAI-compatible server. See [Add a custom LLM](https://openworklabs.com/docs/start-here/connect-your-stack/add-a-custom-llm).
+- **Any model.** Bring your own API key, sign in with ChatGPT, or run local models through Ollama or any OpenAI-compatible server. See [Add a custom LLM](https://vexaltrix.com/docs/start-here/connect-your-stack/add-a-custom-llm).
 - **Runs on macOS, Windows, and Linux** as a desktop app — not a CLI.
 - **Your files stay local.** Cloud is optional.
-- **Share skills and MCP servers with your team.** See [Share skills with your team](https://openworklabs.com/docs/start-here/do-work-with-it/share-your-setup) and [Shared MCP connections](https://openworklabs.com/docs/cloud/share-with-your-team/shared-mcp-connections).
-- **Self-host** the team control plane on your own infrastructure. See [Self-host](https://openworklabs.com/docs/start-here/self-host).
-- **Bring your Cowork setup.** Skills, Claude-compatible plugins, and MCP servers carry over. See [Migrate from Claude Cowork](https://openworklabs.com/docs/start-here/migrate-from-claude-cowork).
+- **Share skills and MCP servers with your team.** See [Share skills with your team](https://vexaltrix.com/docs/start-here/do-work-with-it/share-your-setup) and [Shared MCP connections](https://vexaltrix.com/docs/cloud/share-with-your-team/shared-mcp-connections).
+- **Self-host** the team control plane on your own infrastructure. See [Self-host](https://vexaltrix.com/docs/start-here/self-host).
+- **Bring your Cowork setup.** Skills, Claude-compatible plugins, and MCP servers carry over. See [Migrate from Claude Cowork](https://vexaltrix.com/docs/start-here/migrate-from-claude-cowork).
 
 ## Install with your AI agent
 
 Already use an AI agent? Copy this prompt and paste it into Claude Code, Cursor, Codex, ChatGPT, or any agent that can run commands on your computer.
 
 ```text
-Install OpenWork on my computer, set up my first workspace, and open it ready to use. Follow the steps in https://openworklabs.com/start.md?v=hero
+Install OpenWork on my computer, set up my first workspace, and open it ready to use. Follow the steps in https://vexaltrix.com/start.md?v=hero
 ```
 
 1. Installs OpenWork
@@ -47,13 +47,13 @@ It exposes four tools: `search_capabilities` finds what you can use, `execute_ca
 ### Codex
 
 ```bash
-codex mcp add openwork --url https://api.openworklabs.com/mcp/agent
+codex mcp add openwork --url https://api.vexaltrix.com/mcp/agent
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http openwork https://api.openworklabs.com/mcp/agent
+claude mcp add --transport http openwork https://api.vexaltrix.com/mcp/agent
 ```
 
 ### OpenCode
@@ -66,7 +66,7 @@ Add this to `opencode.json`:
     "openwork": {
       "type": "remote",
       "enabled": true,
-      "url": "https://api.openworklabs.com/mcp/agent",
+      "url": "https://api.vexaltrix.com/mcp/agent",
       "oauth": {}
     }
   }
@@ -78,7 +78,7 @@ Add this to `opencode.json`:
 Use this remote MCP server URL:
 
 ```text
-https://api.openworklabs.com/mcp/agent
+https://api.vexaltrix.com/mcp/agent
 ```
 
 ## OpenWork Den
@@ -98,13 +98,13 @@ OpenWork Den is the control plane for managing OpenWork across a team or organiz
 This repository uses a directory-split license, similar to GitLab:
 
 - **Everything outside `ee/` is MIT** — the desktop app and core platform are open source, free for any use.
-- **Everything under `ee/` (OpenWork Den — the org control plane) is under the [OpenWork EE License](ee/LICENSE)**, a source-available license. The code is public so you can audit exactly what you deploy. Production use requires an [OpenWork subscription](https://openworklabs.com/pricing), except that it is **free for organizations with up to 5 users**, **free to evaluate for 30 days at any size**, and always free for development and testing. Each `ee/` release additionally converts to MIT two years after publication.
+- **Everything under `ee/` (OpenWork Den — the org control plane) is under the [OpenWork EE License](ee/LICENSE)**, a source-available license. The code is public so you can audit exactly what you deploy. Production use requires an [OpenWork subscription](https://vexaltrix.com/pricing), except that it is **free for organizations with up to 5 users**, **free to evaluate for 30 days at any size**, and always free for development and testing. Each `ee/` release additionally converts to MIT two years after publication.
 
-Versions released before this license was adopted remain under their original license (FSL-1.1-MIT). See [pricing](https://openworklabs.com/pricing) and the [subscription terms](https://openworklabs.com/terms/subscription).
+Versions released before this license was adopted remain under their original license (FSL-1.1-MIT). See [pricing](https://vexaltrix.com/pricing) and the [subscription terms](https://vexaltrix.com/terms/subscription).
 
 ## Documentation
 
-[Read the OpenWork docs.](https://openworklabs.com/docs)
+[Read the OpenWork docs.](https://vexaltrix.com/docs)
 
 ## Getting started (contributors)
 

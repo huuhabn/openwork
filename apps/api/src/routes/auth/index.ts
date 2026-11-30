@@ -31,7 +31,19 @@ import {
   readInitialAdminBootstrapGrantFromBody,
   verifyInitialAdminBootstrap,
 } from "../../initial-admin-bootstrap.js"
-import { getInvalidMcpOAuthRedirectUris, isAllowedMcpOAuthRedirectUri, MCP_OAUTH_REDIRECT_URI_ERROR_DESCRIPTION } from "../../mcp/oauth-client-policy.js"
+const MCP_OAUTH_REDIRECT_URI_ERROR_DESCRIPTION = "Redirect URI is not allowed."
+function isAllowedMcpOAuthRedirectUri(uri: string): boolean {
+  try {
+    const parsed = new URL(uri)
+    return parsed.protocol === "https:" || parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1"
+  } catch {
+    return false
+  }
+}
+function getInvalidMcpOAuthRedirectUris(uris: unknown): string[] {
+  if (!Array.isArray(uris)) return []
+  return uris.filter((uri): uri is string => typeof uri === "string" && !isAllowedMcpOAuthRedirectUri(uri))
+}
 import { normalizeMcpOAuthClientScope } from "../../mcp/scopes.js"
 import { ORGANIZATION_BOUND_SESSION_MESSAGE, publicRoute, queryValidator, tokenRoute } from "../../middleware/index.js"
 import { checkOAuthTokenRateLimit, recordOAuthTokenFailure, type OAuthTokenFailureBudgets } from "../../oauth-token-rate-limit.js"

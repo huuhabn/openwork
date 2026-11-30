@@ -1,7 +1,11 @@
 import { createHmac } from "node:crypto"
 import { lookup } from "node:dns/promises"
 import { isIP } from "node:net"
-import { headlessRunnerConfig } from "@openwork-ee/headless-protocol"
+function headlessRunnerConfig(source: Record<string, string | undefined>): { url: string; token: string } | null {
+  const url = source.DEN_HEADLESS_RUNNER_URL?.trim()
+  const token = source.DEN_HEADLESS_RUNNER_TOKEN?.trim()
+  return url && token ? { url, token } : null
+}
 import { gatewayOrigin } from "@saas/shared/utils/gateway-env"
 import { headlessServiceHealthSchema, workbotServiceHealthSchema } from "@saas/shared/types/den/service-health"
 import { serviceIdSchema, type DeploymentServiceReadiness, type DeploymentServiceStatus, type OrganizationServiceReadiness, type ServiceId, type ServiceNote, type ServiceReadinessReason, type ServiceReadinessState } from "@saas/shared/types/den/service-readiness"

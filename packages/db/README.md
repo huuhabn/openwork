@@ -1,6 +1,6 @@
 # den-db
 
-`@openwork-ee/den-db` owns the Den database schema and migration history.
+`@saas/db` owns the Den database schema and migration history.
 
 ## Canonical workflow
 
@@ -55,7 +55,7 @@ handles schema and receipts only.
 - Generate SQL after a schema edit with `pnpm --dir ee/packages/den-db db:generate`.
 - Apply the guarded local upgrade directly with `pnpm --dir ee/packages/den-db db:migrate:local` and a loopback `DATABASE_URL`.
 - Use `pnpm --dir ee/packages/den-db db:push` only on a disposable development database. Direct schema pushes do not record the migration history used by upgrades.
-- To run self-hosted bootstrap from a source checkout, build the workspace dependencies with `pnpm --filter '@openwork-ee/den-db^...' --if-present run build`, then run `pnpm --dir ee/packages/den-db db:bootstrap` against the intended database.
+- To run self-hosted bootstrap from a source checkout, build the workspace dependencies with `pnpm --filter '@saas/db^...' --if-present run build`, then run `pnpm --dir ee/packages/den-db db:bootstrap` against the intended database.
 
 ## Verify installs and upgrades locally
 
@@ -69,7 +69,7 @@ variable is absent.
 Run from the repository root with workspace dependencies installed.
 
 ```sh
-pnpm --filter '@openwork-ee/den-db...' --if-present run build
+pnpm --filter '@saas/db...' --if-present run build
 pnpm --dir ee/packages/den-db exec node --conditions=development --import tsx --test test/migration-preserved-tables.mysql.test.ts
 ```
 

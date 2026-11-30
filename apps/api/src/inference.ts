@@ -39,7 +39,7 @@ import { assertOrganizationManagedModelsAllowed, readOrganizationMetadataColumn,
 import { ensureMemberGatewayKey } from "./gateway-keys.js"
 import { revokeMemberGatewayCredentials } from "./llm/inference-provider-lifecycle.js"
 import { freeInferenceDigest } from "@saas/shared/utils/free-inference-digest"
-import { MEMBER_FREE_STATUS_PATH } from "@openwork/free-auto"
+const MEMBER_FREE_STATUS_PATH = "/v1/me/free-status"
 import { calculateDesktopPolicyForOrgMember } from "./desktop-policies.js"
 import { sandboxFreeAutoStopped } from "@saas/db"
 

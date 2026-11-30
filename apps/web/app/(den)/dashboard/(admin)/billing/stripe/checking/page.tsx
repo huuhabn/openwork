@@ -143,7 +143,7 @@ export default function StripeCheckingPage() {
           <h2 className="text-[17px] font-semibold text-gray-950">We couldn&apos;t confirm the payment yet</h2>
           <p className="max-w-[480px] text-[14px] leading-6 text-gray-600">
             If it went through, it shows up in Billing shortly. Questions:{" "}
-            <a className="font-medium text-gray-900 underline" href="mailto:team@openworklabs.com">team@openworklabs.com</a>.
+            <a className="font-medium text-gray-900 underline" href="mailto:team@vexaltrix.com">team@vexaltrix.com</a>.
           </p>
           {destination?.kind === "desktop" ? (
             <DenButton href={DESKTOP_URL}>{returnLabel}</DenButton>

@@ -78,7 +78,7 @@ import { DownloadOpenWorkButton } from "./download-openwork-button";
 import { useWorkbotEntry } from "./workbot-entry-dialog";
 import { BUILT_IN_ROLES } from "../../_lib/role-catalog";
 
-const OPENWORK_DOCS_URL = "https://openworklabs.com/docs";
+const OPENWORK_DOCS_URL = "https://vexaltrix.com/docs";
 
 function sidebarRoleLabel(role: string): string {
   return getOrgAccessFlags(role, false).isAdmin ? BUILT_IN_ROLES.admin.label : BUILT_IN_ROLES.member.label;

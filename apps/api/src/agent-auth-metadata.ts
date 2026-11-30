@@ -1,6 +1,6 @@
 import { JWT_BEARER_GRANT_TYPE } from "./workspace-preclaim.js"
 
-export const OPENWORK_AUTH_MD_URL = "https://openworklabs.com/auth.md"
+export const OPENWORK_AUTH_MD_URL = "https://vexaltrix.com/auth.md"
 
 export function withAgentAuthMetadata(metadata: Record<string, unknown>, apiBaseUrl: string): Record<string, unknown> {
   const base = apiBaseUrl.replace(/\/+$/, "")

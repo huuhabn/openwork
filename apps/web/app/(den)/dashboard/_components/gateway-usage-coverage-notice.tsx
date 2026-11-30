@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import type { GatewayUsageResponse } from "@saas/shared/types/den/gateway-usage";
 
-const docsUrl = "https://openworklabs.com/docs/ai-gateway/counting-usage#uncountable-items";
+const docsUrl = "https://vexaltrix.com/docs/ai-gateway/counting-usage#uncountable-items";
 const categories: { outcome: keyof NonNullable<GatewayUsageResponse["usage"]["uncountableRequests"]>; label: string }[] = [
   { outcome: "upstream_error", label: "Provider errors" },
   { outcome: "upstream_unreachable", label: "Connection failures" },

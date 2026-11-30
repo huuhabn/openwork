@@ -18,7 +18,7 @@ import { auditChangeCapture } from "../../audit/request-capture.js"
 import { jsonValidator, orgPermissionRoute, paramValidator } from "../../middleware/index.js"
 import { denTypeIdSchema } from "../../openapi.js"
 import { auth } from "../../auth.js"
-import { isConfigTokenAreaPattern } from "../../config-blobs/token.js"
+const isConfigTokenAreaPattern = (_area: string) => false
 import { AuthApiKeyTable } from "@saas/db/schema"
 import { eq } from "@saas/db/drizzle"
 import type { OrgRouteVariables } from "./shared.js"

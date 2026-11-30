@@ -45,7 +45,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: metadataBaseFromOrigin(metadataOrigin),
     title: "OpenWork Cloud",
     description:
-      "Share your OpenWork setup with your team, manage billing, and use OpenWork Cloud from app.openworklabs.com.",
+      "Share your OpenWork setup with your team, manage billing, and use OpenWork Cloud from app.vexaltrix.com.",
     openGraph: {
       title: "OpenWork Cloud",
       description:
@@ -56,7 +56,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: "summary_large_image",
       title: "OpenWork Cloud",
       description:
-        "Share your OpenWork setup with your team and manage OpenWork Cloud from app.openworklabs.com.",
+        "Share your OpenWork setup with your team and manage OpenWork Cloud from app.vexaltrix.com.",
       images: ["/opengraph-image"]
     },
     icons: {

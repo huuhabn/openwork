@@ -564,7 +564,15 @@ export async function upsertOrgSubscriptionFromStripe(subscription: Stripe.Subsc
       event: "den_subscription_ended",
       organizationId,
       actor: { memberId: metadata.orgMemberId },
-      properties: { type: subscriptionType, reason: subscription.cancellation_details?.reason ?? "unknown" },
+      properties: {
+        type: subscriptionType,
+        reason: (
+          subscription.cancellation_details?.reason === "payment_failed"
+          || subscription.cancellation_details?.reason === "canceled_by_retention_policy"
+          || subscription.cancellation_details?.reason === "cancellation_requested"
+          || subscription.cancellation_details?.reason === "payment_disputed"
+        ) ? subscription.cancellation_details.reason : "unknown",
+      },
       dedupe: { key: subscription.id, at: fromUnixSeconds(subscription.ended_at ?? subscription.canceled_at) ?? new Date() },
     })
   }

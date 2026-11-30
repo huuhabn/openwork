@@ -5,7 +5,6 @@ own files, built on OpenCode. This repo is public.
 
 * `apps/`, `packages/`: the desktop app.
 * `apps/api`: the MCP gateway.
-* `ee/apps/den-*`: Den, the org control plane.
 
 ## Rules
 

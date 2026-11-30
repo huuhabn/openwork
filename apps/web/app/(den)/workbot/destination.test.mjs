@@ -4,8 +4,8 @@ import { workbotBaseUrl, workbotDestination } from "./destination.ts";
 
 for (const deployment of ["self_hosted", " self_hosted "]) {
   test(`an unconfigured ${deployment} deployment changes only with the explicit feature on`, () => {
-    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "https://chat.openworklabs.com");
-    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }, false), "https://chat.openworklabs.com");
+    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "https://chat.vexaltrix.com");
+    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }, false), "https://chat.vexaltrix.com");
     assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }, true), null);
     assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment, DEN_WORKBOT_URL: "  " }, true), null);
   });
@@ -13,10 +13,10 @@ for (const deployment of ["self_hosted", " self_hosted "]) {
 
 for (const deployment of [undefined, "", "invalid", "cloud", " cloud "]) {
   test(`the ${deployment ?? "unset"} deployment preserves the historical hosted fallback`, () => {
-    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "https://chat.openworklabs.com");
-    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment, DEN_WORKBOT_URL: " " }), "https://chat.openworklabs.com");
-    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }, true), "https://chat.openworklabs.com");
-    assert.equal(workbotDestination(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "org_legacy"), "https://chat.openworklabs.com/?organization=org_legacy");
+    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "https://chat.vexaltrix.com");
+    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment, DEN_WORKBOT_URL: " " }), "https://chat.vexaltrix.com");
+    assert.equal(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }, true), "https://chat.vexaltrix.com");
+    assert.equal(workbotDestination(workbotBaseUrl({ DEN_DEPLOYMENT: deployment }), "org_legacy"), "https://chat.vexaltrix.com/?organization=org_legacy");
   });
 }
 

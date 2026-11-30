@@ -78,7 +78,7 @@ const ACCESS_TOKEN = accessToken(ISSUER)
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input)
-  if (url === "https://models.openworklabs.com/api.json") return Response.json({})
+  if (url === "https://models.vexaltrix.com/api.json") return Response.json({})
   return realFetch(input, init)
 }
 

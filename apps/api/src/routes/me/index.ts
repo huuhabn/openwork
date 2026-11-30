@@ -17,7 +17,6 @@ import { appendAuditChanges, auditChangeCapture } from "../../audit/request-capt
 import { cache } from "../../cache.js"
 import { db } from "../../db.js"
 import { env } from "../../env.js"
-import { automationAvailabilityFor, headlessAutomationsConfigured } from "../../automations/organization-availability.js"
 import { authenticatedRoute, jsonValidator, ORGANIZATION_BOUND_SESSION_MESSAGE, orgMemberRoute, userSessionRoute, type OrganizationContextVariables, type UserOrganizationsContext } from "../../middleware/index.js"
 import { denTypeIdSchema, forbiddenSchema, invalidRequestSchema, jsonResponse, ssoRequiredSchema, unauthorizedSchema } from "../../openapi.js"
 import { normalizeOrganizationMetadata } from "../../organization-limits.js"
@@ -32,7 +31,6 @@ import { getOrganizationFeatures, requireFeature } from "../../features.js"
 import { DenEmailSendError, sendEmail } from "../../utils/email/send-email.js"
 import { findSsoAccessBlock, listMemberSsoSignIns, ssoRequiredErrorBody, ssoSignInUrl } from "../../organization-sso-access.js"
 import { registerMeActivationRoutes } from "./activation.js"
-import { registerMeAgentRoutes } from "./agent.js"
 import { registerMeFeatureIntroRoutes } from "./feature-intros.js"
 import { registerMePersonalSkillsRoutes } from "./personal-skills.js"
 
@@ -208,7 +206,6 @@ async function checkDownloadLinkRateLimit(userId: string, now: number) {
 
 export function registerMeRoutes<T extends { Variables: AuthContextVariables & Partial<UserOrganizationsContext> & Partial<OrganizationContextVariables> }>(app: Hono<T>) {
   registerMeActivationRoutes(app)
-  registerMeAgentRoutes(app)
   registerMeFeatureIntroRoutes(app)
   registerMePersonalSkillsRoutes(app)
 
@@ -571,17 +568,13 @@ export function registerMeRoutes<T extends { Variables: AuthContextVariables & P
         rules: agentPermissionRulesForClient(rules, { browserUploads: supportsBrowserUploads, fileSends: supportsFileSends, sandboxOnly: supportsSandboxOnly, sandboxModes: supportsSandboxModes, privateValues: supportsPrivateValues, mcpSkills: supportsMcpSkills }),
       }
       const defaultModel = await desktopConfigDefaultModel({ organizationId: organization.id, memberId: currentMember.id })
-      const automations = automationAvailabilityFor({
-        metadata: organization.metadata,
-        headlessRunnerConfigured: headlessAutomationsConfigured(),
-      })
 
       return c.json({
         ...desktopPolicy,
         allowLocalModels: desktopPolicy.allowLocalModels,
-        automationsEnabled: env.automations.enabled && (automations.desktop || automations.cloud),
-        desktopAutomationsEnabled: automations.desktop,
-        cloudAutomationsEnabled: automations.cloud,
+        automationsEnabled: false,
+        desktopAutomationsEnabled: false,
+        cloudAutomationsEnabled: false,
         dashboardEnabled: env.dashboardsEnabled,
         connectEnabled: true,
         liveProviderSync: true,

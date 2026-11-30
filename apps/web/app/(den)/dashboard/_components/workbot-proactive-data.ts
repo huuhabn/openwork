@@ -116,15 +116,15 @@ export function useSaveWorkbotProactive(orgId: string, scope: AgentPolicyScope =
       const previous = queryClient.getQueryData<AgentPolicyView>(key);
       if (previous) {
         const { responsibilities, instructions, sources, brief, ...policy } = change;
-        queryClient.setQueryData<AgentPolicyView>(key, {
-          ...previous,
+        queryClient.setQueryData<AgentPolicyView>(key, (current) => current && {
+          ...current,
           ...(scope.kind === "team" ? { inherit: false } : {}),
-          settings: { ...previous.settings, ...policy, sources: mergeAgentSourcesPolicy(previous.settings.sources, sources) },
-          ...(previous.brief && brief ? { brief: { ...previous.brief, ...brief, carriedOver: previous.brief.carriedOver.filter((field) => brief[field] === undefined) } } : {}),
+          settings: { ...current.settings, ...policy, sources: mergeAgentSourcesPolicy(current.settings.sources, sources) },
+          ...(current.brief && brief ? { brief: { ...current.brief, ...brief, carriedOver: current.brief.carriedOver.filter((field) => brief[field] === undefined) } } : {}),
           template: {
-            ...previous.template,
-            responsibilities: { ...previous.template.responsibilities, ...responsibilities },
-            instructions: instructions ?? previous.template.instructions,
+            ...current.template,
+            responsibilities: { ...current.template.responsibilities, ...responsibilities },
+            instructions: instructions ?? current.template.instructions,
           },
         });
       }

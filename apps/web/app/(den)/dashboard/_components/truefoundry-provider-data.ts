@@ -7,7 +7,7 @@ import { readInferenceProviderFromPayload, type DenInferenceProvider } from "./i
 export { TRUEFOUNDRY_PROVIDER_ID } from "@saas/shared/gateway-catalog";
 export const TRUEFOUNDRY_DOC_URL = "https://www.truefoundry.com";
 export const TRUEFOUNDRY_ACCESS_GROUP_NAME = "Gets a TrueFoundry key";
-export const TRUEFOUNDRY_TOO_MANY_TOKENS_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/truefoundry-too-many-tokens";
+export const TRUEFOUNDRY_TOO_MANY_TOKENS_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/truefoundry-too-many-tokens";
 
 export const CREATE_MISSING_USERS_LABEL = "Create missing users in TrueFoundry";
 export const CREATE_MISSING_USERS_DESCRIPTION = "If a user exists in OpenWork but not in TrueFoundry, create a new user in TrueFoundry and generate a new API key for them. Only default models will be available to the user until you configure their teams and access in TrueFoundry.";

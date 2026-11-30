@@ -229,7 +229,7 @@ Exports retained, structured events only; not every cloud action is recorded. Om
 
 Read \`X-Audit-Next-Cursor\` from the response headers, not the body. Pass it as \`cursor\`; stop when a successful response omits the header, even if the page is full.
 
-[Download audit history with the API](https://openworklabs.com/docs/cloud/export-audit-logs) · [Audit export rules](https://openworklabs.com/docs/cloud/audit-export-api) · [How export snapshots and cursors work](https://openworklabs.com/docs/cloud/audit-logs#how-export-snapshots-and-cursors-work).`,
+[Download audit history with the API](https://vexaltrix.com/docs/cloud/export-audit-logs) · [Audit export rules](https://vexaltrix.com/docs/cloud/audit-export-api) · [How export snapshots and cursors work](https://vexaltrix.com/docs/cloud/audit-logs#how-export-snapshots-and-cursors-work).`,
     parameters: [
       { ...pageParameters[0], description: "Maximum child events per page, excluding the CSV column header. Send decimal digits only, with no leading zero, sign, spaces or decimal point." },
       { in: "query", name: "cursor", schema: { type: "string", minLength: 1, maxLength: 4096 }, description: "Omit for the first page. For later pages, URL-encode the entire opaque X-Audit-Next-Cursor response header value." },

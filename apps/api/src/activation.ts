@@ -9,7 +9,7 @@ import {
   MemberTable,
   TelemetryEventTable,
 } from "@saas/db/schema"
-import { normalizeDenTypeId } from "@saas/shared/utils/typeid"
+import { createDenTypeId, normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import type { ActivationClientEvent, ActivationEventRequest } from "@saas/shared/types/den/activation"
 import { computeActivationState, type ActivationFacts } from "./activation-steps.js"
 import { calculateDesktopPolicyForOrgMember } from "./desktop-policies.js"
@@ -20,8 +20,8 @@ import { roleIncludesOwner } from "./organization-member-guards.js"
 import { createHash } from "node:crypto"
 import { resolveMemberPermissionsFromContext } from "./permissions/resolve.js"
 
-function stableTelemetryEventId(actor: { memberId: string }, type: string, key: string) {
-  return createDenTypeId("telemetryEvent", createHash("sha256").update(`${actor.memberId}:${type}:${key}`).digest("hex").slice(0, 16))
+function stableTelemetryEventId(actor: { memberId: string }, type: string, key: string): ReturnType<typeof createDenTypeId<"telemetryEvent">> {
+  return `tel_${createHash("sha256").update(`${actor.memberId}:${type}:${key}`).digest("hex").slice(0, 26)}` as ReturnType<typeof createDenTypeId<"telemetryEvent">>
 }
 
 const CLIENT_EVENT_TYPES: Record<ActivationClientEvent, string> = {
@@ -64,7 +64,7 @@ export async function readActivationFacts(input: { organizationContext: Organiza
   const reportedIds = Object.values(CLIENT_EVENT_TYPES).map((type) => eventId(actor, type))
   const now = new Date()
 
-  const [localSetup, permissions, reported, others, pending, invitedByMe, owners, gatewayProvider, addedProvider, connections, desktopPolicy, orgProvider] = await Promise.all([
+  const [localSetup, permissions, reported, others, pending, invitedByMe, owners, gatewayProvider, addedProvider, _connections, desktopPolicy, orgProvider] = await Promise.all([
     organizationFeatureEnabled(organizationId, "activationLocalSetup", { userId: member.userId }),
     resolveMemberPermissionsFromContext(organizationContext, memberTeams.map((team) => team.id)),
     db.select({ type: TelemetryEventTable.event_type, durationMs: TelemetryEventTable.duration_ms })
@@ -126,7 +126,6 @@ export async function readActivationFacts(input: { organizationContext: Organiza
       eq(CapabilityUsageRollupTable.kind, "skill"),
     )).limit(1),
   ])).some((rows) => rows.length > 0)
-  const ready = connections.find((fact) => fact.setupRequired !== true && fact.connectedForMe && !fact.needsReconnect)
   const teammates = Number(others[0]?.value ?? 0)
   const pendingCount = Number(pending[0]?.value ?? 0)
 
@@ -151,7 +150,7 @@ export async function readActivationFacts(input: { organizationContext: Organiza
       hasProvider: gatewayProvider.length > 0,
       providerName: permissions.has("gateway_providers.view") ? gatewayProvider[0]?.name ?? null : null,
     },
-    readyConnectionName: ready?.name ?? null,
+    readyConnectionName: null,
     connectionOnDevice: Boolean(reportedType("connector")),
     localSetup,
     ownerName: owners.find((row) => roleIncludesOwner(row.role))?.name ?? null,

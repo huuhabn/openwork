@@ -11,7 +11,7 @@ globalThis.fetch = async (input, init) => {
     forwarded = JSON.parse(String(init?.body))
     return Response.json({ ok: true, model: "anthropic.claude-fixture", status: 200, code: null, message: null })
   }
-  if (url !== "https://models.openworklabs.com/api.json") return realFetch(input, init)
+  if (url !== "https://models.vexaltrix.com/api.json") return realFetch(input, init)
   return Response.json(Object.fromEntries([
     ["amazon-bedrock", "@ai-sdk/amazon-bedrock"], ["amazon-bedrock-mantle", "@ai-sdk/amazon-bedrock/mantle"], ["openai", "@ai-sdk/openai"],
   ].map(([id, npm]) => [id, { id, name: id, npm, env: ["AWS_ACCESS_KEY_ID", "AWS_SECRET_ACCESS_KEY"], models: { "anthropic.claude-fixture": { id: "anthropic.claude-fixture", name: "Fixture model", limit: { context: 100000, output: 1000 } } } }])))

@@ -145,7 +145,7 @@ export function GatewayUsageSection({ orgId }: { orgId: string }) {
         </div>
         {usage && !noTeams && !isCost ? <GatewayUsageCoverageNotice usage={usage} /> : null}
         {isCost ? <div role="note" className="mt-5 text-[12px] leading-5 text-[color:var(--dls-text-secondary)]">
-          <p>Costs are approximate based on publicly listed model prices when each request was recorded. <a href="https://openworklabs.com/docs/ai-gateway/token-costs" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[color:var(--dls-text-primary)]">Click here to see how costs are calculated</a></p>
+          <p>Costs are approximate based on publicly listed model prices when each request was recorded. <a href="https://vexaltrix.com/docs/ai-gateway/token-costs" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-[color:var(--dls-text-primary)]">Click here to see how costs are calculated</a></p>
         </div> : null}
       </div>
     </section>

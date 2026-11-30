@@ -144,9 +144,9 @@ their existing pass-through behavior and are not reported as fetch exceptions.
 Focused checks (run serially from the workspace root):
 
 ```sh
-pnpm --filter @openwork-ee/den-api test:scim-diagnostics
-pnpm --filter @openwork-ee/den-web test:observability
-pnpm --filter @openwork-ee/den-api exec bun test --conditions development test/observability.test.ts test/scim-token-storage.test.ts test/scim-auth-sync.test.ts
+pnpm --filter @saas/api test:scim-diagnostics
+pnpm --filter @saas/web test:observability
+pnpm --filter @saas/api exec bun test --conditions development test/observability.test.ts test/scim-token-storage.test.ts test/scim-auth-sync.test.ts
 ```
 
 The diagnostic tests exercise the installed Sentry SDK with an in-memory

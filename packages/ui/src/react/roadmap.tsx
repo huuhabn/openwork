@@ -362,8 +362,8 @@ function RoadmapSectionBlock({ section }: { section: RoadmapSection }) {
 }
 
 export function OpenWorkRoadmap({
-  feedbackHref = "https://openworklabs.com/feedback?source=roadmap",
-  docsHref = "https://openworklabs.com/docs",
+  feedbackHref = "https://vexaltrix.com/feedback?source=roadmap",
+  docsHref = "https://vexaltrix.com/docs",
 }: {
   feedbackHref?: string
   docsHref?: string

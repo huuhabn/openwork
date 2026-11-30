@@ -10,7 +10,6 @@ import {
   WorkspaceClaimTable,
 } from "@saas/db/schema"
 import { createDenTypeId } from "@saas/shared/utils"
-import { automationAffectedRows } from "../automations/update-result.js"
 import { db } from "../db.js"
 import { env } from "../env.js"
 import { appLogger } from "../observability/logger.js"
@@ -32,8 +31,8 @@ import {
 
 const logger = appLogger.child({ component: "lifecycle_emails" })
 const BATCH_SIZE = 25
-const DEFAULT_MCP_URL = "https://api.openworklabs.com/mcp/agent"
-const MCP_DOCS_URL = "https://openworklabs.com/docs/start-here/connect-openwork-mcp"
+const DEFAULT_MCP_URL = "https://api.vexaltrix.com/mcp/agent"
+const MCP_DOCS_URL = "https://vexaltrix.com/docs/start-here/connect-openwork-mcp"
 
 function sha256(value: string) {
   return createHash("sha256").update(value).digest("hex")
@@ -62,7 +61,7 @@ export async function recordLifecycleUnsubscribe(email: string) {
 
 async function reserve(kind: string, subjectKey: string, recipient: string) {
   const result = await db.insert(LifecycleEmailTable).values({ kind, subjectKey, recipient, status: "sending" }).onConflictDoNothing()
-  return automationAffectedRows(result) > 0
+  return Number((result as { rowCount?: number } | null | undefined)?.rowCount ?? 0) > 0
 }
 
 async function settle(kind: string, subjectKey: string, outcome: { ok: true } | { ok: false; error: unknown }) {

@@ -13,7 +13,7 @@ import { gatewayFixtureEnv, grantGatewayModels } from "./gateway-fixture.js"
 const realFetch = globalThis.fetch
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input)
-  if (url !== "https://models.openworklabs.com/api.json") return realFetch(input, init)
+  if (url !== "https://models.vexaltrix.com/api.json") return realFetch(input, init)
   return Response.json({
     openai: { id: "openai", name: "Fixture OpenAI", npm: "@ai-sdk/openai", env: ["OPENAI_API_KEY"], api: "https://api.openai.com/v1", models: {
       "gpt-6-luna": { id: "gpt-6-luna", name: "Fixture Luna", limit: { context: 100000, output: 1000 }, cost: { input: 2, output: 8, cache_read: 0.5 } },

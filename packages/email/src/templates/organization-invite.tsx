@@ -1,7 +1,7 @@
 import React, { type CSSProperties } from "react"
 import { Body, Button, Container, Head, Heading, Hr, Html, Img, Link, Preview, Section, Text } from "@react-email/components"
 
-const LOGO_URL = "https://openworklabs.com/email/openwork-mark.png"
+const LOGO_URL = "https://vexaltrix.com/email/openwork-mark.png"
 
 export type OrganizationInviteEmailProps = {
   inviteLink: string

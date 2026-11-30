@@ -13,7 +13,7 @@ export type DenWebRuntimeConfig = {
   singleOrgSsoConfigured: boolean;
 };
 
-export const DEFAULT_OPENWORK_WEB_URL = "https://web.openworklabs.com";
+export const DEFAULT_OPENWORK_WEB_URL = "https://web.vexaltrix.com";
 
 export const EMPTY_RUNTIME_CONFIG: DenWebRuntimeConfig = {
   denApiUrl: "",

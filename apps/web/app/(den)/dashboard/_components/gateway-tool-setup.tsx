@@ -25,12 +25,12 @@ export const GATEWAY_TOOLS: readonly GatewayTool[] = [
   { id: "other", name: "Another tool", line: "Any OpenAI or Anthropic compatible tool" },
 ];
 
-export const CURSOR_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/cursor";
-export const CLAUDE_CODE_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/claude-code";
-export const CODEX_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/codex";
-export const CODEX_APP_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/codex-desktop";
-export const CLAUDE_DESKTOP_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/claude-desktop";
-export const OPENCODE_DOCS_URL = "https://openworklabs.com/docs/model-context-protocol/opencode-plugin";
+export const CURSOR_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/cursor";
+export const CLAUDE_CODE_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/claude-code";
+export const CODEX_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/codex";
+export const CODEX_APP_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/codex-desktop";
+export const CLAUDE_DESKTOP_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/claude-desktop";
+export const OPENCODE_DOCS_URL = "https://vexaltrix.com/docs/model-context-protocol/opencode-plugin";
 
 export function useGatewayTools(): readonly GatewayTool[] {
   const { orgContext } = useOrgDashboard();

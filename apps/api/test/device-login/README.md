@@ -5,16 +5,16 @@ This is a standalone integration test. The normal `test/*.test.ts` suite does no
 Run from the repository root:
 
 ```sh
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs
 ```
 
 Select one case per invocation. Each case gets a fresh database:
 
 ```sh
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs --case delayed
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs --case denial
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs --case expiry
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs --case abuse-isolation
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs --case delayed
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs --case denial
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs --case expiry
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs --case abuse-isolation
 ```
 
 `--case=<name>` also works. The default case is `delayed`.
@@ -22,7 +22,7 @@ pnpm --filter @openwork-ee/den-api exec node --conditions=development --import t
 For a real-clock delayed-approval run, add `--real-clock`:
 
 ```sh
-pnpm --filter @openwork-ee/den-api exec node --conditions=development --import tsx test/device-login/run.mjs --real-clock
+pnpm --filter @saas/api exec node --conditions=development --import tsx test/device-login/run.mjs --real-clock
 ```
 
 The real-clock run needs more than two minutes after the fix. The runner allows four minutes for the scenario. Only the delayed case supports real-clock mode.

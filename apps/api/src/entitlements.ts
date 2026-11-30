@@ -126,8 +126,8 @@ export function checkEntitlement(
       feature: key,
       message:
         key === "sso"
-          ? `${ENTITLEMENT_FEATURE_LABELS[key]} requires a Team or Enterprise plan. Upgrade at openworklabs.com/pricing.`
-          : `${ENTITLEMENT_FEATURE_LABELS[key]} requires an Enterprise plan. Talk to us at openworklabs.com/enterprise.`,
+          ? `${ENTITLEMENT_FEATURE_LABELS[key]} requires a Team or Enterprise plan. Upgrade at vexaltrix.com/pricing.`
+          : `${ENTITLEMENT_FEATURE_LABELS[key]} requires an Enterprise plan. Talk to us at vexaltrix.com/enterprise.`,
     },
   }
 }

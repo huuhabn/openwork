@@ -41,7 +41,7 @@ function assertionKey(): Uint8Array {
 }
 
 export function preclaimIssuer(): string {
-  return getDenAuthIssuer(env.betterAuthUrl)
+  return getDenAuthIssuer()
 }
 
 export function preclaimAssertionAudience(): string {

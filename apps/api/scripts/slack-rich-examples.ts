@@ -528,7 +528,7 @@ const intro = [
   "Each picture is the message OpenWork's own code produced for the input above it. \"Flag on\" and \"flag off\" are the",
   "same branch with `slackRichMessages` on or off for the member; they are not a comparison with another branch.",
   "",
-  "Regenerate with `pnpm --filter @openwork-ee/den-api slack:examples`. This file and its pictures are written by",
+  "Regenerate with `pnpm --filter @saas/api slack:examples`. This file and its pictures are written by",
   "`apps/api/scripts/slack-rich-examples.ts`, so an input here is always the one that made its picture.",
 ].join("\n")
 await writeFile(join(OUT, "examples.md"), `${intro}\n\n${sections.join("\n\n")}\n`)

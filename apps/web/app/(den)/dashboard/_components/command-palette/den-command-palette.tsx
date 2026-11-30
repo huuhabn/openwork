@@ -32,7 +32,7 @@ import { useOrgDashboard } from "../../_providers/org-dashboard-provider";
 import { useAutomations } from "../automation-data";
 import { usePluginSummaries } from "../plugin-data";
 
-const OPENWORK_DOCS_URL = "https://openworklabs.com/docs";
+const OPENWORK_DOCS_URL = "https://vexaltrix.com/docs";
 const RECENTS_STORAGE_KEY = "den.command-palette.recents";
 const RECENTS_LIMIT = 8;
 

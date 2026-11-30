@@ -2,7 +2,6 @@ import { createHash } from "node:crypto"
 import { eq } from "@saas/db/drizzle"
 import { MemberTable, type OrgSubscriptionType } from "@saas/db/schema"
 import { normalizeDenTypeId } from "@saas/shared/utils/typeid"
-import { matchExternalMcpPresetForUrl } from "./capability-sources/external-mcp-auth-policy.js"
 import { db } from "./db.js"
 import { env } from "./env.js"
 import { appLogger } from "./observability/logger.js"
@@ -59,7 +58,7 @@ export function inviteRoleForAnalytics(role: string): InviteRole {
 
 export function connectorForAnalytics(connection: { url: string; kind: string; nativeProviderKey: string | null }): string {
   if (connection.kind === "native_provider" && connection.nativeProviderKey) return connection.nativeProviderKey
-  return matchExternalMcpPresetForUrl(connection.url)?.presetId ?? "custom"
+  return "custom"
 }
 
 export function captureConnectorAdded(input: {

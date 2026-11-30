@@ -3,7 +3,7 @@
 import { Dialog } from "@base-ui/react/dialog";
 import { buttonVariants } from "../../_components/ui/button";
 
-export const AUTO_ROUTER_SETUP_DOCS_URL = "https://openworklabs.com/docs/ai-gateway/auto-model-routing#self-hosted";
+export const AUTO_ROUTER_SETUP_DOCS_URL = "https://vexaltrix.com/docs/ai-gateway/auto-model-routing#self-hosted";
 
 export function AutoRouterSetupDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   return (

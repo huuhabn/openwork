@@ -3,7 +3,7 @@
   "name": "com.openworklabs/openwork",
   "title": "OpenWork MCP Gateway",
   "description": "Your OpenWork org's skills, plugins, workflows, and connections through one OAuth MCP URL.",
-  "websiteUrl": "https://openworklabs.com/docs/start-here/connect-openwork-mcp",
+  "websiteUrl": "https://vexaltrix.com/docs/start-here/connect-openwork-mcp",
   "repository": {
     "url": "https://github.com/different-ai/openwork",
     "source": "github",
@@ -13,7 +13,7 @@
   "remotes": [
     {
       "type": "streamable-http",
-      "url": "https://api.openworklabs.com/mcp/agent"
+      "url": "https://api.vexaltrix.com/mcp/agent"
     }
   ]
 }

@@ -13,7 +13,7 @@ import {
 
 const posthogToken = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 if (process.env.NODE_ENV === "production" && posthogToken && typeof window !== "undefined"
-  && window.location.origin === "https://app.openworklabs.com" && !window.posthog) {
+  && window.location.origin === "https://app.vexaltrix.com" && !window.posthog) {
   try {
     posthog.init(posthogToken, {
       api_host: "/ow",

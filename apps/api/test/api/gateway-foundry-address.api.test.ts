@@ -11,7 +11,7 @@ const realFetch = globalThis.fetch
 // Only the public model catalog Den reads is synthetic: one Foundry Claude model and one OpenAI model.
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input)
-  if (url !== "https://models.openworklabs.com/api.json") return realFetch(input, init)
+  if (url !== "https://models.vexaltrix.com/api.json") return realFetch(input, init)
   return Response.json({
     azure: { id: "azure", name: "Fixture Azure", npm: "@ai-sdk/azure", env: ["AZURE_API_KEY"], models: {
       "claude-fixture": { id: "claude-fixture", name: "Fixture Claude", limit: { context: 200000, output: 8000 },

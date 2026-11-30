@@ -1,7 +1,7 @@
 import type { ModelsDevProvider } from "./models-dev.js"
 import { GATEWAY_REQUEST_MODEL_HEADER } from "@saas/shared/types/den/gateway"
 import { hasUnresolvedGatewayTemplate } from "@saas/shared/types/den/inference"
-import { inferenceEgressAllowedOrigins, isAwsRegion, validateInferenceUrl } from "@openwork-ee/gateway-upstreams"
+import { inferenceEgressAllowedOrigins, isAwsRegion, validateInferenceUrl } from "./gateway-upstreams.js"
 import { inferenceCredentialEnvNames, isMicrosoftFoundryOverrideAllowed } from "@saas/shared/gateway-catalog"
 import { readProviderEnvNames, runtimeProviderEnvNames } from "./provider-credentials.js"
 

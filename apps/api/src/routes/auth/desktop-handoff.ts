@@ -5,8 +5,9 @@ import { createDenTypeId, normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import type { Hono } from "hono"
 import { describeRoute } from "hono-openapi"
 import { z } from "zod"
-import { cloudHostingAvailable } from "../../capability-sources/cloud-hosting.js"
 import { recordDesktopHandoffCreated, recordSessionHandedOff } from "../../audit/domain/sessions.js"
+const cloudHostingAvailable = (_input: { orgMode?: string | null; openworkWebEnabled: boolean }) => false
+const CLOUD_INSTANCE_BACKEND = "cloud"
 import { attributeAuditRequest, auditSessionUserAttribution } from "../../audit/request-capture.js"
 import { createOrganizationSessionToken, createSessionToken, sessionTokenDigest, sessionTokenMatches } from "../../session-token.js"
 import { isPlatformAdminUserId, jsonValidator, publicRoute, userSessionRoute } from "../../middleware/index.js"
@@ -19,7 +20,6 @@ import { carrySessionSsoProofs, findSsoAccessBlock, ssoRequiredErrorBody } from 
 import { userSessionExpiresAt } from "../../session-security-lifetime.js"
 import type { AuthContextVariables } from "../../session.js"
 import { enforceRateLimit } from "../../utils/rate-limit.js"
-import { CLOUD_INSTANCE_BACKEND } from "../../workers/cloud-constants.js"
 
 const createGrantSchema = z.object({
   next: z.string().trim().max(128).optional().describe("Optional continuation hint for handoff clients."),
@@ -144,7 +144,7 @@ function isWebAppHost(hostname: string) {
     return true
   }
 
-  return normalized === "app.openworklabs.com"
+  return normalized === "app.vexaltrix.com"
     || normalized === "app.openwork.software"
     || normalized.startsWith("app.")
     || normalized.endsWith(".run.app")

@@ -1,7 +1,7 @@
 # DESIGN.md
 
 How OpenWork UI is designed. Agents read this before building or reviewing any
-user-facing surface (`apps/app`, `apps/desktop`, `ee/apps/den-web`, MCP Apps,
+user-facing surface (`apps/app`, `apps/desktop`, `apps/web`, MCP Apps,
 generated artifact views).
 
 ## Who we design for

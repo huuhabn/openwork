@@ -10,7 +10,7 @@ const realFetch = globalThis.fetch
 // Only the public catalog is stubbed; the provider, groups, credentials and grants use Den's API.
 globalThis.fetch = async (input, init) => {
   const url = input instanceof Request ? input.url : String(input)
-  if (url !== "https://models.openworklabs.com/api.json") return realFetch(input, init)
+  if (url !== "https://models.vexaltrix.com/api.json") return realFetch(input, init)
   return Response.json({
     "google-vertex": {
       id: "google-vertex", name: "Fixture Vertex", npm: vertexNpm, env: ["GOOGLE_VERTEX_PROJECT", "GOOGLE_VERTEX_LOCATION"],

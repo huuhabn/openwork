@@ -7,7 +7,11 @@ import {
 import { MICROSOFT_FOUNDRY_PROVIDER_ID, microsoftFoundryBaseUrl, gatewaySdkDefaultBaseUrl, isLiteLlmProviderId, isTrueFoundryProviderId, inferenceCredentialEnvNames } from "@saas/shared/gateway-catalog"
 import { isGatewayCustomProviderId } from "@saas/shared/types/den/gateway-custom-providers"
 import { env } from "./env.js"
-import { openworkOrganizationConnectionsUrl, openworkYourConnectionsUrl } from "./mcp/connection-navigation.js"
+
+const openworkOrganizationConnectionsUrl = (connectionId: string) =>
+  `${env.betterAuthUrl}/dashboard/mcp-connections/${encodeURIComponent(connectionId)}`
+const openworkYourConnectionsUrl = (connectionId: string) =>
+  `${env.betterAuthUrl}/dashboard/your-connections/${encodeURIComponent(connectionId)}`
 
 function text(record: unknown, ...path: string[]): string | null {
   let value = record

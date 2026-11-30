@@ -230,7 +230,7 @@ export const otherAuditSurfaces: readonly Readonly<{ location: string; surface: 
   { location: "ee/apps/gateway", surface: "service", coverage: boundary("Inference gateway is a separate high-volume data plane with its own request logs and usage ledgers; not org operation audit.") },
   { location: "ee/apps/den-gateway", surface: "service", coverage: boundary("Worker gateway proxy: /api/den traffic is recorded at the den-api destination route; worker-instance traffic is runtime consumption.") },
   { location: "ee/apps/den-worker-runtime", surface: "service", coverage: boundary("Launches apps/server inside cloud workers; local single-user server with its own JSONL audit. Org effects reach den-api routes or /mcp/agent and are recorded there.") },
-  { location: "ee/apps/den-web", surface: "service", coverage: boundary("Next.js route handlers proxy to den-api; the destination den-api route records. clear-session-cookie changes no server state; health/ready/runtime-config are operational.") },
+  { location: "apps/web", surface: "service", coverage: boundary("Next.js route handlers proxy to den-api; the destination den-api route records. clear-session-cookie changes no server state; health/ready/runtime-config are operational.") },
   { location: "packages/automations", surface: "job", coverage: boundary("Automation runner library; its den-api calls are recorded at destination routes.") },
   { location: "apps/server", surface: "service", coverage: boundary("Local single-user OpenWork server with its own JSONL audit (apps/server/src/audit.ts); org effects go through den-api routes or /mcp/agent.") },
 ]

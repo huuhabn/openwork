@@ -5,7 +5,6 @@ import { db } from "./db.js"
 import { randomUUID } from "node:crypto"
 import { withGatewayUsageEntitlementMutation } from "@saas/db/gateway-usage-limits"
 import { organizationRoleValueSatisfies } from "./organization-role-hierarchy.js"
-import { pruneUnreachableMemberApiKeys } from "./capability-sources/external-mcp-connections.js"
 
 export type OrganizationAdminTeam = { id: string; name: string }
 
@@ -33,7 +32,6 @@ export function withOrganizationMembershipUsageMutation<T>(
   return withOrganizationTeamMutation(organizationId, async (tx) => {
     const affected = [...new Set(typeof memberIds === "function" ? await memberIds(tx) : memberIds)]
     const result = await withGatewayUsageEntitlementMutation(tx, organizationId, () => mutation(tx), affected)
-    await pruneUnreachableMemberApiKeys(tx, { organizationId, orgMembershipIds: affected })
     return result
   })
 }

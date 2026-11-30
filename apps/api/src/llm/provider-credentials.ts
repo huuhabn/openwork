@@ -1,7 +1,7 @@
 import { readProviderEnvNames, selectPrimaryCredentialEnvName, selectLegacyScalarCredentialEnvName } from "@saas/shared/types/managed-provider-config"
 export { readProviderEnvNames, selectPrimaryCredentialEnvName, selectLegacyScalarCredentialEnvName } from "@saas/shared/types/managed-provider-config"
 import { aiSdkEnvSetting } from "@saas/shared/utils/ai-sdk-env-settings"
-import { isAwsRegion } from "@openwork-ee/gateway-upstreams"
+import { isAwsRegion } from "./gateway-upstreams.js"
 
 type JsonRecord = Record<string, unknown>
 
