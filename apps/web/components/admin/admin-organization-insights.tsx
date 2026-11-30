@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { lazy, Suspense } from "react";
 import type { AdminOrganizationInsights as Report } from "@saas/shared/types/den/admin-organization";
-import { DenTable, type DenTableColumn } from "../../app/(den)/_components/ui/table";
+import { DenTable, type DenTableColumn } from "../../app/(bo)/_components/ui/table";
 import { AdminDeferredContent } from "./admin-deferred-content";
 
 const AdminUsageChart = lazy(() => import("./admin-usage-chart").then((module) => ({ default: module.AdminUsageChart })));

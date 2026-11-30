@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Building2, Check, CircleAlert, Info, KeyRound, LoaderCircle, LockKeyhole } from "lucide-react";
-import { DenButton } from "../../(den)/_components/ui/button";
-import { DenSecretInput } from "../../(den)/_components/ui/secret-input";
+import { DenButton } from "../../(bo)/_components/ui/button";
+import { DenSecretInput } from "../../(bo)/_components/ui/secret-input";
 import { DenStatusScreen } from "../../../components/den-status-screen";
 import { gatewayBrowserEndpoint } from "./gateway-browser-endpoint";
 

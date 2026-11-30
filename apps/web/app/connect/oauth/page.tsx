@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { Suspense, useMemo } from "react";
-import { parseMcpAuthorizationTabState } from "../../(den)/dashboard/_components/mcp-authorization-url";
+import { parseMcpAuthorizationTabState } from "../../(bo)/dashboard/_components/mcp-authorization-url";
 import { ConnectFailure, ConnectPending } from "./connect-handoff-screen";
 
 function OAuthPageContent() {

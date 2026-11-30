@@ -12,6 +12,7 @@ import { signsInInPlace } from "../_lib/auth-resume";
 import { getMcpOAuthSelectOrganizationRoute } from "../_lib/mcp-oauth-route";
 import { useDesktopHandoffStatus } from "../_lib/use-desktop-handoff-status";
 import { useDenFlow } from "../_providers/den-flow-provider";
+import { DenPasswordInput } from "./ui/password-input";
 
 type PanelContent = {
   title: string;
@@ -868,6 +869,25 @@ export function AuthPanel({
                 data-testid="remembered-password-form"
                 data-last-used={lastUsedMethod === "password" ? "true" : undefined}
                 onSubmit={async (event) => {
+                  event.preventDefault();
+                  const trimmedEmail = email.trim();
+                  if (trimmedEmail) {
+                    try {
+                      const { response, payload } = await requestJson(getLoginOptionsPath(trimmedEmail), { method: "GET" }, 12000);
+                      if (response.ok) {
+                        const nextOption = readLoginOption(payload);
+                        if (nextOption?.nextStep === "new_account" && !signInOnly) {
+                          setRememberedDismissed(true);
+                          setRememberedPasswordOpen(false);
+                          setAuthMode("sign-up");
+                          setLoginOption(nextOption);
+                          return;
+                        }
+                      }
+                    } catch {
+                      // fallback to submitAuth
+                    }
+                  }
                   const next = await submitAuth(event);
                   await handleAuthNavigation(next);
                 }}
@@ -893,9 +913,8 @@ export function AuthPanel({
                 </label>
                 <label className="grid gap-2">
                   <span className="den-label">Password</span>
-                  <input
+                  <DenPasswordInput
                     className="den-input"
-                    type="password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     name="password"
@@ -903,10 +922,22 @@ export function AuthPanel({
                     required
                   />
                 </label>
-                <div className="-mt-2 flex justify-end">
+                <div className="-mt-2 flex items-center justify-between gap-2 text-sm">
                   <button
                     type="button"
-                    className="text-sm font-medium text-[var(--dls-text-primary)] transition hover:opacity-70"
+                    className="font-medium text-[var(--dls-text-primary)] transition hover:opacity-70"
+                    onClick={() => {
+                      setRememberedDismissed(true);
+                      setRememberedPasswordOpen(false);
+                      setPassword("");
+                      setLoginOptionError(null);
+                    }}
+                  >
+                    Need an account? Sign up
+                  </button>
+                  <button
+                    type="button"
+                    className="font-medium text-[var(--dls-text-primary)] transition hover:opacity-70"
                     onClick={() => {
                       setAuthMode("sign-in");
                       setPasswordResetRequested(true);
@@ -945,7 +976,7 @@ export function AuthPanel({
               }}
               disabled={authBusy || desktopRedirectBusy}
             >
-              <span>Single sign-on</span>
+              <span>Use another email or Single sign-on</span>
             </button>
           </div>
         ) : null}
@@ -1055,9 +1086,8 @@ export function AuthPanel({
             <HiddenUsernameField email={email} />
             <label className="grid gap-2">
               <span className="den-label">Password</span>
-              <input
+              <DenPasswordInput
                 className="den-input"
-                type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 name="password"
@@ -1140,9 +1170,8 @@ export function AuthPanel({
             ) : null}
             <label className="grid gap-2">
               <span className="den-label">Password</span>
-              <input
+              <DenPasswordInput
                 className="den-input"
-                type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 name="password"
@@ -1330,9 +1359,8 @@ export function AuthPanel({
         {showEmailPasswordAuth && !verificationRequired && !isPasswordResetRequest ? (
           <label className="grid gap-2">
             <span className="den-label">Password</span>
-            <input
+            <DenPasswordInput
               className="den-input"
-              type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               name="password"

@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { DenButton } from "../app/(den)/_components/ui/button";
+import { DenButton } from "../app/(bo)/_components/ui/button";
 import { AdminDashboard, QuickFind } from "./admin/admin-dashboard";
 import { AdminControlCenter } from "./admin/control-center/admin-control-center";
 import { Check, Copy, Download, Search, Trash2 } from "lucide-react";
-import { planEndLabel } from "../app/(den)/_lib/plan-display";
+import { planEndLabel } from "../app/(bo)/_lib/plan-display";
 import { mapFeatures } from "@saas/shared/features";
-import { denApiCredentials, denBrowserEndpoint } from "../app/(den)/_lib/den-api-origin";
+import { denApiCredentials, denBrowserEndpoint } from "../app/(bo)/_lib/den-api-origin";
 import { withStoredBearer } from "./admin/admin-request";
 import { adminOrganizationHref, useAdminListLocation, type AdminDataSection } from "./admin/admin-list-location";
 import { AdminDeferredContent } from "./admin/admin-deferred-content";

@@ -4,12 +4,12 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { FEATURES, type FeatureKey } from "@saas/shared/features";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenPageHeader } from "../../../app/(den)/_components/ui/page-header";
-import { DenSegmented } from "../../../app/(den)/_components/ui/segmented";
-import { DenSkeleton } from "../../../app/(den)/_components/ui/skeleton";
-import { DenTable, type DenTableColumn } from "../../../app/(den)/_components/ui/table";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenPageHeader } from "../../../app/(bo)/_components/ui/page-header";
+import { DenSegmented } from "../../../app/(bo)/_components/ui/segmented";
+import { DenSkeleton } from "../../../app/(bo)/_components/ui/skeleton";
+import { DenTable, type DenTableColumn } from "../../../app/(bo)/_components/ui/table";
 import { requestAdmin } from "../admin-request";
 import {
   coverageLabel,

@@ -807,7 +807,7 @@ async function readSsoCarrySessionId(ctx: Pick<AuthHookContext, "context" | "get
   return value.slice(0, separator);
 }
 
-export const auth = betterAuth({
+export const auth: any = betterAuth({
   baseURL: env.betterAuthUrl,
   secret: env.betterAuthSecret,
   onAPIError: {
@@ -894,20 +894,6 @@ export const auth = betterAuth({
       delete: {
         after: async (account) => {
           await runAuditHook("account.delete", () => recordIdentityUnlinked(account));
-        },
-      },
-    },
-    teamMember: {
-      delete: {
-        before: async (membership: typeof schema.TeamMemberTable.$inferSelect) => {
-          await db.transaction((tx) => invalidateTeamInferenceOAuth(tx, membership.teamId));
-        },
-      },
-    },
-    team: {
-      delete: {
-        before: async (team: typeof schema.TeamTable.$inferSelect) => {
-          await db.transaction((tx) => invalidateTeamInferenceOAuth(tx, team.id));
         },
       },
     },
@@ -1803,11 +1789,11 @@ export const auth = betterAuth({
         refreshToken: DEN_MCP_REFRESH_TOKEN_PREFIX,
         clientSecret: "ow_mcp_cs_",
       },
-    }),
+    }) as any,
     {
       id: "cimd",
       init(ctx) {
-        extendOAuthProvider(ctx, {
+        extendOAuthProvider(ctx as any, {
           clientDiscovery: withLoopbackRedirectRelaxation(createCimdClientDiscovery({
             originBoundFields: ["post_logout_redirect_uris", "client_uri"],
             fetchClientMetadataResource: fetchCimdMetadataResource,
@@ -1946,6 +1932,6 @@ export const auth = betterAuth({
         maxRequests: env.apiKeyRateLimitMax,
         timeWindow: DEN_API_KEY_RATE_LIMIT_TIME_WINDOW_MS,
       },
-    }),
+    }) as any,
   ],
 });

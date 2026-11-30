@@ -13,7 +13,7 @@ import {
   type ServiceId,
   type ServiceNote,
 } from "@saas/shared/types/den/service-readiness";
-import { formatServiceTime } from "../../app/(den)/_lib/service-readiness";
+import { formatServiceTime } from "../../app/(bo)/_lib/service-readiness";
 import { INSTALLATION_COPY, SERVICE_DETAIL_COPY, SERVICE_STATE_TONES, type DiagnosticsTone } from "../diagnostics/diagnostics-copy";
 import { diagnosticsRowId, formatAgo, formatDuration, formatUptime } from "../diagnostics/diagnostics-data";
 import { DiagnosticsBadge, DiagnosticsCode, DiagnosticsFacts, DiagnosticsLead, DiagnosticsRow } from "../diagnostics/diagnostics-row";

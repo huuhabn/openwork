@@ -10,14 +10,14 @@ import type {
 import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { DenBadge, type DenBadgeTone } from "../../../app/(den)/_components/ui/badge";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCard } from "../../../app/(den)/_components/ui/card";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenPageHeader } from "../../../app/(den)/_components/ui/page-header";
-import { DenSegmented } from "../../../app/(den)/_components/ui/segmented";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
-import { DenTable, type DenTableColumn } from "../../../app/(den)/_components/ui/table";
+import { DenBadge, type DenBadgeTone } from "../../../app/(bo)/_components/ui/badge";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCard } from "../../../app/(bo)/_components/ui/card";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenPageHeader } from "../../../app/(bo)/_components/ui/page-header";
+import { DenSegmented } from "../../../app/(bo)/_components/ui/segmented";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
+import { DenTable, type DenTableColumn } from "../../../app/(bo)/_components/ui/table";
 import { AdminAccessScreen } from "../admin-access-screen";
 import { useComputerFleet, useComputerFleetHistory } from "./computer-fleet-data";
 import {

@@ -2,12 +2,12 @@
 
 import { Check, ChevronRight, Copy, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { DenButton } from "../../(den)/_components/ui/button";
-import { ConnectorLogo } from "../../(den)/dashboard/_components/item-logo";
+import { DenButton } from "../../(bo)/_components/ui/button";
+import { ConnectorLogo } from "../../(bo)/dashboard/_components/item-logo";
 import {
   describeMcpAuthorizationFailure,
   type McpAuthorizationDebugDetails,
-} from "../../(den)/dashboard/_components/mcp-authorization-url";
+} from "../../(bo)/dashboard/_components/mcp-authorization-url";
 import { detailRows, fallbackCopy } from "./oauth-details";
 
 const CONNECTIONS_HREF = "/dashboard/your-connections";

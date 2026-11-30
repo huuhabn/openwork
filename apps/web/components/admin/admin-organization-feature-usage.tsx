@@ -3,12 +3,12 @@
 import { ChevronRight, Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FEATURE_CATEGORIES, FEATURE_CATEGORY_KEYS, FEATURES, isFeatureKey, type FeatureCategory, type FeatureKey } from "@saas/shared/features";
-import { DenButton } from "../../app/(den)/_components/ui/button";
-import { DenChip } from "../../app/(den)/_components/ui/chip";
-import { DenInput } from "../../app/(den)/_components/ui/input";
-import { DenSegmented } from "../../app/(den)/_components/ui/segmented";
-import { DenSelect } from "../../app/(den)/_components/ui/select";
-import { DenTable, type DenTableColumn } from "../../app/(den)/_components/ui/table";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
+import { DenChip } from "../../app/(bo)/_components/ui/chip";
+import { DenInput } from "../../app/(bo)/_components/ui/input";
+import { DenSegmented } from "../../app/(bo)/_components/ui/segmented";
+import { DenSelect } from "../../app/(bo)/_components/ui/select";
+import { DenTable, type DenTableColumn } from "../../app/(bo)/_components/ui/table";
 import type { AdminFeatureAccessFailure } from "./admin-organization-feature-controls";
 import { requestAdmin } from "./admin-request";
 import { describeFeatureChange, parseFeatureChange, type AdminFeatureChange } from "./feature-change";

@@ -60,3 +60,10 @@ export function DenInput({
     </div>
   );
 }
+
+export {
+  DenPasswordInput,
+  PasswordInput,
+  type DenPasswordInputProps,
+} from "./password-input";
+

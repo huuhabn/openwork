@@ -1,6 +1,6 @@
 import type { OrgDiagnostics } from "@saas/shared/types/den/diagnostics";
-import { requestJson } from "../../app/(den)/_lib/den-flow";
-import { ORG_SCOPE_HEADER } from "../../app/(den)/_lib/org-scope";
+import { requestJson } from "../../app/(bo)/_lib/den-flow";
+import { ORG_SCOPE_HEADER } from "../../app/(bo)/_lib/org-scope";
 import { DIAGNOSTICS_CHECK_PATH, DIAGNOSTICS_PATH, parseOrgDiagnostics, retryAfterSeconds } from "./diagnostics-data";
 
 export type DiagnosticsFailure = "signed_out" | "forbidden" | "unsupported" | "error";

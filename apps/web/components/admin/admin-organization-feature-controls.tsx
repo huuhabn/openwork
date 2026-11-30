@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FEATURE_CATEGORIES, FEATURE_KEYS, FEATURES, featureDocsUrl, featuresByCategory, mapFeatures, type FeatureKey } from "@saas/shared/features";
-import { DenButton } from "../../app/(den)/_components/ui/button";
-import { DenChip } from "../../app/(den)/_components/ui/chip";
-import { DenSegmented } from "../../app/(den)/_components/ui/segmented";
-import { DenSelect } from "../../app/(den)/_components/ui/select";
-import { DenSwitch } from "../../app/(den)/_components/ui/switch";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
+import { DenChip } from "../../app/(bo)/_components/ui/chip";
+import { DenSegmented } from "../../app/(bo)/_components/ui/segmented";
+import { DenSelect } from "../../app/(bo)/_components/ui/select";
+import { DenSwitch } from "../../app/(bo)/_components/ui/switch";
 import { isNewFeature, monthLabel, NEW_FEATURE_DAYS } from "./admin-organization-feature-usage";
 import { requestAdmin, sendAdmin } from "./admin-request";
 import { describeFeatureChange, parseFeatureChange, type AdminFeatureChange } from "./feature-change";

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { DenStatusScreen } from "../../../components/den-status-screen";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
-import { getSocialCallbackUrl, requestJson } from "../../(den)/_lib/den-flow";
+import { getSocialCallbackUrl, requestJson } from "../../(bo)/_lib/den-flow";
 
 type SsoProviderOption = { providerId: string; name: string };
 

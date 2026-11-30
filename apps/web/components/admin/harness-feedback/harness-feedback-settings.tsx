@@ -3,12 +3,12 @@
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { DenBadge } from "../../../app/(den)/_components/ui/badge";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCard } from "../../../app/(den)/_components/ui/card";
-import { DenInput } from "../../../app/(den)/_components/ui/input";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
+import { DenBadge } from "../../../app/(bo)/_components/ui/badge";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCard } from "../../../app/(bo)/_components/ui/card";
+import { DenInput, DenPasswordInput } from "../../../app/(bo)/_components/ui/input";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
 import { sendAdmin } from "../admin-request";
 import { useAdminReport } from "../use-admin-report";
 
@@ -122,7 +122,7 @@ export function HarnessFeedbackSettings({ revision, refresh }: { revision: numbe
             event.preventDefault();
             if (!disabled && webhook.trim()) void update(SLACK, "PUT", "Slack webhook saved.", { webhookUrl: webhook.trim() });
           }}>
-            <DenInput className="min-w-48 flex-1" aria-label="Slack webhook URL" placeholder="Paste a Slack webhook URL" type="password" autoComplete="off" spellCheck={false}
+            <DenPasswordInput className="min-w-48 flex-1" aria-label="Slack webhook URL" placeholder="Paste a Slack webhook URL" autoComplete="off" spellCheck={false}
               maxLength={2048} value={webhook} disabled={disabled} onChange={(event) => setWebhook(event.target.value)} />
             <DenButton size="sm" type="submit" variant="secondary" disabled={disabled || !webhook.trim()}>Save webhook</DenButton>
           </form>

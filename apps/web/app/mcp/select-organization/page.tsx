@@ -2,8 +2,8 @@
 
 import { Check, X } from "lucide-react";
 import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
-import { OnboardingTexture } from "../../(den)/_components/onboarding-texture";
-import { SetupFrame } from "../../(den)/_components/setup-frame";
+import { OnboardingTexture } from "../../(bo)/_components/onboarding-texture";
+import { SetupFrame } from "../../(bo)/_components/setup-frame";
 import {
   SetupErrorLine,
   SetupFacts,
@@ -14,17 +14,17 @@ import {
   SetupQuietButton,
   SetupSkeletonRows,
   SetupStatus,
-} from "../../(den)/_components/setup-frame-parts";
-import { denApiCredentials, denBrowserEndpoint } from "../../(den)/_lib/den-api-origin";
-import { getWorkspaceLimitContact } from "../../(den)/_lib/den-flow";
+} from "../../(bo)/_components/setup-frame-parts";
+import { denApiCredentials, denBrowserEndpoint } from "../../(bo)/_lib/den-api-origin";
+import { getWorkspaceLimitContact } from "../../(bo)/_lib/den-flow";
 import {
   MCP_OAUTH_RESTART_MESSAGE,
   describeMcpOAuthError,
   isMcpOAuthQueryExpired,
-} from "../../(den)/_lib/mcp-oauth-route";
-import { getRuntimeConfig } from "../../(den)/_lib/runtime-config";
-import { useOrgListWindow } from "../../(den)/_lib/use-org-list-window";
-import { FilterInput } from "../../(den)/dashboard/_components/item-list";
+} from "../../(bo)/_lib/mcp-oauth-route";
+import { getRuntimeConfig } from "../../(bo)/_lib/runtime-config";
+import { useOrgListWindow } from "../../(bo)/_lib/use-org-list-window";
+import { FilterInput } from "../../(bo)/dashboard/_components/item-list";
 import { McpReturnLine, McpUnverifiedAppWarning, mcpIdentityFacts, useMcpRedirect } from "../client-identity";
 import { McpConsentPermissions, McpTechnicalDetails } from "../consent-permissions";
 import { McpStoryTiles, mcpStoryCopy } from "../mcp-story";

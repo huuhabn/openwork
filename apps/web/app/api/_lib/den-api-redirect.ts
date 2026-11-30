@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
-import { denApiOriginForWebOrigin } from "../../(den)/_lib/den-api-origin";
+import { denApiOriginForWebOrigin } from "../../(bo)/_lib/den-api-origin";
 import { readPublicWebOrigin } from "../../_lib/public-web-origin";
 
 function requestOrigin(request: NextRequest): string {

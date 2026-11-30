@@ -5,7 +5,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, FileText, KeyRound } from "lucide-react";
 import { DenButton } from "../../_components/ui/button";
 import { DenCheckbox } from "../../_components/ui/checkbox";
-import { DenInput } from "../../_components/ui/input";
+import { DenInput, DenPasswordInput } from "../../_components/ui/input";
 import { getRequestError, requestJson } from "../../_lib/den-flow";
 import { getNewPluginRoute, getPluginRoute } from "../../_lib/den-org";
 import { useOrgDashboard } from "../_providers/org-dashboard-provider";
@@ -104,8 +104,7 @@ export function ClaudeSkillsImportScreen() {
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <label className="min-w-0 flex-1">
             <span className="mb-1.5 block text-[13px] font-medium text-gray-700">Anthropic API key</span>
-            <DenInput
-              type="password"
+            <DenPasswordInput
               autoComplete="off"
               spellCheck={false}
               value={apiKey}

@@ -1,6 +1,6 @@
 import { Armchair, Building2, CalendarClock, CircleAlert, CreditCard, DoorOpen, Gauge, History, MoonStar, TrendingDown, UsersRound, type LucideIcon } from "lucide-react";
 import type { OutreachPlay } from "@saas/shared/types/den/admin-organization";
-import { DenBadge } from "../../app/(den)/_components/ui/badge";
+import { DenBadge } from "../../app/(bo)/_components/ui/badge";
 
 export const shortDate = (value: string) => new Date(value).toLocaleDateString(undefined, { month: "short", day: "numeric", timeZone: "UTC" });
 

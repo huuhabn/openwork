@@ -2,10 +2,10 @@
 
 import { Check, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { SetupErrorLine, SetupLine, SetupPanelBody, SetupPanelTitle, SetupQuietButton, SetupSkeletonRows } from "../../(den)/_components/setup-frame-parts";
-import { IntegrationIcon } from "../../(den)/dashboard/_components/integration-icon";
-import type { ExternalMcpPreset } from "../../(den)/dashboard/_components/mcp-connections-data";
-import { starterTeamToolConnection, starterTeamTools } from "../../(den)/dashboard/_components/starter-team-tools";
+import { SetupErrorLine, SetupLine, SetupPanelBody, SetupPanelTitle, SetupQuietButton, SetupSkeletonRows } from "../../(bo)/_components/setup-frame-parts";
+import { IntegrationIcon } from "../../(bo)/dashboard/_components/integration-icon";
+import type { ExternalMcpPreset } from "../../(bo)/dashboard/_components/mcp-connections-data";
+import { starterTeamToolConnection, starterTeamTools } from "../../(bo)/dashboard/_components/starter-team-tools";
 
 type Request = (path: string, init?: RequestInit) => Promise<{ response: Response; payload: unknown }>;
 

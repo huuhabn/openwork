@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { adminOrganizationDetailSchema, adminOrganizationInsightsSchema, adminOrganizationUsageSchema, type AdminOrganizationDetail, type AdminOrganizationInsights as InsightReport, type AdminOrganizationUsage, type AdminOrganizationUsageTotals } from "@saas/shared/types/den/admin-organization";
-import { DenButton } from "../../app/(den)/_components/ui/button";
-import { DenInput } from "../../app/(den)/_components/ui/input";
-import { DenSegmented } from "../../app/(den)/_components/ui/segmented";
-import { DenTable, type DenTableColumn } from "../../app/(den)/_components/ui/table";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
+import { DenInput } from "../../app/(bo)/_components/ui/input";
+import { DenSegmented } from "../../app/(bo)/_components/ui/segmented";
+import { DenTable, type DenTableColumn } from "../../app/(bo)/_components/ui/table";
 import { AdminOrganizationFeatureControls, type AdminFeatureAccessFailure } from "./admin-organization-feature-controls";
 import { AdminOrganizationFeatureUsageView } from "./admin-organization-feature-usage";
 import { AdminAccessScreen } from "./admin-access-screen";
@@ -17,7 +17,7 @@ import { requestAdmin, withStoredBearer, type AdminResult } from "./admin-reques
 import { useAdminSessionCookie } from "./admin-shell";
 import { recordAdminOrganizationVisit } from "./admin-recent-organizations";
 import { AdminOrganizationBilling } from "./admin-organization-billing";
-import { formatPlanDate, planName } from "../../app/(den)/_lib/plan-display";
+import { formatPlanDate, planName } from "../../app/(bo)/_lib/plan-display";
 
 const AdminOrganizationInsights = lazy(() => import("./admin-organization-insights").then((module) => ({ default: module.AdminOrganizationInsights })));
 

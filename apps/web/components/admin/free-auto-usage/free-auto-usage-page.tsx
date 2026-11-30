@@ -5,15 +5,15 @@ import { AdminAccessScreen } from "../admin-access-screen";
 import { AdminDeferredContent } from "../admin-deferred-content";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
-import { DenBadge } from "../../../app/(den)/_components/ui/badge";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCard } from "../../../app/(den)/_components/ui/card";
-import { DenInput } from "../../../app/(den)/_components/ui/input";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenPageHeader } from "../../../app/(den)/_components/ui/page-header";
-import { DenSegmented } from "../../../app/(den)/_components/ui/segmented";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
-import { DenTable, type DenTableColumn } from "../../../app/(den)/_components/ui/table";
+import { DenBadge } from "../../../app/(bo)/_components/ui/badge";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCard } from "../../../app/(bo)/_components/ui/card";
+import { DenInput } from "../../../app/(bo)/_components/ui/input";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenPageHeader } from "../../../app/(bo)/_components/ui/page-header";
+import { DenSegmented } from "../../../app/(bo)/_components/ui/segmented";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
+import { DenTable, type DenTableColumn } from "../../../app/(bo)/_components/ui/table";
 import {
   FREE_AUTO_RANGES,
   organizationsCsv,

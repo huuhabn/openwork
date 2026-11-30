@@ -3,11 +3,11 @@
 import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenInput } from "../../../app/(den)/_components/ui/input";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
-import { DenSwitch } from "../../../app/(den)/_components/ui/switch";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenInput, DenPasswordInput } from "../../../app/(bo)/_components/ui/input";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
+import { DenSwitch } from "../../../app/(bo)/_components/ui/switch";
 import { sendAdmin } from "../admin-request";
 import { useAdminReport } from "../use-admin-report";
 import { categoryLabels, parseThreads, TriageThreadExample, TriageThreads } from "./threads";
@@ -42,7 +42,7 @@ function CredentialSetting({ kind, configured, disabled, run }: { kind: keyof ty
       event.preventDefault();
       if (value.trim() && !disabled) void run("PUT", "/settings", { [field]: value.trim() }, `${label} saved.`).then((ok) => { if (ok) setValue(""); });
     }}>
-      <DenInput aria-label={label} type="password" autoComplete="new-password" spellCheck={false} maxLength={2048} value={value}
+      <DenPasswordInput aria-label={label} autoComplete="new-password" spellCheck={false} maxLength={2048} value={value}
         disabled={disabled} onChange={(event) => setValue(event.target.value)} placeholder={configured ? `Replace ${label.toLowerCase()}` : `Paste ${label.toLowerCase()}`} />
       {plain ? <p className="text-xs text-muted-foreground">Permissions: {plainPermissions.map((permission, index) => <span key={permission}>{index ? ", " : ""}<code>{permission}</code></span>)}.</p>
         : <p className="text-xs text-muted-foreground">{hint}</p>}

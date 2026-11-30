@@ -3,8 +3,8 @@
 import { DenStatusScreen } from "../../../components/den-status-screen";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { getRuntimeConfig } from "../../(den)/_lib/runtime-config";
-import { denApiCredentials, denBrowserEndpoint } from "../../(den)/_lib/den-api-origin";
+import { getRuntimeConfig } from "../../(bo)/_lib/runtime-config";
+import { denApiCredentials, denBrowserEndpoint } from "../../(bo)/_lib/den-api-origin";
 
 function completionUrl(intentId: string, failed = false) {
   const url = new URL("/sso/test/complete", window.location.origin);

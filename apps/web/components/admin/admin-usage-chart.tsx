@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DenSelect } from "../../app/(den)/_components/ui/select";
+import { DenSelect } from "../../app/(bo)/_components/ui/select";
 
 const compact = (value: number) => new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 }).format(value);
 const count = (value: number) => new Intl.NumberFormat().format(value);

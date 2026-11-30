@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { ChevronRight, Lock } from "lucide-react";
 import type { ReactNode, SyntheticEvent } from "react";
-import { DenBadge } from "../../app/(den)/_components/ui/badge";
-import { buttonVariants } from "../../app/(den)/_components/ui/button";
-import { DenSkeleton } from "../../app/(den)/_components/ui/skeleton";
+import { DenBadge } from "../../app/(bo)/_components/ui/badge";
+import { buttonVariants } from "../../app/(bo)/_components/ui/button";
+import { DenSkeleton } from "../../app/(bo)/_components/ui/skeleton";
 import type { DiagnosticsTone } from "./diagnostics-copy";
 
 const ROW_GRID = "grid min-h-[46px] text-[13px] leading-[1.5] grid-cols-[16px_20px_minmax(0,1fr)_auto] items-center gap-x-2.5 px-1 py-1.5 sm:grid-cols-[16px_20px_minmax(0,1fr)_minmax(0,170px)_128px_104px]";

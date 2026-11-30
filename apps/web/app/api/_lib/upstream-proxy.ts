@@ -41,9 +41,9 @@ const INTERNAL_RESPONSE_HEADERS = new Set([
 ]);
 const SAFE_X_RESPONSE_HEADERS = new Set(["x-content-type-options", "x-audit-next-cursor", "x-audit-snapshot-at", "x-audit-resource-scope"]);
 const AUTH_COOKIE_PREFIXES = [
-  "openwork-den.",
-  "__Secure-openwork-den.",
-  "openwork-den-",
+  "vxt-saas.",
+  "__Secure-vxt-saas.",
+  "vxt-saas-",
   "better-auth.",
   "__Secure-better-auth.",
   "better-auth-",
@@ -113,7 +113,13 @@ function requestPublicOrigin(request: NextRequest): URL {
   const configuredOrigin = readPublicWebOrigin();
   if (configuredOrigin) {
     try {
-      return new URL(configuredOrigin);
+      const configuredUrl = new URL(configuredOrigin);
+      const requestUrl = new URL(request.url);
+      const isLoopback = (host: string) => host === "localhost" || host === "127.0.0.1" || host === "0.0.0.0" || host === "::1";
+      if (isLoopback(configuredUrl.hostname) && isLoopback(requestUrl.hostname) && requestUrl.port && requestUrl.port !== configuredUrl.port) {
+        return requestUrl;
+      }
+      return configuredUrl;
     } catch {
       return new URL(request.url);
     }
@@ -145,7 +151,18 @@ function isSameOriginBrowserRequest(request: NextRequest): boolean {
   if (site && site !== "same-origin" && site !== "none") return false;
 
   const origin = request.headers.get("origin");
-  if (origin !== null) return origin === requestPublicOrigin(request).origin;
+  if (origin !== null) {
+    if (origin === requestPublicOrigin(request).origin) return true;
+    try {
+      const originUrl = new URL(origin);
+      const host = request.headers.get("host");
+      if (host && originUrl.host === host) return true;
+      if (origin === new URL(request.url).origin) return true;
+    } catch {
+      // ignore
+    }
+    return false;
+  }
   return request.method === "GET" || request.method === "HEAD";
 }
 

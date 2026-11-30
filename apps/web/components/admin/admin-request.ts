@@ -1,4 +1,4 @@
-import { denApiCredentials, denBrowserEndpoint } from "../../app/(den)/_lib/den-api-origin";
+import { denApiCredentials, denBrowserEndpoint } from "../../app/(bo)/_lib/den-api-origin";
 
 const AUTH_TOKEN_STORAGE_KEY = "openwork:web:auth-token";
 

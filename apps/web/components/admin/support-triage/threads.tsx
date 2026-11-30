@@ -1,5 +1,5 @@
-import { DenBadge } from "../../../app/(den)/_components/ui/badge";
-import { DenTable, type DenTableColumn } from "../../../app/(den)/_components/ui/table";
+import { DenBadge } from "../../../app/(bo)/_components/ui/badge";
+import { DenTable, type DenTableColumn } from "../../../app/(bo)/_components/ui/table";
 import { z } from "zod";
 
 const categories = z.enum(["bug", "enterprise", "job_ask", "pitch", "needs_review", "other"]);

@@ -1,9 +1,9 @@
 "use client";
 
 import { RefreshCw } from "lucide-react";
-import { DenButton } from "../../app/(den)/_components/ui/button";
-import { DenNotice } from "../../app/(den)/_components/ui/notice";
-import { DenSkeleton } from "../../app/(den)/_components/ui/skeleton";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
+import { DenNotice } from "../../app/(bo)/_components/ui/notice";
+import { DenSkeleton } from "../../app/(bo)/_components/ui/skeleton";
 import { checkedAgoLabel, DIAGNOSTICS_COPY } from "../diagnostics/diagnostics-copy";
 import { formatAgo } from "../diagnostics/diagnostics-data";
 import { DiagnosticsSkeletonRow } from "../diagnostics/diagnostics-row";

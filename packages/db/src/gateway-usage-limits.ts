@@ -421,8 +421,8 @@ export function createGatewayUsageLimits(db: GatewayUsageDb, clock = () => new D
                 isNull(MemberTable.removedAt),
                 query
                   ? or(
-                      sql`locate(${query}, ${AuthUserTable.name}) > 0`,
-                      sql`locate(${query}, ${AuthUserTable.email}) > 0`,
+                      sql`position(lower(${query}) in lower(${AuthUserTable.name})) > 0`,
+                      sql`position(lower(${query}) in lower(${AuthUserTable.email})) > 0`,
                     )
                   : undefined,
               ),

@@ -1,5 +1,7 @@
-const BETTER_AUTH_SECURE_SESSION_COOKIES = [
-  "__Secure-openwork-den.session_token",
+const BETTER_AUTH_SESSION_COOKIES = [
+  "vxt-saas.session_token",
+  "better-auth.session_token",
+  "__Secure-vxt-saas.session_token",
   "__Secure-better-auth.session_token",
 ];
 
@@ -38,11 +40,25 @@ function domainCandidates(requestUrl: string, configuredDomain?: string): string
 }
 
 export function buildAuthSessionCookieClearHeaders(requestUrl: string, configuredDomain = process.env.DEN_BETTER_AUTH_COOKIE_DOMAIN): string[] {
-  return BETTER_AUTH_SECURE_SESSION_COOKIES.flatMap((cookieName) => {
-    const expiredCookie = `${cookieName}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Lax`;
-    return [
-      expiredCookie,
-      ...domainCandidates(requestUrl, configuredDomain).map((domain) => `${expiredCookie}; Domain=${domain}`),
+  let isHttps = true;
+  try {
+    isHttps = new URL(requestUrl).protocol === "https:";
+  } catch {}
+
+  const domains = domainCandidates(requestUrl, configuredDomain);
+
+  return BETTER_AUTH_SESSION_COOKIES.flatMap((cookieName) => {
+    const isSecureCookie = cookieName.startsWith("__Secure-");
+    const templates = [
+      `${cookieName}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; SameSite=Lax`,
     ];
+    if (isHttps || isSecureCookie) {
+      templates.push(`${cookieName}=; Max-Age=0; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Secure; HttpOnly; SameSite=Lax`);
+    }
+
+    return templates.flatMap((expiredCookie) => [
+      expiredCookie,
+      ...domains.map((domain) => `${expiredCookie}; Domain=${domain}`),
+    ]);
   });
 }

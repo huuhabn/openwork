@@ -1,4 +1,4 @@
-import { SetupCanList, SetupTechnicalDetails } from "../(den)/_components/setup-frame-parts";
+import { SetupCanList, SetupTechnicalDetails } from "../(bo)/_components/setup-frame-parts";
 import type { McpRedirectDescription } from "./client-identity-model";
 
 export function mcpPermissionLines(scope: string): string[] {

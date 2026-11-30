@@ -806,7 +806,7 @@ export function registerScimAuthRoutes<T extends { Variables: AuthContextVariabl
       return new Response(null, { status: 204 })
     }
 
-    const response = await timeScimDiagnosticStage("better_auth_ms", () => auth.handler(betterAuthRequest(c.req.raw)))
+    const response = (await timeScimDiagnosticStage("better_auth_ms", () => auth.handler(betterAuthRequest(c.req.raw)))) as Response
     if (!bearerToken) {
       return response
     }

@@ -6,7 +6,7 @@ import {
   SetupNewWorkspaceTile,
   SetupStoryTile,
   SetupStoryTiles,
-} from "../(den)/_components/setup-frame-parts";
+} from "../(bo)/_components/setup-frame-parts";
 import type { McpClient } from "./use-mcp-client";
 
 export function mcpStoryCopy(client: Pick<McpClient, "name">) {

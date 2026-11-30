@@ -4,11 +4,11 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Lock } from "lucide-react";
 import type { AdminOrganizationDetail } from "@saas/shared/types/den/admin-organization";
 import { organizationPlanStateSchema, type OrganizationPlanState } from "@saas/shared/types/den/billing-plans";
-import { DenButton } from "../../app/(den)/_components/ui/button";
-import { DenInput } from "../../app/(den)/_components/ui/input";
-import { DenSelect } from "../../app/(den)/_components/ui/select";
-import { DenSwitch } from "../../app/(den)/_components/ui/switch";
-import { countLabel, formatPlanDate, planName, type PlanTierName } from "../../app/(den)/_lib/plan-display";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
+import { DenInput } from "../../app/(bo)/_components/ui/input";
+import { DenSelect } from "../../app/(bo)/_components/ui/select";
+import { DenSwitch } from "../../app/(bo)/_components/ui/switch";
+import { countLabel, formatPlanDate, planName, type PlanTierName } from "../../app/(bo)/_lib/plan-display";
 import type { AdminFeatureAccessFailure } from "./admin-organization-feature-controls";
 import { sendAdmin } from "./admin-request";
 

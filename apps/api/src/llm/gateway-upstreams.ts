@@ -16,8 +16,8 @@ export function inferenceEgressAllowedOrigins(): Set<string> {
   return new Set()
 }
 
-export function validateInferenceUrl(rawUrl: string, _opts?: { base?: boolean; allowedOrigins?: Set<string> }): string {
-  const parsed = new URL(rawUrl)
+export function validateInferenceUrl(rawUrl: string | URL, _opts?: { base?: boolean; allowedOrigins?: Set<string> }): string {
+  const parsed = typeof rawUrl === "string" ? new URL(rawUrl) : rawUrl
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
     throw new Error(`Invalid inference URL protocol: ${parsed.protocol}`)
   }

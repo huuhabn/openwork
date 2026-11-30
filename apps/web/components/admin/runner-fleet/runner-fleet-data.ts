@@ -8,7 +8,7 @@ import {
   type RunnerFleetHistoryRange,
 } from "@saas/shared/types/den/admin-runner-fleet";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { denApiCredentials, denBrowserEndpoint } from "../../../app/(den)/_lib/den-api-origin";
+import { denApiCredentials, denBrowserEndpoint } from "../../../app/(bo)/_lib/den-api-origin";
 import { requestAdmin, withStoredBearer, type AdminResult } from "../admin-request";
 import { useAdminSessionCookie } from "../admin-shell";
 import { createEventStreamParser } from "./runner-fleet-model";

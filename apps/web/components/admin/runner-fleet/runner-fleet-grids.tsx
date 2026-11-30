@@ -2,7 +2,7 @@
 
 import type { AdminRunnerFleetHistory, RunnerFleetCell, RunnerFleetHistoryRange, RunnerFleetNode, RunnerFleetNodeState } from "@saas/shared/types/den/admin-runner-fleet";
 import { useMemo } from "react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../app/(den)/_components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../../app/(bo)/_components/ui/tooltip";
 import {
   bucketLevel,
   bucketTitle,

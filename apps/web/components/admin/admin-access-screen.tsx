@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { DenButton, buttonVariants } from "../../app/(den)/_components/ui/button";
+import { DenButton, buttonVariants } from "../../app/(bo)/_components/ui/button";
 import { requestSignedInEmail, type AdminAccess } from "./admin-request";
 
 export function AdminAccessScreen({ state, message, onRetry }: {

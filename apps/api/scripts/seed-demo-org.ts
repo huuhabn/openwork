@@ -204,7 +204,7 @@ function assertSafeDevTarget() {
 function githubHeaders() {
   return {
     Accept: "application/vnd.github+json",
-    "User-Agent": "openwork-den-demo-seed",
+    "User-Agent": "vxt-saas-demo-seed",
     ...(GITHUB_TOKEN ? { Authorization: `Bearer ${GITHUB_TOKEN}` } : {}),
   }
 }

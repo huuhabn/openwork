@@ -3,9 +3,9 @@
 import { Check, Folder } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useState } from "react";
-import { AuthPanel } from "../../(den)/_components/auth-panel";
-import { OnboardingTexture } from "../../(den)/_components/onboarding-texture";
-import { SetupFrame } from "../../(den)/_components/setup-frame";
+import { AuthPanel } from "../../(bo)/_components/auth-panel";
+import { OnboardingTexture } from "../../(bo)/_components/onboarding-texture";
+import { SetupFrame } from "../../(bo)/_components/setup-frame";
 import {
   SetupAppMark,
   SetupErrorLine,
@@ -18,12 +18,12 @@ import {
   SetupStatus,
   SetupStoryTile,
   SetupStoryTiles,
-} from "../../(den)/_components/setup-frame-parts";
-import { safeMcpAuthorizationUrl } from "../../(den)/dashboard/_components/mcp-authorization-url";
-import { denApiCredentials, denBrowserEndpoint } from "../../(den)/_lib/den-api-origin";
-import { ORG_SCOPE_HEADER } from "../../(den)/_lib/org-scope";
-import { getRuntimeConfig } from "../../(den)/_lib/runtime-config";
-import { DenFlowProvider, useDenFlow } from "../../(den)/_providers/den-flow-provider";
+} from "../../(bo)/_components/setup-frame-parts";
+import { safeMcpAuthorizationUrl } from "../../(bo)/dashboard/_components/mcp-authorization-url";
+import { denApiCredentials, denBrowserEndpoint } from "../../(bo)/_lib/den-api-origin";
+import { ORG_SCOPE_HEADER } from "../../(bo)/_lib/org-scope";
+import { getRuntimeConfig } from "../../(bo)/_lib/runtime-config";
+import { DenFlowProvider, useDenFlow } from "../../(bo)/_providers/den-flow-provider";
 import { type ConnectMcpLink, readConnectMcpLink, readConnectStartResult, readWorkspaceName } from "./connect-mcp-link";
 
 type ViewState =

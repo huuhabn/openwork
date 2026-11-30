@@ -4,7 +4,7 @@ import { ShieldCheck, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
 import { DenButton, buttonVariants } from "./ui/button";
-import { DenInput } from "./ui/input";
+import { DenInput, DenPasswordInput } from "./ui/input";
 import { DenNotice } from "./ui/notice";
 import { type AuthUser, getErrorMessage, getUser, requestJson, type SocialAuthProvider, WORKSPACE_REAUTH_SECURITY_MESSAGE } from "../_lib/den-flow";
 import { readOrganizationSsoPolicy } from "@saas/shared/sso";
@@ -456,8 +456,7 @@ export function ReauthDialog({
                 <form className="grid gap-3" onSubmit={submitPassword}>
                   <label className="grid gap-2">
                     <span className="text-[13px] font-medium text-gray-700">Password</span>
-                    <DenInput
-                      type="password"
+                    <DenPasswordInput
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
                       autoComplete="current-password"

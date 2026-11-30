@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { joinBaseUrl, readBaseUrlEnv } from "@saas/shared/types/url";
 import { denUrls } from "@saas/shared/utils";
-import { DEFAULT_OPENWORK_WEB_URL } from "../../(den)/_lib/runtime-config";
+import { DEFAULT_OPENWORK_WEB_URL } from "../../(bo)/_lib/runtime-config";
 
 export const dynamic = "force-dynamic";
 

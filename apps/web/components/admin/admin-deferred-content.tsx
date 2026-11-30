@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { DenButton } from "../../app/(den)/_components/ui/button";
+import { DenButton } from "../../app/(bo)/_components/ui/button";
 
 const pending = new Map<Element, () => void>();
 let observer: IntersectionObserver | null = null;

@@ -17,7 +17,7 @@ const celld = { ...defaults, backend: " celld ", celldUrl: "https://storage.exam
 
 test("development defaults to local files under the system temp directory", () => {
   const config = resolveArtifactStorageConfig({ ...defaults, devMode: true })
-  assert.deepEqual(config.backend, { kind: "local", directory: path.join(os.tmpdir(), "openwork-den-artifact-storage") })
+  assert.deepEqual(config.backend, { kind: "local", directory: path.join(os.tmpdir(), "vxt-saas-artifact-storage") })
   assert.equal(config.maxBytes, 20 * 1024 * 1024)
   assert.equal(config.maxRows, 10_000)
 })

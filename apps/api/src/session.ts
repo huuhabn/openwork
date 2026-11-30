@@ -44,10 +44,10 @@ export type AuthContextVariables = {
 const INTERNAL_MCP_PRINCIPAL_HEADER = "x-den-internal-mcp-principal"
 const INTERNAL_MCP_PRINCIPAL_TTL_MS = 60_000
 export const INTERNAL_CAPABILITY_CONNECTOR_HEADER = "x-den-internal-capability-connector"
-const BETTER_AUTH_SESSION_COOKIE_NAMES = env.authCookiePrefix === "openwork-den"
+const BETTER_AUTH_SESSION_COOKIE_NAMES = env.authCookiePrefix === "vxt-saas"
   ? [
-    "openwork-den.session_token",
-    "__Secure-openwork-den.session_token",
+    "vxt-saas.session_token",
+    "__Secure-vxt-saas.session_token",
     "better-auth.session_token",
     "__Secure-better-auth.session_token",
     "better-auth-session_token",

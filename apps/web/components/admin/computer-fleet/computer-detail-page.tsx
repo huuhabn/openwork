@@ -4,10 +4,10 @@ import type { AdminComputerDetail, ComputerFleetEvent, ComputerFleetSourceKind }
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
-import { DenBadge, type DenBadgeTone } from "../../../app/(den)/_components/ui/badge";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCard } from "../../../app/(den)/_components/ui/card";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
+import { DenBadge, type DenBadgeTone } from "../../../app/(bo)/_components/ui/badge";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCard } from "../../../app/(bo)/_components/ui/card";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
 import { AdminAccessScreen } from "../admin-access-screen";
 import { useComputer } from "./computer-fleet-data";
 import {

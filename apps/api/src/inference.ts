@@ -66,7 +66,7 @@ export async function getMemberInferenceAccess(input: FreeMemberInput): Promise<
     ...freeInferenceAccess({ config: env.inferenceFree, reason }), defaultPinned, usedUsd: null, remainingUsd: null,
   })
   try {
-    const [row] = await db.select({ metadata: OrganizationTable.metadata, nowMs: sql<number>`unix_timestamp(current_timestamp(3)) * 1000` })
+    const [row] = await db.select({ metadata: OrganizationTable.metadata, nowMs: sql<number>`extract(epoch from current_timestamp) * 1000` })
       .from(MemberTable).innerJoin(OrganizationTable, eq(OrganizationTable.id, MemberTable.organizationId))
       .where(and(eq(MemberTable.id, input.memberId), eq(MemberTable.organizationId, input.organizationId),
         eq(MemberTable.userId, input.userId), isNull(MemberTable.removedAt), isNotNull(MemberTable.joinedAt))).limit(1)
@@ -87,7 +87,7 @@ export async function getMemberInferenceAccess(input: FreeMemberInput): Promise<
 }
 
 export async function getFreeInferenceProviderSummary(organizationId: OrgId): Promise<FreeInferenceProviderSummary> {
-  const [organization] = await db.select({ metadata: OrganizationTable.metadata, nowMs: sql<number>`unix_timestamp(current_timestamp(3)) * 1000` })
+  const [organization] = await db.select({ metadata: OrganizationTable.metadata, nowMs: sql<number>`extract(epoch from current_timestamp) * 1000` })
     .from(OrganizationTable).where(eq(OrganizationTable.id, organizationId)).limit(1)
   if (!organization) throw new ManagedModelsPolicyError("managed_models_policy_unavailable")
   const now = new Date(Number(organization.nowMs))

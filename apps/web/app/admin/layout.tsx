@@ -5,7 +5,7 @@ import { AdminShell } from "../../components/admin/admin-shell";
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   const cookieStore = await cookies();
   const hasSessionCookie = cookieStore.getAll().some(({ name, value }) =>
-    Boolean(value) && /^(?:__Secure-)?(?:openwork-den(?:-[a-z0-9]{1,32})?|better-auth)\.session_token(?:\.\d+)?$/.test(name),
+    Boolean(value) && /^(?:__Secure-)?(?:vxt-saas(?:-[a-z0-9]{1,32})?|better-auth)\.session_token(?:\.\d+)?$/.test(name),
   );
   return <AdminShell hasSessionCookie={hasSessionCookie}>{children}</AdminShell>;
 }

@@ -3,12 +3,12 @@
 import { RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { FEATURE_CATEGORIES, FEATURE_CATEGORY_KEYS } from "@saas/shared/features";
-import { DenBadge } from "../../../app/(den)/_components/ui/badge";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCard } from "../../../app/(den)/_components/ui/card";
-import { DenNotice } from "../../../app/(den)/_components/ui/notice";
-import { DenPageHeader } from "../../../app/(den)/_components/ui/page-header";
-import { DenSegmented } from "../../../app/(den)/_components/ui/segmented";
+import { DenBadge } from "../../../app/(bo)/_components/ui/badge";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCard } from "../../../app/(bo)/_components/ui/card";
+import { DenNotice } from "../../../app/(bo)/_components/ui/notice";
+import { DenPageHeader } from "../../../app/(bo)/_components/ui/page-header";
+import { DenSegmented } from "../../../app/(bo)/_components/ui/segmented";
 import { requestAdmin, sendAdmin } from "../admin-request";
 import { describeFeatureChange, parseFeatureChange, type AdminFeatureChange } from "../feature-change";
 

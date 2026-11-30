@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { getErrorMessage, requestJson } from "../_lib/den-flow";
+import { DenPasswordInput } from "./ui/password-input";
 
 function getResetLinkError(error: string | null) {
   if (!error) {
@@ -96,9 +97,8 @@ export function ResetPasswordScreen() {
           <form className="grid gap-4" onSubmit={submitReset}>
             <label className="grid gap-2">
               <span className="den-label">New password</span>
-              <input
+              <DenPasswordInput
                 className="den-input"
-                type="password"
                 value={password}
                 onChange={(event) => setPassword(event.target.value)}
                 autoComplete="new-password"
@@ -109,9 +109,8 @@ export function ResetPasswordScreen() {
 
             <label className="grid gap-2">
               <span className="den-label">Confirm password</span>
-              <input
+              <DenPasswordInput
                 className="den-input"
-                type="password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
                 autoComplete="new-password"

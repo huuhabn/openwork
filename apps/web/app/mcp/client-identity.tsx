@@ -1,6 +1,6 @@
 "use client";
 
-import { SetupLine, type SetupFact } from "../(den)/_components/setup-frame-parts";
+import { SetupLine, type SetupFact } from "../(bo)/_components/setup-frame-parts";
 import { describeMcpRedirect, type McpRedirectDescription } from "./client-identity-model";
 import { McpAppFact } from "./mcp-story";
 import type { McpClient } from "./use-mcp-client";

@@ -10,10 +10,10 @@ import {
   type WorkspaceLimitRuleScope,
   type WorkspaceLimitSettings,
 } from "@saas/shared/types/den/admin-limits";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenCheckbox } from "../../../app/(den)/_components/ui/checkbox";
-import { DenInput } from "../../../app/(den)/_components/ui/input";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenCheckbox } from "../../../app/(bo)/_components/ui/checkbox";
+import { DenInput } from "../../../app/(bo)/_components/ui/input";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
 import { AdminAccessScreen } from "../admin-access-screen";
 import { requestAdmin, sendAdmin, type AdminAccess } from "../admin-request";
 

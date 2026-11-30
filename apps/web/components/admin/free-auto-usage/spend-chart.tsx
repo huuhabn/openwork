@@ -1,7 +1,7 @@
 "use client";
 
-import { StackedDailyChart } from "../../../app/(den)/dashboard/_features/analytics/stacked-daily-chart";
-import { useSeriesColors } from "../../../app/(den)/dashboard/_features/analytics/use-series-colors";
+import { StackedDailyChart } from "../../../app/(bo)/dashboard/_features/analytics/stacked-daily-chart";
+import { useSeriesColors } from "../../../app/(bo)/dashboard/_features/analytics/use-series-colors";
 import type { FreeAutoUsageReport } from "./free-auto-usage-data";
 
 const SERIES = [{ id: "members", label: "Members" }, { id: "guests", label: "Guests" }];

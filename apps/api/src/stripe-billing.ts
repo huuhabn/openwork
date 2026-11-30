@@ -571,7 +571,7 @@ export async function upsertOrgSubscriptionFromStripe(subscription: Stripe.Subsc
           || subscription.cancellation_details?.reason === "canceled_by_retention_policy"
           || subscription.cancellation_details?.reason === "cancellation_requested"
           || subscription.cancellation_details?.reason === "payment_disputed"
-        ) ? subscription.cancellation_details.reason : "unknown",
+        ) ? (subscription.cancellation_details.reason as "payment_failed" | "canceled_by_retention_policy" | "cancellation_requested" | "payment_disputed") : "unknown",
       },
       dedupe: { key: subscription.id, at: fromUnixSeconds(subscription.ended_at ?? subscription.canceled_at) ?? new Date() },
     })

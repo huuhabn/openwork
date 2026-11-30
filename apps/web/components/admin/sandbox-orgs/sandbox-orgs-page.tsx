@@ -18,10 +18,10 @@ import {
   type SandboxList,
   type SandboxModelOptions,
 } from "@saas/shared/types/den/sandbox-organizations";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenChipsCombobox } from "../../../app/(den)/_components/ui/chips-combobox";
-import { DenInput } from "../../../app/(den)/_components/ui/input";
-import { DenSelect } from "../../../app/(den)/_components/ui/select";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenChipsCombobox } from "../../../app/(bo)/_components/ui/chips-combobox";
+import { DenInput } from "../../../app/(bo)/_components/ui/input";
+import { DenSelect } from "../../../app/(bo)/_components/ui/select";
 import { AdminAccessScreen } from "../admin-access-screen";
 import { requestAdmin, sendAdmin, type AdminAccess } from "../admin-request";
 

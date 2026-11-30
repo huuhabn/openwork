@@ -13,11 +13,11 @@ import {
   type ControlCenterSection,
   type ControlCenterSectionKey,
 } from "@saas/shared/types/den/admin-control-center";
-import { DenButton } from "../../../app/(den)/_components/ui/button";
-import { DenSegmented } from "../../../app/(den)/_components/ui/segmented";
-import { DenSkeleton } from "../../../app/(den)/_components/ui/skeleton";
-import { DenTable, type DenTableColumn } from "../../../app/(den)/_components/ui/table";
-import { SERIES_PALETTE } from "../../../app/(den)/dashboard/_features/analytics/series-colors";
+import { DenButton } from "../../../app/(bo)/_components/ui/button";
+import { DenSegmented } from "../../../app/(bo)/_components/ui/segmented";
+import { DenSkeleton } from "../../../app/(bo)/_components/ui/skeleton";
+import { DenTable, type DenTableColumn } from "../../../app/(bo)/_components/ui/table";
+import { SERIES_PALETTE } from "../../../app/(bo)/dashboard/_features/analytics/series-colors";
 import { requestAdmin, sendAdmin } from "../admin-request";
 import {
   change, CONNECTOR_ERROR_THRESHOLD, CONNECTOR_MIN_CALLS, controlCenterSignals, count, decimal, percent, relativeTime, shortDate, weekLabel,

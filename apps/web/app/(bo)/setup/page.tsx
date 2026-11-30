@@ -3,6 +3,7 @@
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { Suspense, useEffect, useState, type FormEvent } from "react";
 import { MemberAuthGuard } from "../_components/member-auth-guard";
+import { DenPasswordInput } from "../_components/ui/password-input";
 import { AUTH_TOKEN_STORAGE_KEY, getErrorMessage, getToken, requestJson } from "../_lib/den-flow";
 import type { SetupBootstrapStatus } from "../_lib/member-auth-routing";
 
@@ -156,10 +157,9 @@ export default function SetupPage() {
                 </div>
                 <div className="grid gap-2">
                   <label className="den-label" htmlFor="setup-code">One-time setup code</label>
-                  <input
+                  <DenPasswordInput
                     id="setup-code"
                     name="setupCode"
-                    type="password"
                     autoComplete="one-time-code"
                     className="den-input"
                     value={setupCode}
@@ -197,10 +197,9 @@ export default function SetupPage() {
                 </div>
                 <div className="grid gap-2">
                   <label className="den-label" htmlFor="setup-password">Password</label>
-                  <input
+                  <DenPasswordInput
                     id="setup-password"
                     name="password"
-                    type="password"
                     autoComplete="new-password"
                     className="den-input"
                     value={password}

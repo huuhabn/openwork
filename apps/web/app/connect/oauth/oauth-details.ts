@@ -1,4 +1,4 @@
-import type { McpAuthorizationDebugDetails } from "../../(den)/dashboard/_components/mcp-authorization-url";
+import type { McpAuthorizationDebugDetails } from "../../(bo)/dashboard/_components/mcp-authorization-url";
 
 export function detailRows(details: McpAuthorizationDebugDetails): { label: string; value: string }[] {
   const rows: { label: string; value: string | number | boolean | undefined }[] = [

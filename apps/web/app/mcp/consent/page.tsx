@@ -2,8 +2,8 @@
 
 import { X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
-import { OnboardingTexture } from "../../(den)/_components/onboarding-texture";
-import { SetupFrame } from "../../(den)/_components/setup-frame";
+import { OnboardingTexture } from "../../(bo)/_components/onboarding-texture";
+import { SetupFrame } from "../../(bo)/_components/setup-frame";
 import {
   SetupErrorLine,
   SetupFacts,
@@ -11,10 +11,10 @@ import {
   SetupPanelTitle,
   SetupQuietButton,
   SetupStatus,
-} from "../../(den)/_components/setup-frame-parts";
-import { denApiCredentials, denBrowserEndpoint } from "../../(den)/_lib/den-api-origin";
-import { describeMcpOAuthError } from "../../(den)/_lib/mcp-oauth-route";
-import { getRuntimeConfig } from "../../(den)/_lib/runtime-config";
+} from "../../(bo)/_components/setup-frame-parts";
+import { denApiCredentials, denBrowserEndpoint } from "../../(bo)/_lib/den-api-origin";
+import { describeMcpOAuthError } from "../../(bo)/_lib/mcp-oauth-route";
+import { getRuntimeConfig } from "../../(bo)/_lib/runtime-config";
 import { McpReturnLine, McpUnverifiedAppWarning, mcpIdentityFacts, useMcpRedirect } from "../client-identity";
 import { McpConsentPermissions, McpTechnicalDetails } from "../consent-permissions";
 import { McpStoryTiles, mcpStoryCopy } from "../mcp-story";

@@ -3,7 +3,7 @@
 import type { ComponentProps } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { ControlCenterLifecycle, ControlCenterPulse, ControlCenterRevenue, ControlCenterSharing } from "@saas/shared/types/den/admin-control-center";
-import { SERIES_PALETTE } from "../../../app/(den)/dashboard/_features/analytics/series-colors";
+import { SERIES_PALETTE } from "../../../app/(bo)/dashboard/_features/analytics/series-colors";
 import { compact, count, decimal, percent, shortDate, weekLabel } from "./control-center-model";
 
 const blue = SERIES_PALETTE[0] ?? "currentColor";

@@ -10,8 +10,8 @@ import type {
   ProviderCheckState,
   ProvidersDiagnostics,
 } from "@saas/shared/types/den/diagnostics";
-import { DenBrandMark } from "../../app/(den)/_components/ui/brand-mark";
-import { formatServiceTime } from "../../app/(den)/_lib/service-readiness";
+import { DenBrandMark } from "../../app/(bo)/_components/ui/brand-mark";
+import { formatServiceTime } from "../../app/(bo)/_lib/service-readiness";
 import {
   getAddConnectorRoute,
   getAiGatewayProvidersRoute,
@@ -19,8 +19,8 @@ import {
   getLlmProvidersRoute,
   getMcpConnectionsRoute,
   getNewAiGatewayProviderRoute,
-} from "../../app/(den)/_lib/den-org";
-import { providerIconSlug } from "../../app/(den)/dashboard/_components/library-models";
+} from "../../app/(bo)/_lib/den-org";
+import { providerIconSlug } from "../../app/(bo)/dashboard/_components/library-models";
 import { InstallationRows } from "../services/service-rows";
 import {
   CONNECTOR_ACTIONS,
