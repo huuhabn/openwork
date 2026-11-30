@@ -4,7 +4,7 @@ OpenWork is an open-source desktop app for doing work with AI agents on your
 own files, built on OpenCode. This repo is public.
 
 * `apps/`, `packages/`: the desktop app.
-* `ee/apps/den-api`: the MCP gateway.
+* `apps/api`: the MCP gateway.
 * `ee/apps/den-*`: Den, the org control plane.
 
 ## Rules

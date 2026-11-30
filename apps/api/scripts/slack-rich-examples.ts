@@ -529,7 +529,7 @@ const intro = [
   "same branch with `slackRichMessages` on or off for the member; they are not a comparison with another branch.",
   "",
   "Regenerate with `pnpm --filter @openwork-ee/den-api slack:examples`. This file and its pictures are written by",
-  "`ee/apps/den-api/scripts/slack-rich-examples.ts`, so an input here is always the one that made its picture.",
+  "`apps/api/scripts/slack-rich-examples.ts`, so an input here is always the one that made its picture.",
 ].join("\n")
 await writeFile(join(OUT, "examples.md"), `${intro}\n\n${sections.join("\n\n")}\n`)
 process.exit(0)

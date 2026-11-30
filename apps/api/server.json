@@ -7,7 +7,7 @@
   "repository": {
     "url": "https://github.com/different-ai/openwork",
     "source": "github",
-    "subfolder": "ee/apps/den-api"
+    "subfolder": "apps/api"
   },
   "version": "1.0.0",
   "remotes": [

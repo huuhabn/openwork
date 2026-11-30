@@ -119,7 +119,7 @@ All commands below exited 0. Each server case reported one pass, zero failures, 
 - `--case abuse-isolation`: two code requests and 27 direct token requests. The primary IP was limited at request 21. A second IP used a separate counter. Both device state and session ownership remained separate. Wrong-user approval and replay were refused.
 - `--real-clock`: one code request and 22 token polls. HTTP 429 occurred at 105.493 seconds. `X-Retry-After` was 55 seconds. The next poll succeeded at about 160.5 seconds. The CLI exited 0 at 160.577 seconds. One new session passed `/v1/me`. Total runner duration was 164.881 seconds.
 
-The controlled delayed case also passed on Node `22.23.3`. Run this command from `ee/apps/den-api`:
+The controlled delayed case also passed on Node `22.23.3`. Run this command from `apps/api`:
 
 ```sh
 pnpm dlx node@22.23.3 --conditions=development --import tsx test/device-login/run.mjs --case delayed

@@ -85,7 +85,7 @@ export function parsePilotArgs(args: string[]): PilotCommand {
 }
 
 export const AUDIT_PILOT_HELP = `Manual PILOT initialization; no HTTP endpoint or scheduled work.
-Run from ee/apps/den-api:
+Run from apps/api:
   pnpm exec tsx --conditions=development scripts/audit-pilot.ts --help
   pnpm exec tsx --conditions=development scripts/audit-pilot.ts --org-id <org_id> --source <cloud|operator> --allowance <operations> --attachment-window-seconds <1..86400> --excess-mode <mode> [--categories <csv>] [--operator-reference <nonsecret-reference>] [--apply]
   pnpm exec tsx --conditions=development scripts/audit-pilot.ts --org-id <org_id> --preview-retention

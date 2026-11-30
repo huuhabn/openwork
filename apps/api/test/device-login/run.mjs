@@ -46,7 +46,7 @@ try {
     console.log("[device-login] Disposable schema ready. Database rate limiting must stay enabled.");
     stage = `${caseName} regression`;
     const child = spawn(process.execPath, ["--conditions=development", "--import", "tsx",
-      fileURLToPath(new URL("scenario.mjs", import.meta.url))], { cwd: join(root, "ee/apps/den-api"), env, stdio: ["ignore", "pipe", "pipe", "ipc"] });
+      fileURLToPath(new URL("scenario.mjs", import.meta.url))], { cwd: join(root, "apps/api"), env, stdio: ["ignore", "pipe", "pipe", "ipc"] });
     // Never print raw auth output. It can contain device codes or session tokens.
     child.stdout.resume();
     let diagnostics = "";
