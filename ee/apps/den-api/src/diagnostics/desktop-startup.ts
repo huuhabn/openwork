@@ -40,10 +40,9 @@ export async function recordDesktopStartup(input: {
     signedInMs: report.steps.signed_in,
     orgToolsMs: report.steps.org_tools,
     observedAt,
-  }).onDuplicateKeyUpdate({ set: { id: sql`${DesktopStartupReportTable.id}` } })
+  }).onConflictDoNothing()
   await db.delete(DesktopStartupReportTable)
     .where(and(eq(DesktopStartupReportTable.organizationId, input.organizationId), lt(DesktopStartupReportTable.observedAt, new Date(now - DESKTOP_STARTUP_RETENTION_MS))))
-    .limit(PRUNE_BATCH)
     .catch(() => undefined)
   return "recorded"
 }

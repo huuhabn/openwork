@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import { index, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 import { MemberTable, OrganizationTable } from "./org"
 import { TeamTable } from "./teams"
@@ -20,19 +20,19 @@ export type PermissionChangeSource = (typeof permissionChangeSourceValues)[numbe
  * the unique index, so an org has at most one set per default key and any
  * number of team sets. Sets are archived, never deleted.
  */
-export const PermissionSetTable = mysqlTable(
+export const PermissionSetTable = pgTable(
   "permission_set",
   {
     id: denTypeIdColumn("permissionSet", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
-    defaultKey: mysqlEnum("default_key", permissionSetDefaultKeyValues),
+    defaultKey: text("default_key", { enum: permissionSetDefaultKeyValues }),
     name: varchar("name", { length: 255 }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    archivedAt: timestamp("archived_at", { fsp: 3 }),
+      .defaultNow().$onUpdate(() => new Date()),
+    archivedAt: timestamp("archived_at", { precision: 3 }),
     archivedByOrgMembershipId: denTypeIdColumn("member", "archived_by_org_membership_id"),
   },
   (table) => [
@@ -46,17 +46,17 @@ export const PermissionSetTable = mysqlTable(
  * latest row by (created_at, id) for a set and key is its current state, and
  * no row means denied.
  */
-export const PermissionSetPermissionTable = mysqlTable(
+export const PermissionSetPermissionTable = pgTable(
   "permission_set_permission",
   {
     id: denTypeIdColumn("permissionSetPermission", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     permissionSetId: denTypeIdColumn("permissionSet", "permission_set_id").notNull(),
     permissionKey: varchar("permission_key", { length: 128 }).notNull(),
-    status: mysqlEnum("status", permissionStatusValues).notNull(),
-    source: mysqlEnum("source", permissionChangeSourceValues).notNull(),
+    status: text("status", { enum: permissionStatusValues }).notNull(),
+    source: text("source", { enum: permissionChangeSourceValues }).notNull(),
     changedByOrgMembershipId: denTypeIdColumn("member", "changed_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("permission_set_permission_set_key_created").on(
@@ -73,7 +73,7 @@ export const PermissionSetPermissionTable = mysqlTable(
  * Links a permission set to a team. Soft-removed like plugin_access_grant:
  * re-linking the same pair clears `removedAt` on the existing row.
  */
-export const PermissionSetTeamTable = mysqlTable(
+export const PermissionSetTeamTable = pgTable(
   "permission_set_team",
   {
     id: denTypeIdColumn("permissionSetTeam", "id").notNull().primaryKey(),
@@ -81,8 +81,8 @@ export const PermissionSetTeamTable = mysqlTable(
     permissionSetId: denTypeIdColumn("permissionSet", "permission_set_id").notNull(),
     teamId: denTypeIdColumn("team", "team_id").notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
     removedByOrgMembershipId: denTypeIdColumn("member", "removed_by_org_membership_id"),
   },
   (table) => [
@@ -98,7 +98,7 @@ export const PermissionSetTeamTable = mysqlTable(
  * `removedAt` on the existing row. A person holds at most one set this way;
  * the API replaces the previous one.
  */
-export const PermissionSetMemberTable = mysqlTable(
+export const PermissionSetMemberTable = pgTable(
   "permission_set_member",
   {
     id: denTypeIdColumn("permissionSetMember", "id").notNull().primaryKey(),
@@ -106,8 +106,8 @@ export const PermissionSetMemberTable = mysqlTable(
     permissionSetId: denTypeIdColumn("permissionSet", "permission_set_id").notNull(),
     orgMembershipId: denTypeIdColumn("member", "org_membership_id").notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
     removedByOrgMembershipId: denTypeIdColumn("member", "removed_by_org_membership_id"),
   },
   (table) => [

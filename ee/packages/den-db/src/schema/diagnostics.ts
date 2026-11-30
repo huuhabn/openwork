@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { mysqlTable, timestamp } from "drizzle-orm/mysql-core"
+import { pgTable, timestamp } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, encryptedTextColumn } from "../columns"
 
 /**
@@ -7,13 +7,13 @@ import { denTypeIdColumn, encryptedTextColumn } from "../columns"
  * diagnostic. The bearer value is deliberately kept out of organization
  * metadata so ordinary organization reads can never expose it.
  */
-export const OrganizationDiagnosticCredentialTable = mysqlTable(
+export const OrganizationDiagnosticCredentialTable = pgTable(
   "organization_diagnostic_credential",
   {
     organizationId: denTypeIdColumn("organization", "organization_id").notNull().primaryKey(),
     bearerToken: encryptedTextColumn("bearer_token").notNull(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
 )

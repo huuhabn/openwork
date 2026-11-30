@@ -1,7 +1,7 @@
-import { boolean, index, int, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, encryptedTextColumn } from "../columns"
 
-export const SlackAssistantInstallationTable = mysqlTable(
+export const SlackAssistantInstallationTable = pgTable(
   "slack_assistant_installation",
   {
     connectionId: denTypeIdColumn("externalMcpConnection", "connection_id").primaryKey(),
@@ -14,15 +14,15 @@ export const SlackAssistantInstallationTable = mysqlTable(
     botToken: encryptedTextColumn("bot_token"),
     channelIds: compatJsonColumn<string[]>("channel_ids"),
     shadowMode: boolean("shadow_mode").notNull().default(false),
-    dailyLimit: int("daily_limit").notNull().default(100),
+    dailyLimit: integer("daily_limit").notNull().default(100),
     model: varchar("model", { length: 255 }),
     progressUpdates: boolean("progress_updates").notNull().default(false),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (t) => [uniqueIndex("slack_assistant_team").on(t.teamId)],
 )
 
-export const SlackAssistantIdentityTable = mysqlTable(
+export const SlackAssistantIdentityTable = pgTable(
   "slack_assistant_identity",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
@@ -30,7 +30,7 @@ export const SlackAssistantIdentityTable = mysqlTable(
     memberId: denTypeIdColumn("member", "member_id").notNull(),
     teamId: varchar("team_id", { length: 64 }).notNull(),
     slackUserId: varchar("slack_user_id", { length: 64 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (t) => [
     uniqueIndex("slack_assistant_identity_actor").on(t.connectionId, t.teamId, t.slackUserId),
@@ -38,7 +38,7 @@ export const SlackAssistantIdentityTable = mysqlTable(
   ],
 )
 
-export const SlackAssistantThreadTable = mysqlTable(
+export const SlackAssistantThreadTable = pgTable(
   "slack_assistant_thread",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
@@ -53,7 +53,7 @@ export const SlackAssistantThreadTable = mysqlTable(
   (t) => [index("slack_assistant_thread_member").on(t.connectionId, t.memberId)],
 )
 
-export const SlackAssistantEventTable = mysqlTable(
+export const SlackAssistantEventTable = pgTable(
   "slack_assistant_event",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
@@ -65,12 +65,12 @@ export const SlackAssistantEventTable = mysqlTable(
     payload: encryptedMediumTextColumn("payload").notNull(),
     checkpoint: encryptedMediumTextColumn("checkpoint"),
     status: varchar("status", { length: 24 }).notNull().default("pending"),
-    attempts: int("attempts").notNull().default(0),
-    availableAt: timestamp("available_at", { fsp: 3 }).notNull().defaultNow(),
-    leaseUntil: timestamp("lease_until", { fsp: 3 }),
+    attempts: integer("attempts").notNull().default(0),
+    availableAt: timestamp("available_at", { precision: 3 }).notNull().defaultNow(),
+    leaseUntil: timestamp("lease_until", { precision: 3 }),
     leaseOwner: varchar("lease_owner", { length: 64 }),
     cancelled: boolean("cancelled").notNull().default(false),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (t) => [
     index("slack_assistant_event_queue").on(t.status, t.availableAt),
@@ -78,13 +78,13 @@ export const SlackAssistantEventTable = mysqlTable(
   ],
 )
 
-export const SlackAssistantOAuthStateTable = mysqlTable(
+export const SlackAssistantOAuthStateTable = pgTable(
   "slack_assistant_oauth_state",
   {
     id: varchar("id", { length: 64 }).primaryKey(),
     connectionId: denTypeIdColumn("externalMcpConnection", "connection_id").notNull(),
     memberId: denTypeIdColumn("member", "member_id").notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
   },
   (t) => [index("slack_assistant_oauth_expiry").on(t.expiresAt)],
 )
@@ -94,14 +94,14 @@ export const SlackAssistantOAuthStateTable = mysqlTable(
  * itself when it mints the token, so a tool call made with that token can be
  * traced back to its Slack thread without trusting anything the model sends.
  */
-export const SlackAssistantRunTokenTable = mysqlTable(
+export const SlackAssistantRunTokenTable = pgTable(
   "slack_assistant_run_token",
   {
     tokenId: denTypeIdColumn("oauthAccessToken", "token_id").primaryKey(),
     connectionId: denTypeIdColumn("externalMcpConnection", "connection_id").notNull(),
     eventId: varchar("event_id", { length: 64 }).notNull(),
     userId: denTypeIdColumn("user", "user_id").notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
   },
   (t) => [index("slack_assistant_run_token_expiry").on(t.expiresAt)],
 )
@@ -112,7 +112,7 @@ export const SlackAssistantRunTokenTable = mysqlTable(
  * `postedOutcome` stays null until then. Leases let several Den instances share
  * the sweep without posting twice.
  */
-export const SlackAssistantDesktopHandoffTable = mysqlTable(
+export const SlackAssistantDesktopHandoffTable = pgTable(
   "slack_assistant_desktop_handoff",
   {
     commandId: denTypeIdColumn("remoteSessionCommand", "command_id").primaryKey(),
@@ -124,13 +124,13 @@ export const SlackAssistantDesktopHandoffTable = mysqlTable(
     channelId: varchar("channel_id", { length: 64 }).notNull(),
     threadTs: varchar("thread_ts", { length: 64 }).notNull(),
     recipientUserId: varchar("recipient_user_id", { length: 64 }).notNull(),
-    postedOutcome: mysqlEnum("posted_outcome", ["finished", "failed", "expired", "undeliverable", "abandoned"]),
+    postedOutcome: text("posted_outcome", { enum: ["finished", "failed", "expired", "undeliverable", "abandoned"] }),
     waitingPosted: boolean("waiting_posted").notNull().default(false),
-    attempts: int("attempts").notNull().default(0),
-    availableAt: timestamp("available_at", { fsp: 3 }).notNull().defaultNow(),
-    leaseUntil: timestamp("lease_until", { fsp: 3 }),
+    attempts: integer("attempts").notNull().default(0),
+    availableAt: timestamp("available_at", { precision: 3 }).notNull().defaultNow(),
+    leaseUntil: timestamp("lease_until", { precision: 3 }),
     leaseOwner: varchar("lease_owner", { length: 64 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (t) => [index("slack_assistant_desktop_handoff_queue").on(t.postedOutcome, t.availableAt)],
 )

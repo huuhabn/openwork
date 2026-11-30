@@ -115,6 +115,7 @@ export function buildCapabilityUsageRollupRows(bucketStart: Date, groups: readon
 export function affectedRows(result: unknown): number {
   if (Array.isArray(result)) return affectedRows(result[0])
   if (typeof result !== "object" || result === null) return 0
+  if ("rowCount" in result && typeof result.rowCount === "number") return result.rowCount
   if ("rowsAffected" in result && typeof result.rowsAffected === "number") return result.rowsAffected
   if ("affectedRows" in result && typeof result.affectedRows === "number") return result.affectedRows
   return 0
@@ -127,8 +128,8 @@ function isCapabilityUsageSource(value: string): value is CapabilityUsageSource 
 const raw = CapabilityUsageEventTable
 const rollup = CapabilityUsageRollupTable
 
-const mergeSourceCounts = sql`json_set(coalesce(${rollup.source_counts}, json_object()), ${sql.join(capabilityUsageSourceValues.map((source) =>
-  sql`${`$.${source}`}, coalesce(json_extract(${rollup.source_counts}, ${`$.${source}`}), 0) + coalesce(json_extract(values(${sql.identifier("source_counts")}), ${`$.${source}`}), 0)`), sql`, `)})`
+const mergeSourceCounts = sql`json_build_object(${sql.join(capabilityUsageSourceValues.map((source) =>
+  sql`${source}, coalesce((${rollup.source_counts}::jsonb->>${source})::int, 0) + coalesce((excluded.source_counts::jsonb->>${source})::int, 0)`), sql`, `)})`
 
 type DbTransaction = Parameters<Parameters<typeof import("./db.js").db.transaction>[0]>[0]
 
@@ -163,14 +164,15 @@ function createDbCapabilityUsageRollupStore(executor: DbTransaction): Capability
     },
     async upsertRollups(rows) {
       if (rows.length === 0) return
-      await executor.insert(rollup).values(rows).onDuplicateKeyUpdate({
+      await executor.insert(rollup).values(rows).onConflictDoUpdate({
+        target: [rollup.bucket_start, rollup.dimension_key],
         set: {
-          use_count: sql`${rollup.use_count} + values(${sql.identifier("use_count")})`,
-          ok_count: sql`${rollup.ok_count} + values(${sql.identifier("ok_count")})`,
-          error_count: sql`${rollup.error_count} + values(${sql.identifier("error_count")})`,
-          source_row_count: sql`${rollup.source_row_count} + values(${sql.identifier("source_row_count")})`,
+          use_count: sql`${rollup.use_count} + excluded.use_count`,
+          ok_count: sql`${rollup.ok_count} + excluded.ok_count`,
+          error_count: sql`${rollup.error_count} + excluded.error_count`,
+          source_row_count: sql`${rollup.source_row_count} + excluded.source_row_count`,
           source_counts: mergeSourceCounts,
-          last_used_at: sql`greatest(${rollup.last_used_at}, values(${sql.identifier("last_used_at")}))`,
+          last_used_at: sql`greatest(${rollup.last_used_at}, excluded.last_used_at)`,
         },
       })
     },
@@ -185,13 +187,13 @@ function createDbCapabilityUsageRollupStore(executor: DbTransaction): Capability
 export function createDbCapabilityUsageRollupRepository(db: typeof import("./db.js").db): CapabilityUsageRollupRepository {
   return {
     async listCandidateDayBuckets(before, limit) {
-      const bucket = sql<number>`floor(unix_timestamp(${raw.created_at}) / 86400)`.mapWith(Number)
+      const bucket = sql<number>`floor(extract(epoch from ${raw.created_at}) / 86400)`.mapWith(Number)
       const rows = await db.select({ bucket }).from(raw).where(lt(raw.created_at, before)).groupBy(bucket).orderBy(bucket).limit(limit)
       return rows.map((row) => new Date(row.bucket * DAY_MS))
     },
     transaction(run) {
       return db.transaction(async (tx) => {
-        await tx.insert(CapabilityUsageRollupLockTable).values({ id: 1 }).onDuplicateKeyUpdate({ set: { id: 1 } })
+        await tx.insert(CapabilityUsageRollupLockTable).values({ id: 1 }).onConflictDoNothing()
         return run(createDbCapabilityUsageRollupStore(tx))
       })
     },

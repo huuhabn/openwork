@@ -41,10 +41,13 @@ export function createDbReasoningStore(): ReasoningStore {
         for (const toolCallId of ids) {
           await db.insert(AutoRouterReasoningTable)
             .values({ organizationId, toolCallId, payload: serialized, expiresAt })
-            .onDuplicateKeyUpdate({ set: { payload: serialized, expiresAt } })
+            .onConflictDoUpdate({
+              target: [AutoRouterReasoningTable.organizationId, AutoRouterReasoningTable.toolCallId],
+              set: { payload: serialized, expiresAt },
+            })
         }
         if (++writes % 50 === 0) {
-          await db.delete(AutoRouterReasoningTable).where(lt(AutoRouterReasoningTable.expiresAt, new Date())).limit(500)
+          await db.delete(AutoRouterReasoningTable).where(lt(AutoRouterReasoningTable.expiresAt, new Date()))
         }
       } catch (error) {
         console.warn("[gateway] Smart Model Router could not save reasoning state", error instanceof Error ? error.message : error)

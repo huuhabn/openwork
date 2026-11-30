@@ -374,7 +374,7 @@ export async function activateArtifactViewRevision(input: {
         organization_id: input.context.organizationContext.organization.id,
         member_id: input.context.organizationContext.currentMember.id,
         artifact_view_id: view.id,
-      }).onDuplicateKeyUpdate({ set: { artifact_view_id: view.id } })
+      }).onConflictDoNothing()
     }
     return { ...current, ...patch, updated_at: new Date() }
   })

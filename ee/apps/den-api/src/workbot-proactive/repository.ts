@@ -24,7 +24,7 @@ export async function readAgentInstance(memberId: DenTypeId<"member">): Promise<
 
 export async function ensureAgentInstances(organizationId: DenTypeId<"organization">, memberIds: readonly DenTypeId<"member">[], now = new Date()) {
   if (!memberIds.length) return
-  await db.insert(Instance).ignore().values(memberIds.map((memberId) => ({ memberId, organizationId, nextWakeAt: now, createdAt: now, updatedAt: now })))
+  await db.insert(Instance).values(memberIds.map((memberId) => ({ memberId, organizationId, nextWakeAt: now, createdAt: now, updatedAt: now }))).onConflictDoNothing()
 }
 
 export type MemberChoiceChange = Partial<Pick<AgentInstanceRow, "status" | "overrides" | "snoozedUntil" | "preferences">>
@@ -36,7 +36,7 @@ function choiceSet(change: MemberChoiceChange, now: Date, wakeNow = false) {
 
 export async function saveMemberChoices(organizationId: DenTypeId<"organization">, memberId: DenTypeId<"member">, change: MemberChoiceChange, now = new Date()) {
   const set = choiceSet(change, now)
-  await db.insert(Instance).values({ memberId, organizationId, nextWakeAt: now, createdAt: now, ...set }).onDuplicateKeyUpdate({ set })
+  await db.insert(Instance).values({ memberId, organizationId, nextWakeAt: now, createdAt: now, ...set }).onConflictDoUpdate({ target: Instance.memberId, set })
 }
 
 export async function changeMemberAgent<Result>(
@@ -50,7 +50,7 @@ export async function changeMemberAgent<Result>(
     const decided = decide(row ?? null)
     if (decided.change) {
       const set = choiceSet(decided.change, now, decided.wake)
-      await tx.insert(Instance).values({ memberId, organizationId, nextWakeAt: now, createdAt: now, ...set }).onDuplicateKeyUpdate({ set })
+      await tx.insert(Instance).values({ memberId, organizationId, nextWakeAt: now, createdAt: now, ...set }).onConflictDoUpdate({ target: Instance.memberId, set })
     }
     return decided.result
   })
@@ -115,14 +115,14 @@ export async function reserveAgentDelivery(input: {
   now?: Date
 }) {
   const id = deliveryId(input.memberId, input.item)
-  const result = await db.insert(Delivery).ignore().values({
+  const result = await db.insert(Delivery).values({
     id,
     organizationId: input.organizationId,
     memberId: input.memberId,
     responsibility: input.kind ?? input.item.preset ?? "anything_else",
     outcome: input.outcome ?? "pending",
     createdAt: input.now ?? new Date(),
-  })
+  }).onConflictDoNothing()
   return automationAffectedRows(result) > 0 ? id : null
 }
 
@@ -152,7 +152,8 @@ export async function recordAgentChecks(input: { organizationId: DenTypeId<"orga
     await db
       .insert(Check)
       .values({ organizationId: input.organizationId, day: input.day, responsibility: entry.responsibility, checks: entry.checks, quiet: entry.quiet, sent: entry.sent, updatedAt: now })
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: [Check.organizationId, Check.day, Check.responsibility],
         set: {
           checks: sql`${Check.checks} + ${entry.checks}`,
           quiet: sql`${Check.quiet} + ${entry.quiet}`,
@@ -201,7 +202,7 @@ export async function recordMemberCheck(record: AgentCheckRecord) {
       sources: record.sources,
       message: record.message,
     })
-    .onDuplicateKeyUpdate({ set: { checkedAt, summary: record.summary } })
+    .onConflictDoUpdate({ target: MemberCheck.id, set: { checkedAt, summary: record.summary } })
 }
 
 const memberCheckColumns = {

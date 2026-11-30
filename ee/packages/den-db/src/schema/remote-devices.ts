@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type {
   RemoteDeviceDiagnostics,
   RemoteDeviceEventActor,
@@ -23,7 +23,7 @@ import { compatJsonColumn, denTypeIdColumn } from "../columns"
  * paths, screen content or conversation text. Only den-api's remote devices
  * module reads or writes this table.
  */
-export const RemoteDeviceTable = mysqlTable(
+export const RemoteDeviceTable = pgTable(
   "remote_device",
   {
     id: denTypeIdColumn("remoteDevice", "id").notNull().primaryKey(),
@@ -37,18 +37,18 @@ export const RemoteDeviceTable = mysqlTable(
     externalId: varchar("external_id", { length: 191 }).notNull(),
     machineKey: varchar("machine_key", { length: 64 }),
     label: varchar("label", { length: 120 }).notNull(),
-    labelChosenAt: timestamp("label_chosen_at", { fsp: 3 }),
+    labelChosenAt: timestamp("label_chosen_at", { precision: 3 }),
     state: varchar("state", { length: 24 }).$type<RemoteDeviceState>().notNull().default("unknown"),
     statusDetail: varchar("status_detail", { length: 300 }),
     appVersion: varchar("app_version", { length: 80 }),
     workbotChat: varchar("workbot_chat", { length: 96 }),
     diagnostics: compatJsonColumn<RemoteDeviceDiagnostics>("diagnostics"),
-    lastSeenAt: timestamp("last_seen_at", { fsp: 3 }),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    lastSeenAt: timestamp("last_seen_at", { precision: 3 }),
+    removedAt: timestamp("removed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("remote_device_identity").on(table.organizationId, table.provider, table.externalId),
@@ -64,7 +64,7 @@ export const RemoteDeviceTable = mysqlTable(
  * one plain sentence and fixed codes; never content from the computer. Pruned
  * per device (REMOTE_DEVICE_EVENT_LIMIT, REMOTE_DEVICE_EVENT_RETENTION_MS).
  */
-export const RemoteDeviceEventTable = mysqlTable(
+export const RemoteDeviceEventTable = pgTable(
   "remote_device_event",
   {
     id: denTypeIdColumn("remoteDeviceEvent", "id").notNull().primaryKey(),
@@ -76,7 +76,7 @@ export const RemoteDeviceEventTable = mysqlTable(
     actor: varchar("actor", { length: 16 }).$type<RemoteDeviceEventActor>().notNull(),
     actorId: varchar("actor_id", { length: 64 }),
     data: compatJsonColumn<Record<string, string | number | boolean | null>>("data"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("remote_device_event_device").on(table.deviceId, table.createdAt),
@@ -90,15 +90,15 @@ export const RemoteDeviceEventTable = mysqlTable(
  * none it still holds and takes no report from it, until someone signs in on
  * that computer again, which deletes the row.
  */
-export const ComputerDisconnectionTable = mysqlTable(
+export const ComputerDisconnectionTable = pgTable(
   "computer_disconnection",
   {
     id: varchar("id", { length: 160 }).notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     ownerMemberId: denTypeIdColumn("member", "owner_member_id").notNull(),
-    disconnectedAt: timestamp("disconnected_at", { fsp: 3 }).notNull(),
+    disconnectedAt: timestamp("disconnected_at", { precision: 3 }).notNull(),
     disconnectedByMemberId: denTypeIdColumn("member", "disconnected_by_member_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("computer_disconnection_owner").on(table.organizationId, table.ownerMemberId),

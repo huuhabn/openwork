@@ -316,7 +316,7 @@ const defaultWebhookDependencies: WebhookDependencies = {
           cost_amount: costAmount ?? 0, model_id: span.reportedModel, provider_id: "openrouter",
           input_tokens: span.usageMetadata.inputTokens, output_tokens: span.usageMetadata.outputTokens, total_tokens: span.usageMetadata.totalTokens,
           event_type: "openrouter_usage", occurred_at: occurredAt, provider_usage: providerUsage,
-        }).onDuplicateKeyUpdate({ set: { id: sql`${InferenceUsageLedgerEntryTable.id}` } })
+        }).onConflictDoNothing()
       }
       const entries = await tx.select().from(InferenceUsageLedgerEntryTable).where(identity).for("update")
       const entry = entries[0]

@@ -42,7 +42,7 @@ export async function claimMcpAppStorage(ref: StorageDatabaseRef, backend: McpAp
     configObjectId: appId(ref),
     organizationId: normalizeDenTypeId("organization", ref.organizationId),
     backend,
-  }).onDuplicateKeyUpdate({ set: { configObjectId: sql`config_object_id` } })
+  }).onConflictDoNothing()
   const claimed = await readMcpAppStorageRecord(ref)
   if (!claimed) throw new Error("The artifact storage record belongs to another organization.")
   return claimed

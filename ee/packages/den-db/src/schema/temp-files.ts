@@ -1,10 +1,10 @@
-import { bigint, index, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 const tempFileStorageTiers = ["volume", "s3"] as const
 const tempFileStatuses = ["pending", "uploaded"] as const
 
-export const TempFileTable = mysqlTable(
+export const TempFileTable = pgTable(
   "temp_file",
   {
     id: denTypeIdColumn("tempFile", "id").notNull().primaryKey(),
@@ -16,14 +16,14 @@ export const TempFileTable = mysqlTable(
     content_type: varchar("content_type", { length: 255 }).notNull().default("application/octet-stream"),
     max_bytes: bigint("max_bytes", { mode: "number" }).notNull(),
     size_bytes: bigint("size_bytes", { mode: "number" }),
-    storage_tier: mysqlEnum("storage_tier", tempFileStorageTiers).notNull(),
+    storage_tier: text("storage_tier", { enum: tempFileStorageTiers }).notNull(),
     storage_key: varchar("storage_key", { length: 512 }).notNull(),
-    status: mysqlEnum("status", tempFileStatuses).notNull().default("pending"),
+    status: text("status", { enum: tempFileStatuses }).notNull().default("pending"),
     expected_sha256: varchar("expected_sha256", { length: 64 }),
     content_sha256: varchar("content_sha256", { length: 64 }),
-    uploaded_at: timestamp("uploaded_at", { fsp: 3 }),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    uploaded_at: timestamp("uploaded_at", { precision: 3 }),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("temp_file_upload_token_hash").on(table.upload_token_hash),

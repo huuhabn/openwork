@@ -1,18 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import {
-  bigint,
-  boolean,
-  index,
-  int,
-  json,
-  mysqlEnum,
-  mysqlTable,
-  primaryKey,
-  smallint,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { bigint, boolean, index, integer, json, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import {
   INFERENCE_RESET_STRATEGIES,
   INFERENCE_WINDOW_TYPES,
@@ -38,7 +25,7 @@ import { MemberTable, OrganizationTable } from "./org"
 export const InferenceKeyStatus = ["active", "revoked"] as const
 export const InferenceOrgUpstreamProviderKeyStatus = ["active", "revoked"] as const
 
-export const InferenceKeyTable = mysqlTable(
+export const InferenceKeyTable = pgTable(
   "inference_keys",
   {
     id: denTypeIdColumn("inferenceKey", "id").notNull().primaryKey(),
@@ -48,8 +35,8 @@ export const InferenceKeyTable = mysqlTable(
     key_hash: varchar("key_hash", { length: 255 }).notNull(),
     key_prefix: varchar("key_prefix", { length: 32 }),
     encrypted_key: encryptedTextColumn("encrypted_key"),
-    status: mysqlEnum("status", InferenceKeyStatus).notNull().default("active"),
-    revoked_at: timestamp("revoked_at", { fsp: 3 }),
+    status: text("status", { enum: InferenceKeyStatus }).notNull().default("active"),
+    revoked_at: timestamp("revoked_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -60,14 +47,14 @@ export const InferenceKeyTable = mysqlTable(
   ],
 )
 
-export const InferenceOrgLimitPolicyTable = mysqlTable(
+export const InferenceOrgLimitPolicyTable = pgTable(
   "inference_org_limit_policies",
   {
     id: denTypeIdColumn("inferenceOrgLimitPolicy", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
-    window_type: mysqlEnum("window_type", INFERENCE_WINDOW_TYPES).notNull(),
-    reset_strategy: mysqlEnum("reset_strategy", INFERENCE_RESET_STRATEGIES).notNull(),
-    anchor_at: timestamp("anchor_at", { fsp: 3 }),
+    window_type: text("window_type", { enum: INFERENCE_WINDOW_TYPES }).notNull(),
+    reset_strategy: text("reset_strategy", { enum: INFERENCE_RESET_STRATEGIES }).notNull(),
+    anchor_at: timestamp("anchor_at", { precision: 3 }),
     current_bucket_id: denTypeIdColumn("inferenceOrgUsageBucket", "current_bucket_id"),
     ...timestamps,
   },
@@ -80,14 +67,14 @@ export const InferenceOrgLimitPolicyTable = mysqlTable(
   ],
 )
 
-export const InferenceOrgUsageBucketTable = mysqlTable(
+export const InferenceOrgUsageBucketTable = pgTable(
   "inference_org_usage_buckets",
   {
     id: denTypeIdColumn("inferenceOrgUsageBucket", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     policy_id: denTypeIdColumn("inferenceOrgLimitPolicy", "policy_id").notNull(),
-    window_start_at: timestamp("window_start_at", { fsp: 3 }).notNull(),
-    window_end_at: timestamp("window_end_at", { fsp: 3 }).notNull(),
+    window_start_at: timestamp("window_start_at", { precision: 3 }).notNull(),
+    window_end_at: timestamp("window_end_at", { precision: 3 }).notNull(),
     limit_amount: bigint("limit_amount", { mode: "number" }).notNull(),
     used_amount: bigint("used_amount", { mode: "number" }).notNull().default(0),
     ...timestamps,
@@ -106,7 +93,7 @@ export const InferenceOrgUsageBucketTable = mysqlTable(
   ],
 )
 
-export const InferenceOrgUpstreamProviderKeyTable = mysqlTable(
+export const InferenceOrgUpstreamProviderKeyTable = pgTable(
   "inference_org_upstream_provider_keys",
   {
     id: denTypeIdColumn("inferenceOrgProviderKey", "id").notNull().primaryKey(),
@@ -116,8 +103,8 @@ export const InferenceOrgUpstreamProviderKeyTable = mysqlTable(
     external_workspace_id: varchar("external_workspace_id", { length: 255 }),
     encrypted_api_key: encryptedTextColumn("encrypted_api_key").notNull(),
     key_prefix: varchar("key_prefix", { length: 32 }),
-    status: mysqlEnum("status", InferenceOrgUpstreamProviderKeyStatus).notNull().default("active"),
-    revoked_at: timestamp("revoked_at", { fsp: 3 }),
+    status: text("status", { enum: InferenceOrgUpstreamProviderKeyStatus }).notNull().default("active"),
+    revoked_at: timestamp("revoked_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -130,7 +117,7 @@ export const InferenceOrgUpstreamProviderKeyTable = mysqlTable(
   ],
 )
 
-export const InferenceUsageLedgerEntryTable = mysqlTable(
+export const InferenceUsageLedgerEntryTable = pgTable(
   "inference_usage_ledger_entries",
   {
     id: denTypeIdColumn("inferenceUsageLedgerEntry", "id").notNull().primaryKey(),
@@ -142,9 +129,9 @@ export const InferenceUsageLedgerEntryTable = mysqlTable(
     cost_amount: bigint("cost_amount", { mode: "number" }).notNull(),
     model_id: varchar("model_id", { length: 255 }),
     provider_id: varchar("provider_id", { length: 255 }),
-    input_tokens: int("input_tokens"),
-    output_tokens: int("output_tokens"),
-    total_tokens: int("total_tokens"),
+    input_tokens: integer("input_tokens"),
+    output_tokens: integer("output_tokens"),
+    total_tokens: integer("total_tokens"),
     event_type: varchar("event_type", { length: 64 }).notNull(),
     provider_usage: json("provider_usage").$type<{
       source: "openrouter_otlp"
@@ -155,7 +142,7 @@ export const InferenceUsageLedgerEntryTable = mysqlTable(
       outputCost: number | null
       currency: string | null
     }>(),
-    occurred_at: timestamp("occurred_at", { fsp: 3 }).notNull(),
+    occurred_at: timestamp("occurred_at", { precision: 3 }).notNull(),
     created_at: timestamps.created_at,
   },
   (table) => [
@@ -170,7 +157,7 @@ export const InferenceUsageLedgerEntryTable = mysqlTable(
   ],
 )
 
-export const InferenceUsageLedgerBucketChargeTable = mysqlTable(
+export const InferenceUsageLedgerBucketChargeTable = pgTable(
   "inference_usage_ledger_bucket_charges",
   {
     id: denTypeIdColumn("inferenceUsageLedgerBucketCharge", "id").notNull().primaryKey(),
@@ -188,7 +175,7 @@ export const InferenceUsageLedgerBucketChargeTable = mysqlTable(
   ],
 )
 
-export const GatewayRequestLogTable = mysqlTable(
+export const GatewayRequestLogTable = pgTable(
   "gateway_request_logs",
   {
     id: denTypeIdColumn("inferenceRequestLog", "id").notNull().primaryKey(),
@@ -205,8 +192,8 @@ export const GatewayRequestLogTable = mysqlTable(
     model_group_id: denTypeIdColumn("gatewayModelGroup", "model_group_id"),
     credential_set_id: denTypeIdColumn("gatewayCredentialSet", "credential_set_id"),
     access_grant_id: denTypeIdColumn("inferenceProviderAccess", "access_grant_id"),
-    route: mysqlEnum("route", GATEWAY_REQUEST_ROUTES).notNull(),
-    protocol: mysqlEnum("protocol", GATEWAY_REQUEST_PROTOCOLS).notNull(),
+    route: text("route", { enum: GATEWAY_REQUEST_ROUTES }).notNull(),
+    protocol: text("protocol", { enum: GATEWAY_REQUEST_PROTOCOLS }).notNull(),
     upstream_provider_id: varchar("upstream_provider_id", { length: 64 }).notNull(),
     upstream_host: varchar("upstream_host", { length: 255 }).notNull(),
     upstream_path: varchar("upstream_path", { length: 512 }).notNull(),
@@ -215,21 +202,21 @@ export const GatewayRequestLogTable = mysqlTable(
     upstream_model: varchar("upstream_model", { length: 255 }),
     stream: boolean("stream").notNull(),
     status: smallint("status"),
-    outcome: mysqlEnum("outcome", GATEWAY_REQUEST_OUTCOMES).notNull(),
+    outcome: text("outcome", { enum: GATEWAY_REQUEST_OUTCOMES }).notNull(),
     error_code: varchar("error_code", { length: 64 }),
-    input_tokens: int("input_tokens"),
-    output_tokens: int("output_tokens"),
-    total_tokens: int("total_tokens"),
-    cache_read_tokens: int("cache_read_tokens"),
-    cache_write_tokens: int("cache_write_tokens"),
-    reasoning_tokens: int("reasoning_tokens"),
-    usage_source: mysqlEnum("usage_source", GATEWAY_USAGE_SOURCES).notNull(),
+    input_tokens: integer("input_tokens"),
+    output_tokens: integer("output_tokens"),
+    total_tokens: integer("total_tokens"),
+    cache_read_tokens: integer("cache_read_tokens"),
+    cache_write_tokens: integer("cache_write_tokens"),
+    reasoning_tokens: integer("reasoning_tokens"),
+    usage_source: text("usage_source", { enum: GATEWAY_USAGE_SOURCES }).notNull(),
     cost_micro_usd: bigint("cost_micro_usd", { mode: "number" }),
     upstream_request_id: varchar("upstream_request_id", { length: 255 }),
     openwork_request_id: varchar("openwork_request_id", { length: 32 }).notNull(),
-    started_at: timestamp("started_at", { fsp: 3 }).notNull(),
-    first_byte_at: timestamp("first_byte_at", { fsp: 3 }),
-    completed_at: timestamp("completed_at", { fsp: 3 }),
+    started_at: timestamp("started_at", { precision: 3 }).notNull(),
+    first_byte_at: timestamp("first_byte_at", { precision: 3 }),
+    completed_at: timestamp("completed_at", { precision: 3 }),
     request_bytes: bigint("request_bytes", { mode: "number" }),
     response_bytes: bigint("response_bytes", { mode: "number" }),
     metadata: compatJsonColumn<Record<string, unknown>>("metadata"),
@@ -247,16 +234,16 @@ export const GatewayRequestLogTable = mysqlTable(
   ],
 )
 
-export const GatewayRollupLockTable = mysqlTable("gateway_rollup_lock", {
-  id: int("id").notNull().primaryKey(),
+export const GatewayRollupLockTable = pgTable("gateway_rollup_lock", {
+  id: integer("id").notNull().primaryKey(),
 })
 
-export const GatewayUsageRollupTable = mysqlTable(
+export const GatewayUsageRollupTable = pgTable(
   "gateway_usage_rollups",
   {
     id: denTypeIdColumn("inferenceUsageRollup", "id").notNull().primaryKey(),
-    granularity: mysqlEnum("granularity", GATEWAY_ROLLUP_GRANULARITIES).notNull(),
-    bucket_start: timestamp("bucket_start", { fsp: 3 }).notNull(),
+    granularity: text("granularity", { enum: GATEWAY_ROLLUP_GRANULARITIES }).notNull(),
+    bucket_start: timestamp("bucket_start", { precision: 3 }).notNull(),
     dimension_key: varchar("dimension_key", { length: 64 }).notNull(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),
@@ -264,16 +251,16 @@ export const GatewayUsageRollupTable = mysqlTable(
     model_group_id: denTypeIdColumn("gatewayModelGroup", "model_group_id"),
     credential_set_id: denTypeIdColumn("gatewayCredentialSet", "credential_set_id"),
     access_grant_id: denTypeIdColumn("inferenceProviderAccess", "access_grant_id"),
-    route: mysqlEnum("route", GATEWAY_REQUEST_ROUTES).notNull(),
-    protocol: mysqlEnum("protocol", GATEWAY_REQUEST_PROTOCOLS).notNull(),
+    route: text("route", { enum: GATEWAY_REQUEST_ROUTES }).notNull(),
+    protocol: text("protocol", { enum: GATEWAY_REQUEST_PROTOCOLS }).notNull(),
     upstream_provider_id: varchar("upstream_provider_id", { length: 64 }).notNull(),
     upstream_model: varchar("upstream_model", { length: 255 }),
-    request_count: int("request_count").notNull().default(0),
-    ok_count: int("ok_count").notNull().default(0),
-    error_count: int("error_count").notNull().default(0),
-    aborted_count: int("aborted_count").notNull().default(0),
-    stream_count: int("stream_count").notNull().default(0),
-    usage_missing_count: int("usage_missing_count").notNull().default(0),
+    request_count: integer("request_count").notNull().default(0),
+    ok_count: integer("ok_count").notNull().default(0),
+    error_count: integer("error_count").notNull().default(0),
+    aborted_count: integer("aborted_count").notNull().default(0),
+    stream_count: integer("stream_count").notNull().default(0),
+    usage_missing_count: integer("usage_missing_count").notNull().default(0),
     input_tokens: bigint("input_tokens", { mode: "number" }).notNull().default(0),
     output_tokens: bigint("output_tokens", { mode: "number" }).notNull().default(0),
     total_tokens: bigint("total_tokens", { mode: "number" }).notNull().default(0),
@@ -285,7 +272,7 @@ export const GatewayUsageRollupTable = mysqlTable(
     ttfb_ms_sum: bigint("ttfb_ms_sum", { mode: "number" }).notNull().default(0),
     request_bytes: bigint("request_bytes", { mode: "number" }).notNull().default(0),
     response_bytes: bigint("response_bytes", { mode: "number" }).notNull().default(0),
-    source_row_count: int("source_row_count").notNull().default(0),
+    source_row_count: integer("source_row_count").notNull().default(0),
     input_tokens_count: bigint("input_tokens_count", { mode: "number" }),
     output_tokens_count: bigint("output_tokens_count", { mode: "number" }),
     total_tokens_count: bigint("total_tokens_count", { mode: "number" }),
@@ -468,118 +455,118 @@ export const gatewayUsageRollupRelations = relations(GatewayUsageRollupTable, ({
 
 const freeAccountingWindows = ["weekly", "daily", "monthly"] as const
 
-export const AnonymousInferenceUsageBucketTable = mysqlTable("anonymous_inference_usage_buckets", {
+export const AnonymousInferenceUsageBucketTable = pgTable("anonymous_inference_usage_buckets", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
-  scope: mysqlEnum("scope", ["installation", "global"]).notNull(),
+  scope: text("scope", { enum: ["installation", "global"] }).notNull(),
   identity_hash: varchar("identity_hash", { length: 64 }).notNull(),
-  window_type: mysqlEnum("window_type", freeAccountingWindows).notNull(),
-  window_start_at: timestamp("window_start_at", { fsp: 3 }).notNull(),
-  window_end_at: timestamp("window_end_at", { fsp: 3 }).notNull(),
+  window_type: text("window_type", { enum: freeAccountingWindows }).notNull(),
+  window_start_at: timestamp("window_start_at", { precision: 3 }).notNull(),
+  window_end_at: timestamp("window_end_at", { precision: 3 }).notNull(),
   limit_amount: bigint("limit_amount", { mode: "number" }).notNull(),
   used_amount: bigint("used_amount", { mode: "number" }).notNull().default(0),
 }, (table) => [uniqueIndex("anonymous_inference_usage_identity_window").on(table.scope, table.identity_hash, table.window_type, table.window_start_at)])
 
 /** One row per charged request, like the paid usage ledger. The completion id makes the charge happen once. */
-export const AnonymousInferenceUsageTable = mysqlTable("anonymous_inference_usage", {
+export const AnonymousInferenceUsageTable = pgTable("anonymous_inference_usage", {
   request_id: varchar("request_id", { length: 64 }).notNull().primaryKey(),
   completion_id: varchar("completion_id", { length: 255 }),
   principal_hash: varchar("principal_hash", { length: 64 }).notNull(),
   model_id: varchar("model_id", { length: 255 }).notNull(),
   amount: bigint("amount", { mode: "number" }).notNull(),
-  input_tokens: int("input_tokens"),
-  cached_input_tokens: int("cached_input_tokens"),
-  output_tokens: int("output_tokens"),
+  input_tokens: integer("input_tokens"),
+  cached_input_tokens: integer("cached_input_tokens"),
+  output_tokens: integer("output_tokens"),
   estimated: boolean("estimated").notNull().default(false),
   created_at: timestamps.created_at,
 }, (table) => [uniqueIndex("anonymous_inference_usage_completion").on(table.completion_id),
   index("anonymous_inference_usage_principal_created").on(table.principal_hash, table.created_at)])
 
 /** Daily count of new machines per IP. */
-export const AnonymousInferenceRateBucketTable = mysqlTable("anonymous_inference_rate_buckets", {
+export const AnonymousInferenceRateBucketTable = pgTable("anonymous_inference_rate_buckets", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
-  used_amount: int("used_amount").notNull().default(0),
-  expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
+  used_amount: integer("used_amount").notNull().default(0),
+  expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
 }, (table) => [index("anonymous_inference_rate_expiry").on(table.expires_at)])
 
 /** Each guest machine's time with the app open, credited from signed heartbeats; the guest allowance grows with it. */
-export const AnonymousInferenceIdentityTable = mysqlTable("anonymous_inference_identities", {
+export const AnonymousInferenceIdentityTable = pgTable("anonymous_inference_identities", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
-  first_seen_at: timestamp("first_seen_at", { fsp: 3 }).notNull(),
-  last_seen_at: timestamp("last_seen_at", { fsp: 3 }).notNull(),
+  first_seen_at: timestamp("first_seen_at", { precision: 3 }).notNull(),
+  last_seen_at: timestamp("last_seen_at", { precision: 3 }).notNull(),
   active_ms: bigint("active_ms", { mode: "number" }).notNull().default(0),
 })
 
 /** Desktop proof signatures already seen, so a signed proof cannot be replayed. */
-export const DesktopFreeProofNonceTable = mysqlTable("desktop_free_proof_nonces", {
+export const DesktopFreeProofNonceTable = pgTable("desktop_free_proof_nonces", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
-  expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
+  expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
 }, (table) => [index("desktop_free_proof_nonce_expiry").on(table.expires_at)])
 
-export const FundedModelSuspensionTable = mysqlTable("funded_model_suspension", {
+export const FundedModelSuspensionTable = pgTable("funded_model_suspension", {
   reference_hash: varchar("reference_hash", { length: 64 }).notNull().primaryKey(),
   provider_reference: varchar("provider_reference", { length: 128 }).notNull(),
   user_id: denTypeIdColumn("user", "user_id").notNull(),
   suspended_by: denTypeIdColumn("user", "suspended_by").notNull(),
-  suspended_at: timestamp("suspended_at", { fsp: 3 }).notNull().defaultNow(),
-  released_at: timestamp("released_at", { fsp: 3 }),
+  suspended_at: timestamp("suspended_at", { precision: 3 }).notNull().defaultNow(),
+  released_at: timestamp("released_at", { precision: 3 }),
   released_by: denTypeIdColumn("user", "released_by"),
   release_reference: varchar("release_reference", { length: 128 }),
 }, t => [index("funded_model_suspension_user").on(t.user_id, t.released_at)])
 
-export const FreeAutoSafetyCaseTable = mysqlTable("free_auto_safety_case", {
+export const FreeAutoSafetyCaseTable = pgTable("free_auto_safety_case", {
   case_key: varchar("case_key", { length: 64 }).notNull().primaryKey(),
   case_id: varchar("case_id", { length: 128 }).notNull(),
   identifier: varchar("identifier", { length: 64 }),
-  notice: mysqlEnum("notice", ["warning", "deactivation", "local_review"]).notNull(),
+  notice: text("notice", { enum: ["warning", "deactivation", "local_review"] }).notNull(),
   reason: varchar("reason", { length: 100 }),
-  state: mysqlEnum("state", ["review", "blocked", "closed"]).notNull(),
-  issued_at: timestamp("issued_at", { fsp: 3 }).notNull(),
+  state: text("state", { enum: ["review", "blocked", "closed"] }).notNull(),
+  issued_at: timestamp("issued_at", { precision: 3 }).notNull(),
   reviewer_id: denTypeIdColumn("user", "reviewer_id"),
   decision: varchar("decision", { length: 40 }),
   review_history: json("review_history").$type<{ decision: string; reviewerId: string; at: string }[]>(),
   ...timestamps,
 }, t => [index("free_auto_safety_case_enforce").on(t.identifier, t.state), index("free_auto_safety_case_queue").on(t.state, t.issued_at)])
 
-export const FreeAutoSafetyMemberTable = mysqlTable("free_auto_safety_member", {
+export const FreeAutoSafetyMemberTable = pgTable("free_auto_safety_member", {
   identifier: varchar("identifier", { length: 64 }).notNull().primaryKey(),
   user_id: denTypeIdColumn("user", "user_id").notNull(),
 })
 
-export const FreeAutoSafetyPauseTable = mysqlTable("free_auto_safety_pause", {
+export const FreeAutoSafetyPauseTable = pgTable("free_auto_safety_pause", {
   identifier: varchar("identifier", { length: 64 }).notNull().primaryKey(),
-  expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
+  expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
   actor_id: denTypeIdColumn("user", "actor_id").notNull(),
   reason: varchar("reason", { length: 32 }).notNull(),
   updated_at: timestamps.updated_at,
 })
 
-export const InferenceFreeUsageBucketTable = mysqlTable("inference_free_usage_buckets", {
+export const InferenceFreeUsageBucketTable = pgTable("inference_free_usage_buckets", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   identity_hash: varchar("identity_hash", { length: 64 }).notNull(),
-  window_start_at: timestamp("window_start_at", { fsp: 3 }).notNull(),
-  window_end_at: timestamp("window_end_at", { fsp: 3 }).notNull(),
+  window_start_at: timestamp("window_start_at", { precision: 3 }).notNull(),
+  window_end_at: timestamp("window_end_at", { precision: 3 }).notNull(),
   limit_amount: bigint("limit_amount", { mode: "number" }).notNull(),
   used_amount: bigint("used_amount", { mode: "number" }).notNull().default(0),
 }, (table) => [uniqueIndex("inference_free_usage_identity_window").on(table.identity_hash, table.window_start_at)])
 
-export const FreeAutoOrgFounderTable = mysqlTable("free_auto_org_founder", {
+export const FreeAutoOrgFounderTable = pgTable("free_auto_org_founder", {
   organization_id: denTypeIdColumn("organization", "organization_id").notNull().primaryKey(),
   founder_user_id: denTypeIdColumn("user", "founder_user_id").notNull(),
 }, (table) => [index("free_auto_org_founder_user").on(table.founder_user_id)])
 
-export const WorkspaceCreateLimitRuleTable = mysqlTable("workspace_create_limit_rule", {
-  scope: mysqlEnum("scope", ["email", "domain"]).notNull(),
+export const WorkspaceCreateLimitRuleTable = pgTable("workspace_create_limit_rule", {
+  scope: text("scope", { enum: ["email", "domain"] }).notNull(),
   value: varchar("value", { length: 320 }).notNull(),
-  workspace_limit: int("workspace_limit"),
+  workspace_limit: integer("workspace_limit"),
   set_by_user_id: denTypeIdColumn("user", "set_by_user_id").notNull(),
-  updated_at: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+  updated_at: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
 }, (table) => [primaryKey({ columns: [table.scope, table.value] })])
 
-export const WorkspaceCreateIdentityTable = mysqlTable("workspace_create_identity", {
+export const WorkspaceCreateIdentityTable = pgTable("workspace_create_identity", {
   identity: varchar("identity", { length: 320 }).notNull().primaryKey(),
 })
 
-export const InferenceFreeUsageTable = mysqlTable("inference_free_usage", {
+export const InferenceFreeUsageTable = pgTable("inference_free_usage", {
   desktop_hash: varchar("desktop_hash", { length: 64 }),
   request_id: varchar("request_id", { length: 64 }).notNull().primaryKey(),
   completion_id: varchar("completion_id", { length: 255 }),
@@ -589,9 +576,9 @@ export const InferenceFreeUsageTable = mysqlTable("inference_free_usage", {
   inference_key_id: denTypeIdColumn("inferenceKey", "inference_key_id").notNull(),
   model_id: varchar("model_id", { length: 255 }).notNull(),
   amount: bigint("amount", { mode: "number" }).notNull(),
-  input_tokens: int("input_tokens"),
-  cached_input_tokens: int("cached_input_tokens"),
-  output_tokens: int("output_tokens"),
+  input_tokens: integer("input_tokens"),
+  cached_input_tokens: integer("cached_input_tokens"),
+  output_tokens: integer("output_tokens"),
   estimated: boolean("estimated").notNull().default(false),
   created_at: timestamps.created_at,
 }, (table) => [uniqueIndex("inference_free_usage_completion").on(table.completion_id),

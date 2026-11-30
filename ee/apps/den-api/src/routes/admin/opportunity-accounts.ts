@@ -56,7 +56,7 @@ export async function recordAccountFollowUpAction(id: OrganizationId, actor: Use
       confirmedOpportunity: input.confirmedOpportunity === undefined ? previous?.confirmedOpportunity ?? null : input.confirmedOpportunity,
       updatedByUserId: actor, updatedAt: now,
     }
-    await tx.insert(AccountFollowUpTable).values({ organizationId: id, ...state }).onDuplicateKeyUpdate({ set: state })
+    await tx.insert(AccountFollowUpTable).values({ organizationId: id, ...state }).onConflictDoUpdate({ target: AccountFollowUpTable.organizationId, set: state })
     return { actionId }
   })
 }

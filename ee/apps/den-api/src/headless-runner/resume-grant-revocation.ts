@@ -35,7 +35,10 @@ export async function revokeHeadlessResumeGrantsForMember(input: { organizationI
     await db
       .insert(HeadlessResumeRevocationTable)
       .values({ organizationId: input.organizationId, userId: input.userId, revokedAt: now })
-      .onDuplicateKeyUpdate({ set: { revokedAt: sql`greatest(${HeadlessResumeRevocationTable.revokedAt}, values(revoked_at))` } })
+      .onConflictDoUpdate({
+        target: [HeadlessResumeRevocationTable.organizationId, HeadlessResumeRevocationTable.userId],
+        set: { revokedAt: sql`greatest(${HeadlessResumeRevocationTable.revokedAt}, excluded.revoked_at)` },
+      })
   } catch (error) {
     if (!isMissingResumeTableError(error, "headless_resume_revocation")) throw error
     watermarkError = error

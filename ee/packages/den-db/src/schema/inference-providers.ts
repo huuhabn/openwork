@@ -1,15 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import {
-  check,
-  index,
-  mysqlEnum,
-  mysqlTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { check, index, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import {
   GATEWAY_KEY_STATUSES,
   GATEWAY_PROVIDER_CREDENTIAL_KINDS,
@@ -28,7 +18,7 @@ import {
 import { MemberTable, OrganizationTable } from "./org"
 import { TeamTable } from "./teams"
 
-export const GatewayProviderTable = mysqlTable(
+export const GatewayProviderTable = pgTable(
   "gateway_providers",
   {
     id: denTypeIdColumn("inferenceProvider", "id").notNull().primaryKey(),
@@ -43,12 +33,12 @@ export const GatewayProviderTable = mysqlTable(
     pinned_model_ids: compatJsonColumn<string[]>("pinned_model_ids").notNull().default(sql`(JSON_ARRAY())`),
     provider_config: compatJsonColumn<Record<string, unknown>>("provider_config").notNull(),
     settings: compatJsonColumn<Record<string, unknown>>("settings").notNull(),
-    credential_mode: mysqlEnum("credential_mode", GATEWAY_PROVIDER_CREDENTIAL_MODES)
+    credential_mode: text("credential_mode", { enum: GATEWAY_PROVIDER_CREDENTIAL_MODES })
       .notNull()
       .default("org"),
     oauth_client_id: varchar("oauth_client_id", { length: 255 }),
     oauth_client_secret: encryptedTextColumn("oauth_client_secret"),
-    status: mysqlEnum("status", GATEWAY_PROVIDER_STATUSES).notNull().default("active"),
+    status: text("status", { enum: GATEWAY_PROVIDER_STATUSES }).notNull().default("active"),
     ...timestamps,
   },
   (table) => [
@@ -57,7 +47,7 @@ export const GatewayProviderTable = mysqlTable(
   ],
 )
 
-export const GatewayProviderModelTable = mysqlTable(
+export const GatewayProviderModelTable = pgTable(
   "gateway_provider_models",
   {
     id: denTypeIdColumn("inferenceProviderModel", "id").notNull().primaryKey(),
@@ -79,7 +69,7 @@ export const GatewayProviderModelTable = mysqlTable(
   ],
 )
 
-export const GatewayKeyTable = mysqlTable(
+export const GatewayKeyTable = pgTable(
   "gateway_keys",
   {
     id: denTypeIdColumn("gatewayKey", "id").notNull().primaryKey(),
@@ -88,8 +78,8 @@ export const GatewayKeyTable = mysqlTable(
     encrypted_key: encryptedTextColumn("encrypted_key").notNull(),
     key_hash: varchar("key_hash", { length: 64 }).notNull(),
     key_prefix: varchar("key_prefix", { length: 32 }).notNull(),
-    status: mysqlEnum("status", GATEWAY_KEY_STATUSES).notNull().default("active"),
-    revoked_at: timestamp("revoked_at", { fsp: 3 }),
+    status: text("status", { enum: GATEWAY_KEY_STATUSES }).notNull().default("active"),
+    revoked_at: timestamp("revoked_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -106,7 +96,7 @@ export const GatewayKeyTable = mysqlTable(
  * digest is stored: the key is shown once when it is created. A key authenticates as its member, so it
  * reaches exactly what that member's grants allow.
  */
-export const GatewayApiKeyTable = mysqlTable(
+export const GatewayApiKeyTable = pgTable(
   "gateway_api_keys",
   {
     id: denTypeIdColumn("gatewayApiKey", "id").notNull().primaryKey(),
@@ -115,10 +105,10 @@ export const GatewayApiKeyTable = mysqlTable(
     name: varchar("name", { length: 64 }).notNull(),
     key_hash: varchar("key_hash", { length: 64 }).notNull(),
     key_prefix: varchar("key_prefix", { length: 32 }).notNull(),
-    status: mysqlEnum("status", GATEWAY_KEY_STATUSES).notNull().default("active"),
-    last_used_at: timestamp("last_used_at", { fsp: 3 }),
-    expires_at: timestamp("expires_at", { fsp: 3 }),
-    revoked_at: timestamp("revoked_at", { fsp: 3 }),
+    status: text("status", { enum: GATEWAY_KEY_STATUSES }).notNull().default("active"),
+    last_used_at: timestamp("last_used_at", { precision: 3 }),
+    expires_at: timestamp("expires_at", { precision: 3 }),
+    revoked_at: timestamp("revoked_at", { precision: 3 }),
     revoked_by_org_membership_id: denTypeIdColumn("member", "revoked_by_org_membership_id"),
     ...timestamps,
   },
@@ -129,20 +119,20 @@ export const GatewayApiKeyTable = mysqlTable(
   ],
 )
 
-export const GatewayModelGroupTable = mysqlTable(
+export const GatewayModelGroupTable = pgTable(
   "gateway_model_groups",
   {
     id: denTypeIdColumn("gatewayModelGroup", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
-    status: mysqlEnum("status", GATEWAY_PROVIDER_STATUSES).notNull().default("active"),
+    status: text("status", { enum: GATEWAY_PROVIDER_STATUSES }).notNull().default("active"),
     ...timestamps,
   },
   (table) => [index("gateway_model_groups_provider_id").on(table.gateway_provider_id)],
 )
 
-export const GatewayModelGroupModelTable = mysqlTable(
+export const GatewayModelGroupModelTable = pgTable(
   "gateway_model_group_models",
   {
     id: denTypeIdColumn("gatewayModelGroupModel", "id").notNull().primaryKey(),
@@ -156,25 +146,25 @@ export const GatewayModelGroupModelTable = mysqlTable(
   ],
 )
 
-export const GatewayCredentialSetTable = mysqlTable(
+export const GatewayCredentialSetTable = pgTable(
   "gateway_credential_sets",
   {
     id: denTypeIdColumn("gatewayCredentialSet", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
     created_by_org_membership_id: denTypeIdColumn("member", "created_by_org_membership_id"),
     name: varchar("name", { length: 255 }).notNull(),
-    credential_mode: mysqlEnum("credential_mode", GATEWAY_PROVIDER_CREDENTIAL_MODES).notNull(),
+    credential_mode: text("credential_mode", { enum: GATEWAY_PROVIDER_CREDENTIAL_MODES }).notNull(),
     oauth_client_id: varchar("oauth_client_id", { length: 255 }),
     oauth_client_secret: encryptedTextColumn("oauth_client_secret"),
     oauth_tenant_id: varchar("oauth_tenant_id", { length: 64 }),
     aws_sso: compatJsonColumn<GatewayAwsSsoSettings>("aws_sso"),
-    status: mysqlEnum("status", GATEWAY_PROVIDER_STATUSES).notNull().default("active"),
+    status: text("status", { enum: GATEWAY_PROVIDER_STATUSES }).notNull().default("active"),
     ...timestamps,
   },
   (table) => [index("gateway_credential_sets_provider_id").on(table.gateway_provider_id)],
 )
 
-export const GatewayProviderCredentialTable = mysqlTable(
+export const GatewayProviderCredentialTable = pgTable(
   "gateway_provider_credentials",
   {
     id: denTypeIdColumn("inferenceProviderCredential", "id").notNull().primaryKey(),
@@ -186,14 +176,14 @@ export const GatewayProviderCredentialTable = mysqlTable(
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     subject: varchar("subject", { length: 64 }).notNull(),
     org_membership_id: denTypeIdColumn("member", "org_membership_id"),
-    kind: mysqlEnum("kind", GATEWAY_PROVIDER_CREDENTIAL_KINDS).notNull(),
+    kind: text("kind", { enum: GATEWAY_PROVIDER_CREDENTIAL_KINDS }).notNull(),
     secret: encryptedMediumTextColumn("secret").notNull(),
-    expires_at: timestamp("expires_at", { fsp: 3 }),
-    refreshing_until: timestamp("refreshing_until", { fsp: 3 }),
-    last_refreshed_at: timestamp("last_refreshed_at", { fsp: 3 }),
+    expires_at: timestamp("expires_at", { precision: 3 }),
+    refreshing_until: timestamp("refreshing_until", { precision: 3 }),
+    last_refreshed_at: timestamp("last_refreshed_at", { precision: 3 }),
     scopes: varchar("scopes", { length: 1024 }),
     last_error: text("last_error"),
-    status: mysqlEnum("status", GATEWAY_PROVIDER_CREDENTIAL_STATUSES)
+    status: text("status", { enum: GATEWAY_PROVIDER_CREDENTIAL_STATUSES })
       .notNull()
       .default("active"),
     ...timestamps,
@@ -209,7 +199,7 @@ export const GatewayProviderCredentialTable = mysqlTable(
   ],
 )
 
-export const GatewayProviderAccessTable = mysqlTable(
+export const GatewayProviderAccessTable = pgTable(
   "gateway_provider_access",
   {
     id: denTypeIdColumn("inferenceProviderAccess", "id").notNull().primaryKey(),
@@ -245,7 +235,7 @@ export const GatewayProviderAccessTable = mysqlTable(
   ],
 )
 
-export const GatewayProviderOauthStateTable = mysqlTable(
+export const GatewayProviderOauthStateTable = pgTable(
   "gateway_provider_oauth_states",
   {
     id: denTypeIdColumn("inferenceProviderOauthState", "id").notNull().primaryKey(),
@@ -258,8 +248,8 @@ export const GatewayProviderOauthStateTable = mysqlTable(
     state: varchar("state", { length: 255 }).notNull(),
     code_verifier: encryptedTextColumn("code_verifier").notNull(),
     redirect_to: varchar("redirect_to", { length: 2048 }),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
-    used_at: timestamp("used_at", { fsp: 3 }),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
+    used_at: timestamp("used_at", { precision: 3 }),
     created_at: timestamps.created_at,
   },
   (table) => [
@@ -277,7 +267,7 @@ export const GatewayProviderOauthStateTable = mysqlTable(
  * lives in gateway_provider_credentials; LiteLLM's token hash is kept so the
  * key can be deleted in LiteLLM when access ends.
  */
-export const GatewayLiteLlmIssuedKeyTable = mysqlTable(
+export const GatewayLiteLlmIssuedKeyTable = pgTable(
   "gateway_litellm_issued_keys",
   {
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
@@ -294,7 +284,7 @@ export const GatewayLiteLlmIssuedKeyTable = mysqlTable(
     credential_id: denTypeIdColumn("inferenceProviderCredential", "credential_id"),
     model_group_id: denTypeIdColumn("gatewayModelGroup", "model_group_id"),
     access_grant_id: denTypeIdColumn("inferenceProviderAccess", "access_grant_id"),
-    checked_at: timestamp("checked_at", { fsp: 3 }).notNull(),
+    checked_at: timestamp("checked_at", { precision: 3 }).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -310,7 +300,7 @@ export const GatewayLiteLlmIssuedKeyTable = mysqlTable(
  * after access is lost only until the token can delete itself in TrueFoundry
  * (admin keys cannot delete another user's tokens).
  */
-export const GatewayTrueFoundryUserTable = mysqlTable(
+export const GatewayTrueFoundryUserTable = pgTable(
   "gateway_truefoundry_users",
   {
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
@@ -318,13 +308,13 @@ export const GatewayTrueFoundryUserTable = mysqlTable(
     status: varchar("status", { length: 32 }).notNull(),
     message: text("message"),
     truefoundry_user_id: varchar("truefoundry_user_id", { length: 255 }),
-    truefoundry_user_created: timestamp("truefoundry_user_created", { fsp: 3 }),
+    truefoundry_user_created: timestamp("truefoundry_user_created", { precision: 3 }),
     token_id: varchar("token_id", { length: 128 }),
     token_name: varchar("token_name", { length: 64 }),
     credential_id: denTypeIdColumn("inferenceProviderCredential", "credential_id"),
     model_group_id: denTypeIdColumn("gatewayModelGroup", "model_group_id"),
     access_grant_id: denTypeIdColumn("inferenceProviderAccess", "access_grant_id"),
-    checked_at: timestamp("checked_at", { fsp: 3 }).notNull(),
+    checked_at: timestamp("checked_at", { precision: 3 }).notNull(),
     ...timestamps,
   },
   (table) => [

@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, int, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -8,23 +8,23 @@ import { denTypeIdColumn } from "../columns"
  * Den web owns the intro registry; `intro_version` is the registry version the
  * timestamps belong to, and a newer version resets them.
  */
-export const FeatureIntroStateTable = mysqlTable(
+export const FeatureIntroStateTable = pgTable(
   "feature_intro_state",
   {
     id: denTypeIdColumn("featureIntroState", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     memberId: denTypeIdColumn("member", "member_id").notNull(),
     introKey: varchar("intro_key", { length: 120 }).notNull(),
-    introVersion: int("intro_version").notNull(),
-    firstSeenAt: timestamp("first_seen_at", { fsp: 3 }),
-    lastSeenAt: timestamp("last_seen_at", { fsp: 3 }),
-    dismissedAt: timestamp("dismissed_at", { fsp: 3 }),
-    ctaClickedAt: timestamp("cta_clicked_at", { fsp: 3 }),
-    completedAt: timestamp("completed_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    introVersion: integer("intro_version").notNull(),
+    firstSeenAt: timestamp("first_seen_at", { precision: 3 }),
+    lastSeenAt: timestamp("last_seen_at", { precision: 3 }),
+    dismissedAt: timestamp("dismissed_at", { precision: 3 }),
+    ctaClickedAt: timestamp("cta_clicked_at", { precision: 3 }),
+    completedAt: timestamp("completed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("feature_intro_state_member_key").on(table.organizationId, table.memberId, table.introKey),

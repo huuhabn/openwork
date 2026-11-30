@@ -73,7 +73,8 @@ export async function recordMcpRegistrationObservation(observation: McpRegistrat
       refusedCount: refused ? 1 : 0,
       createdAt: at,
       ...facts,
-    }).onDuplicateKeyUpdate({
+    }).onConflictDoUpdate({
+      target: McpRegistrationStatusTable.issuer,
       set: {
         ...facts,
         acceptedCount: accepted ? sql`${McpRegistrationStatusTable.acceptedCount} + 1` : sql`${McpRegistrationStatusTable.acceptedCount}`,
@@ -144,7 +145,7 @@ export async function claimMcpRegistrationProbe(issuer: string, leaseMs: number,
   try {
     await db.insert(McpRegistrationStatusTable).values({
       id: createDenTypeId("mcpRegistrationStatus"), issuer: normalized, status: "unknown", createdAt: now, updatedAt: now,
-    }).onDuplicateKeyUpdate({ set: { issuer: sql`${McpRegistrationStatusTable.issuer}` } })
+    }).onConflictDoNothing()
     const result = await db.update(McpRegistrationStatusTable)
       .set({ probeLeaseUntil: leaseUntil })
       .where(and(

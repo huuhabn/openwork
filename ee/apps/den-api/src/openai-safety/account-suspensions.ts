@@ -21,7 +21,7 @@ export async function applyProviderSuspension(reference: string, target: string,
     const [notice] = await tx.select({ identifier: Cases.identifier }).from(Cases).where(eq(Cases.case_key, key))
     if (notice?.identifier && notice.identifier !== freeInferenceDigest("member", userId)) return "conflict"
     await tx.insert(Holds).values({ reference_hash: key, provider_reference: reference, user_id: userId, suspended_by: normalizeDenTypeId("user", reviewer) })
-      .onDuplicateKeyUpdate({ set: { reference_hash: key } })
+      .onConflictDoNothing()
     const [existing] = await tx.select().from(Holds).where(eq(Holds.reference_hash, key)).for("update")
     return existing?.user_id === userId && existing.released_at === null ? "ok" : "conflict"
   })

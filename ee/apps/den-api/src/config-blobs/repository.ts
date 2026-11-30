@@ -439,7 +439,10 @@ export async function insertAliases(organizationId: OrganizationId, aliases: Ali
     await database
       .insert(ConfigBlobAliasTable)
       .values({ id: createDenTypeId("configBlobAlias"), organizationId, ...alias })
-      .onDuplicateKeyUpdate({ set: { localId: alias.localId, createdByChangeRequestId: alias.createdByChangeRequestId } })
+      .onConflictDoUpdate({
+        target: [ConfigBlobAliasTable.organizationId, ConfigBlobAliasTable.area, ConfigBlobAliasTable.sourceInstanceId, ConfigBlobAliasTable.sourceId],
+        set: { localId: alias.localId, createdByChangeRequestId: alias.createdByChangeRequestId },
+      })
   }
 }
 

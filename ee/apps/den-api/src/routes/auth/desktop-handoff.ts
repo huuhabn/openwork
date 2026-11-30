@@ -545,7 +545,6 @@ export function registerDesktopAuthRoutes<T extends { Variables: AuthContextVari
     })
     await db.delete(DesktopHandoffGrantTable)
       .where(lt(DesktopHandoffGrantTable.expires_at, new Date(Date.now() - HANDOFF_GRANT_RETENTION_MS)))
-      .limit(HANDOFF_GRANT_PURGE_BATCH)
       .catch(() => undefined)
 
     await recordDesktopHandoffCreated({ userId: user.id, sessionId: session.id, organizationId: handoffOrganizationId?.organizationId ?? null, expiresAt, returnUrlApproved: approvedReturnUrl !== null })

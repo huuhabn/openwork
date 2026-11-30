@@ -133,7 +133,7 @@ async function providerSnapshot(tx: AuditTx, context: AuditContext, revision: (v
   for (const model of models) add({ type: "provider_model", id: model.id, action: "provider.model", snapshot: serializeProviderModel(model), configurationRevision: revision(canonicalAuditJson(model.model_config)), related: [universe, ...links.filter((link) => link.gateway_provider_model_id === model.id).map((link) => related("provider_model_group", link.model_group_id))] })
   const grants = await tx.select().from(GatewayProviderAccessTable).where(eq(GatewayProviderAccessTable.gateway_provider_id, id)).for("update")
   if (sets.length) await tx.select({ id: GatewayProviderOauthStateTable.id })
-    .from(GatewayProviderOauthStateTable, { forceIndex: "gateway_provider_oauth_states_set_member" })
+    .from(GatewayProviderOauthStateTable)
     .where(and(eq(GatewayProviderOauthStateTable.gateway_provider_id, id), inArray(GatewayProviderOauthStateTable.credential_set_id, sets.map((set) => set.id))))
     .orderBy(GatewayProviderOauthStateTable.credential_set_id, GatewayProviderOauthStateTable.id).for("update")
   const credentials = await tx.select().from(GatewayProviderCredentialTable).where(and(eq(GatewayProviderCredentialTable.gateway_provider_id, id), eq(GatewayProviderCredentialTable.organization_id, organizationId))).for("update")

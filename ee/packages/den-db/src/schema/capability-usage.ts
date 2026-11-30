@@ -1,4 +1,4 @@
-import { index, int, json, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, timestamps } from "../columns"
 
 export const capabilityUsageKindValues = ["skill", "connector_tool"] as const
@@ -31,7 +31,7 @@ export type CapabilityUsageOutcome = (typeof capabilityUsageOutcomeValues)[numbe
  * `outcome` is ok/error for connector calls. For skills it stays null until
  * OpenWork can tell whether the task that used it succeeded.
  */
-export const CapabilityUsageEventTable = mysqlTable("capability_usage_event", {
+export const CapabilityUsageEventTable = pgTable("capability_usage_event", {
   id: denTypeIdColumn("capabilityUsageEvent", "id").notNull().primaryKey(),
   organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
   org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),
@@ -41,7 +41,7 @@ export const CapabilityUsageEventTable = mysqlTable("capability_usage_event", {
   connection_id: varchar("connection_id", { length: 64 }),
   source: varchar("source", { length: 32 }).$type<CapabilityUsageSource>().notNull().default("agent"),
   outcome: varchar("outcome", { length: 32 }).$type<CapabilityUsageOutcome>(),
-  created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+  created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
 }, (table) => [
   index("capability_usage_created").on(table.created_at),
   index("capability_usage_object").on(table.organization_id, table.kind, table.config_object_id, table.created_at),
@@ -51,17 +51,17 @@ export const CapabilityUsageEventTable = mysqlTable("capability_usage_event", {
   index("capability_usage_plugin").on(table.organization_id, table.plugin_id, table.created_at),
 ])
 
-export const CapabilityUsageRollupLockTable = mysqlTable("capability_usage_rollup_lock", {
-  id: int("id").notNull().primaryKey(),
+export const CapabilityUsageRollupLockTable = pgTable("capability_usage_rollup_lock", {
+  id: integer("id").notNull().primaryKey(),
 })
 
 /**
  * Daily (UTC) aggregates of capability_usage_event, one row per dimension
  * combination per day. Dimensions are ids only; names are looked up when read.
  */
-export const CapabilityUsageRollupTable = mysqlTable("capability_usage_rollups", {
+export const CapabilityUsageRollupTable = pgTable("capability_usage_rollups", {
   id: denTypeIdColumn("capabilityUsageRollup", "id").notNull().primaryKey(),
-  bucket_start: timestamp("bucket_start", { fsp: 3 }).notNull(),
+  bucket_start: timestamp("bucket_start", { precision: 3 }).notNull(),
   dimension_key: varchar("dimension_key", { length: 64 }).notNull(),
   organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
   org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),
@@ -69,12 +69,12 @@ export const CapabilityUsageRollupTable = mysqlTable("capability_usage_rollups",
   plugin_id: denTypeIdColumn("plugin", "plugin_id"),
   config_object_id: denTypeIdColumn("configObject", "config_object_id"),
   connection_id: varchar("connection_id", { length: 64 }),
-  use_count: int("use_count").notNull().default(0),
-  ok_count: int("ok_count").notNull().default(0),
-  error_count: int("error_count").notNull().default(0),
-  source_row_count: int("source_row_count").notNull().default(0),
+  use_count: integer("use_count").notNull().default(0),
+  ok_count: integer("ok_count").notNull().default(0),
+  error_count: integer("error_count").notNull().default(0),
+  source_row_count: integer("source_row_count").notNull().default(0),
   source_counts: json("source_counts").$type<CapabilityUsageSourceCounts>().notNull(),
-  last_used_at: timestamp("last_used_at", { fsp: 3 }).notNull(),
+  last_used_at: timestamp("last_used_at", { precision: 3 }).notNull(),
   ...timestamps,
 }, (table) => [
   uniqueIndex("capability_usage_rollups_bucket_dimension").on(table.bucket_start, table.dimension_key),

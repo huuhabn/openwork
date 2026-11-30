@@ -1,4 +1,4 @@
-import { bigint, char, index, json, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, char, index, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { compatJsonColumn, denTypeIdColumn, timestamps } from "../columns"
 import type { AuditEventEnvelope } from "../audit-log"
 
@@ -6,7 +6,7 @@ export const WorkerDestination = ["local", "cloud"] as const
 export const WorkerStatus = ["provisioning", "healthy", "failed", "stopped"] as const
 export const TokenScope = ["client", "host", "activity"] as const
 
-export const WorkerTable = mysqlTable(
+export const WorkerTable = pgTable(
   "worker",
   {
     id: denTypeIdColumn("worker", "id").notNull().primaryKey(),
@@ -14,17 +14,17 @@ export const WorkerTable = mysqlTable(
     created_by_user_id: denTypeIdColumn("user", "created_by_user_id"),
     name: varchar("name", { length: 255 }).notNull(),
     description: varchar("description", { length: 1024 }),
-    destination: mysqlEnum("destination", WorkerDestination).notNull(),
-    status: mysqlEnum("status", WorkerStatus).notNull(),
+    destination: text("destination", { enum: WorkerDestination }).notNull(),
+    status: text("status", { enum: WorkerStatus }).notNull(),
     image_version: varchar("image_version", { length: 128 }),
     workspace_path: varchar("workspace_path", { length: 1024 }),
     sandbox_backend: varchar("sandbox_backend", { length: 64 }),
     cloud_failure_code: varchar("cloud_failure_code", { length: 64 }),
     cloud_failure_stage: varchar("cloud_failure_stage", { length: 32 }),
     cloud_failure_reference: varchar("cloud_failure_reference", { length: 64 }),
-    cloud_failure_at: timestamp("cloud_failure_at", { fsp: 3 }),
-    last_heartbeat_at: timestamp("last_heartbeat_at", { fsp: 3 }),
-    last_active_at: timestamp("last_active_at", { fsp: 3 }),
+    cloud_failure_at: timestamp("cloud_failure_at", { precision: 3 }),
+    last_heartbeat_at: timestamp("last_heartbeat_at", { precision: 3 }),
+    last_active_at: timestamp("last_active_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -37,7 +37,7 @@ export const WorkerTable = mysqlTable(
   ],
 )
 
-export const WorkerInstanceTable = mysqlTable(
+export const WorkerInstanceTable = pgTable(
   "worker_instance",
   {
     id: denTypeIdColumn("workerInstance", "id").notNull().primaryKey(),
@@ -45,13 +45,13 @@ export const WorkerInstanceTable = mysqlTable(
     provider: varchar("provider", { length: 64 }).notNull(),
     region: varchar("region", { length: 64 }),
     url: varchar("url", { length: 2048 }).notNull(),
-    status: mysqlEnum("status", WorkerStatus).notNull(),
+    status: text("status", { enum: WorkerStatus }).notNull(),
     ...timestamps,
   },
   (table) => [index("worker_instance_worker_id").on(table.worker_id)],
 )
 
-export const DaytonaSandboxTable = mysqlTable(
+export const DaytonaSandboxTable = pgTable(
   "daytona_sandbox",
   {
     id: denTypeIdColumn("daytonaSandbox", "id").notNull().primaryKey(),
@@ -60,7 +60,7 @@ export const DaytonaSandboxTable = mysqlTable(
     workspace_volume_id: varchar("workspace_volume_id", { length: 128 }).notNull(),
     data_volume_id: varchar("data_volume_id", { length: 128 }).notNull(),
     signed_preview_url: varchar("signed_preview_url", { length: 2048 }).notNull(),
-    signed_preview_url_expires_at: timestamp("signed_preview_url_expires_at", { fsp: 3 }).notNull(),
+    signed_preview_url_expires_at: timestamp("signed_preview_url_expires_at", { precision: 3 }).notNull(),
     region: varchar("region", { length: 64 }),
     ...timestamps,
   },
@@ -75,7 +75,7 @@ export const DaytonaSandboxTable = mysqlTable(
  * provider reference is opaque JSON owned by the provider that created it.
  * `daytona_sandbox` stays dual-written until every deployment reads from here.
  */
-export const CloudRuntimeInstanceTable = mysqlTable(
+export const CloudRuntimeInstanceTable = pgTable(
   "cloud_runtime_instance",
   {
     id: denTypeIdColumn("cloudRuntimeInstance", "id").notNull().primaryKey(),
@@ -85,7 +85,7 @@ export const CloudRuntimeInstanceTable = mysqlTable(
     workspace_volume_id: varchar("workspace_volume_id", { length: 128 }).notNull(),
     data_volume_id: varchar("data_volume_id", { length: 128 }).notNull(),
     endpoint_url: varchar("endpoint_url", { length: 2048 }).notNull(),
-    endpoint_expires_at: timestamp("endpoint_expires_at", { fsp: 3 }).notNull(),
+    endpoint_expires_at: timestamp("endpoint_expires_at", { precision: 3 }).notNull(),
     endpoint_kind: varchar("endpoint_kind", { length: 32 }).notNull(),
     region: varchar("region", { length: 64 }),
     ...timestamps,
@@ -96,20 +96,20 @@ export const CloudRuntimeInstanceTable = mysqlTable(
   ],
 )
 
-export const WorkerTokenTable = mysqlTable(
+export const WorkerTokenTable = pgTable(
   "worker_token",
   {
     id: denTypeIdColumn("workerToken", "id").notNull().primaryKey(),
     worker_id: denTypeIdColumn("worker", "worker_id").notNull(),
-    scope: mysqlEnum("scope", TokenScope).notNull(),
+    scope: text("scope", { enum: TokenScope }).notNull(),
     token: varchar("token", { length: 128 }).notNull(),
     created_at: timestamps.created_at,
-    revoked_at: timestamp("revoked_at", { fsp: 3 }),
+    revoked_at: timestamp("revoked_at", { precision: 3 }),
   },
   (table) => [index("worker_token_worker_id").on(table.worker_id), uniqueIndex("worker_token_token").on(table.token)],
 )
 
-export const WorkerBundleTable = mysqlTable(
+export const WorkerBundleTable = pgTable(
   "worker_bundle",
   {
     id: denTypeIdColumn("workerBundle", "id").notNull().primaryKey(),
@@ -121,7 +121,7 @@ export const WorkerBundleTable = mysqlTable(
   (table) => [index("worker_bundle_worker_id").on(table.worker_id)],
 )
 
-export const AuditEventTable = mysqlTable(
+export const AuditEventTable = pgTable(
   "audit_event",
   {
     id: denTypeIdColumn("auditEvent", "id").notNull().primaryKey(),
@@ -131,9 +131,9 @@ export const AuditEventTable = mysqlTable(
     action: varchar("action", { length: 128 }).notNull(),
     payload: json("payload"),
     operation_id: denTypeIdColumn("auditOperation", "operation_id"),
-    sequence: bigint("sequence", { mode: "number", unsigned: true }),
+    sequence: bigint("sequence", { mode: "number" }),
     envelope: compatJsonColumn<AuditEventEnvelope>("envelope"),
-    logical_bytes: bigint("logical_bytes", { mode: "number", unsigned: true }),
+    logical_bytes: bigint("logical_bytes", { mode: "number" }),
     idempotency_key: char("idempotency_key", { length: 64 }),
     content_hash: char("content_hash", { length: 64 }),
     created_at: timestamps.created_at,

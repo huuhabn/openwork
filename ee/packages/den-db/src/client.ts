@@ -1,29 +1,20 @@
-import { Client } from "@planetscale/database"
-import { createRetryingPlanetScaleFetch } from "./transient-retry"
-import { drizzle } from "drizzle-orm/mysql2"
-import { drizzle as drizzlePlanetScale } from "drizzle-orm/planetscale-serverless"
-import { withReplicas, type MySQLWithReplicas } from "drizzle-orm/mysql-core"
-import type { FieldPacket, QueryOptions, QueryResult } from "mysql2"
-import mysql from "mysql2/promise"
-import { parseMySqlConnectionConfig } from "./mysql-config"
-import * as schema from "./schema"
+import { drizzle } from "drizzle-orm/node-postgres"
+import { withReplicas, type PgWithReplicas } from "drizzle-orm/pg-core"
 import type { Logger } from "drizzle-orm/logger"
+import { Pool, type PoolConfig } from "pg"
+import * as schema from "./schema"
 
-export type DenDbMode = "mysql" | "planetscale"
-type DenPrimaryDb = ReturnType<typeof drizzlePlanetScale<typeof schema>>
+export type DenDbMode = "postgres"
+type DenPrimaryDb = ReturnType<typeof drizzle<typeof schema>>
+
 /**
  * Reads (`select`, `selectDistinct`, `$count`, `with`, `query`) go to a read
  * replica when one is configured; writes, `execute` and transactions always go
  * to the primary. Use `db.$primary` for a read that must see a write made
  * moments earlier. Without replica credentials both sides are the primary.
  */
-export type DenDb = MySQLWithReplicas<DenPrimaryDb>
-export type PlanetScaleCredentials = {
-  host: string
-  username: string
-  password: string
-}
-/** Read-only credentials for the same database host, routed to its replicas. */
+export type DenDb = PgWithReplicas<DenPrimaryDb>
+
 export type ReadReplicaCredentials = {
   username: string
   password: string
@@ -31,10 +22,12 @@ export type ReadReplicaCredentials = {
 
 /**
  * Reads DATABASE_READ_USERNAME / DATABASE_READ_PASSWORD. Both must be set;
- * otherwise reads keep using the primary credentials (self-hosted and
- * single-credential deployments need nothing new).
+ * otherwise reads keep using the primary credentials.
  */
-export function readReplicaCredentialsFromEnv(source: { DATABASE_READ_USERNAME?: string; DATABASE_READ_PASSWORD?: string }): ReadReplicaCredentials | null {
+export function readReplicaCredentialsFromEnv(source: {
+  DATABASE_READ_USERNAME?: string
+  DATABASE_READ_PASSWORD?: string
+}): ReadReplicaCredentials | null {
   const username = source.DATABASE_READ_USERNAME?.trim()
   const password = source.DATABASE_READ_PASSWORD?.trim()
   if (username && password) return { username, password }
@@ -48,223 +41,62 @@ const TRANSIENT_DB_ERROR_CODES = new Set([
   "ECONNRESET",
   "EPIPE",
   "ETIMEDOUT",
-  "PROTOCOL_CONNECTION_LOST",
-  "PROTOCOL_ENQUEUE_AFTER_FATAL_ERROR",
+  "57P01", // admin_shutdown
+  "57P02", // crash_shutdown
+  "57P03", // cannot_connect_now
+  "08006", // connection_failure
 ])
-
-const RETRYABLE_QUERY_PREFIXES = ["select", "show", "describe", "explain"]
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null
 }
 
 function getErrorCode(error: unknown): string | null {
-  if (!isRecord(error)) {
-    return null
-  }
-
-  if (typeof error.code === "string") {
-    return error.code
-  }
-
+  if (!isRecord(error)) return null
+  if (typeof error.code === "string") return error.code
   return getErrorCode(error.cause)
 }
 
 export function isTransientDbConnectionError(error: unknown): boolean {
   const code = getErrorCode(error)
-  if (!code) {
-    return false
-  }
-  return TRANSIENT_DB_ERROR_CODES.has(code)
+  return code ? TRANSIENT_DB_ERROR_CODES.has(code) : false
 }
 
-function extractSql(value: unknown): string | null {
-  if (typeof value === "string") {
-    return value
-  }
-
-  if (!isRecord(value)) {
-    return null
-  }
-
-  if (typeof value.sql === "string") {
-    return value.sql
-  }
-
-  return null
-}
-
-function isRetryableReadQuery(sql: string | null): boolean {
-  if (!sql) {
-    return false
-  }
-
-  const normalized = sql.trimStart().toLowerCase()
-  return RETRYABLE_QUERY_PREFIXES.some((prefix) => normalized.startsWith(prefix))
-}
-
-/**
- * MariaDB does not parse the SQL-standard `FOR SHARE` that drizzle emits for
- * `.for("share")`; it only knows `LOCK IN SHARE MODE`, which MySQL 8 still
- * accepts as an alias. Rewriting the trailing clause keeps one spelling that
- * both engines run (self-hosted Den images and the Daytona server snapshot ship
- * MariaDB) without touching every locking read.
- */
-export function rewriteShareLock(sql: string): string {
-  const statement = sql.trimEnd().replace(/;$/, "").trimEnd()
-  const match = /\bfor\s+share$/i.exec(statement)
-  return match ? `${statement.slice(0, match.index)}lock in share mode` : sql
-}
-
-function rewriteQueryInput(input: string): string
-function rewriteQueryInput(input: QueryOptions): QueryOptions
-function rewriteQueryInput(input: string | QueryOptions): string | QueryOptions
-function rewriteQueryInput(input: string | QueryOptions): string | QueryOptions {
-  if (typeof input === "string") return rewriteShareLock(input)
-  return { ...input, sql: rewriteShareLock(input.sql) }
-}
-
-type QueryRunner = <T extends QueryResult>(sqlOrOptions: string | QueryOptions, values?: unknown) => Promise<[T, FieldPacket[]]>
-
-function rewriteConnectionQueries(connection: mysql.PoolConnection): mysql.PoolConnection {
-  if (rewrittenConnections.has(connection)) return connection
-  rewrittenConnections.add(connection)
-  const query = connection.query.bind(connection) as QueryRunner
-  const execute = connection.execute.bind(connection) as QueryRunner
-  connection.query = ((sqlOrOptions: string | QueryOptions, values?: unknown) => query(rewriteQueryInput(sqlOrOptions), values)) as typeof connection.query
-  connection.execute = ((sqlOrOptions: string | QueryOptions, values?: unknown) => execute(rewriteQueryInput(sqlOrOptions), values)) as typeof connection.execute
-  return connection
-}
-
-const rewrittenConnections = new WeakSet<mysql.PoolConnection>()
-
-async function retryReadQuery<T>(label: "query" | "execute", sql: string | null, run: () => Promise<T>): Promise<T> {
-  try {
-    return await run()
-  } catch (error) {
-    if (!isRetryableReadQuery(sql) || !isTransientDbConnectionError(error)) {
-      throw error
-    }
-
-    const queryType = sql?.trimStart().split(/\s+/, 1)[0]?.toUpperCase() ?? "QUERY"
-    console.warn(`[db] transient mysql error on ${label} (${queryType}); retrying once`)
-    return run()
-  }
-}
-
-function parsePlanetScaleConfigFromDatabaseUrl(databaseUrl: string): PlanetScaleCredentials {
+export function parsePostgresConnectionString(databaseUrl: string, override?: ReadReplicaCredentials | null): PoolConfig {
   const parsed = new URL(databaseUrl)
-  if (!parsed.hostname || !parsed.username) {
-    throw new Error("DATABASE_URL must include host and username when DB_MODE=planetscale")
+  if (parsed.protocol !== "postgres:" && parsed.protocol !== "postgresql:") {
+    throw new Error("DATABASE_URL must use postgres:// or postgresql://")
   }
-
+  if (override) {
+    parsed.username = override.username
+    parsed.password = override.password
+  }
   return {
-    host: parsed.hostname,
-    username: decodeURIComponent(parsed.username),
-    password: decodeURIComponent(parsed.password),
+    connectionString: parsed.toString(),
+    max: 10,
+    idleTimeoutMillis: 60_000,
+    connectionTimeoutMillis: 10_000,
   }
-}
-
-function resolveDbMode(input: { mode?: DenDbMode; databaseUrl?: string | null }): DenDbMode {
-  if (input.mode) {
-    return input.mode
-  }
-
-  return input.databaseUrl ? "mysql" : "planetscale"
-}
-
-function createMySqlPool(config: mysql.PoolOptions) {
-  const client = mysql.createPool({
-    ...config,
-    waitForConnections: true,
-    connectionLimit: 10,
-    maxIdle: 2,
-    idleTimeout: 60_000,
-    queueLimit: 0,
-    enableKeepAlive: true,
-    keepAliveInitialDelay: 0,
-  })
-
-  const query = client.query.bind(client)
-
-  async function retryingQuery<T extends QueryResult>(sql: string): Promise<[T, FieldPacket[]]>
-  async function retryingQuery<T extends QueryResult>(sql: string, values: unknown): Promise<[T, FieldPacket[]]>
-  async function retryingQuery<T extends QueryResult>(options: QueryOptions): Promise<[T, FieldPacket[]]>
-  async function retryingQuery<T extends QueryResult>(options: QueryOptions, values: unknown): Promise<[T, FieldPacket[]]>
-  async function retryingQuery<T extends QueryResult>(
-    sqlOrOptions: string | QueryOptions,
-    values?: unknown,
-  ): Promise<[T, FieldPacket[]]> {
-    const rewritten = rewriteQueryInput(sqlOrOptions)
-    const sql = extractSql(rewritten)
-    return retryReadQuery("query", sql, () => query<T>(rewritten as never, values as never))
-  }
-
-  client.query = retryingQuery
-
-  const execute = client.execute.bind(client)
-
-  async function retryingExecute<T extends QueryResult>(sql: string): Promise<[T, FieldPacket[]]>
-  async function retryingExecute<T extends QueryResult>(sql: string, values: unknown): Promise<[T, FieldPacket[]]>
-  async function retryingExecute<T extends QueryResult>(options: QueryOptions): Promise<[T, FieldPacket[]]>
-  async function retryingExecute<T extends QueryResult>(options: QueryOptions, values: unknown): Promise<[T, FieldPacket[]]>
-  async function retryingExecute<T extends QueryResult>(
-    sqlOrOptions: string | QueryOptions,
-    values?: unknown,
-  ): Promise<[T, FieldPacket[]]> {
-    const rewritten = rewriteQueryInput(sqlOrOptions)
-    const sql = extractSql(rewritten)
-    return retryReadQuery("execute", sql, () => execute<T>(rewritten as never, values as never))
-  }
-
-  client.execute = retryingExecute
-
-  const getConnection = client.getConnection.bind(client)
-  client.getConnection = async () => rewriteConnectionQueries(await getConnection())
-
-  return client
 }
 
 export function createDenDb(input: {
   databaseUrl?: string | null
   mode?: DenDbMode
-  planetscale?: PlanetScaleCredentials | null
   readReplica?: ReadReplicaCredentials | null
   readFromPrimary?: () => boolean
   logger?: Logger
 }) {
-  const mode = resolveDbMode(input)
-  const readReplica = input.readReplica ?? null
-  const route = (primary: DenPrimaryDb, replica: DenPrimaryDb): DenDb =>
-    withReplicas(primary, [replica], () => (input.readFromPrimary?.() ? primary : replica))
-
-  if (mode === "planetscale") {
-    const credentials = input.planetscale ?? (input.databaseUrl ? parsePlanetScaleConfigFromDatabaseUrl(input.databaseUrl) : null)
-    if (!credentials) {
-      throw new Error("PlanetScale mode requires DATABASE_HOST, DATABASE_USERNAME, and DATABASE_PASSWORD")
-    }
-
-    const client = new Client({ ...credentials, fetch: createRetryingPlanetScaleFetch() })
-    const primary: DenPrimaryDb = drizzlePlanetScale(client, { schema, logger: input.logger })
-    const readClient = readReplica
-      ? new Client({ host: credentials.host, ...readReplica, fetch: createRetryingPlanetScaleFetch() })
-      : null
-    const replica: DenPrimaryDb = readClient ? drizzlePlanetScale(readClient, { schema, logger: input.logger }) : primary
-    return { client, readClient, db: route(primary, replica) }
-  }
-
   if (!input.databaseUrl) {
-    throw new Error("MySQL mode requires DATABASE_URL")
+    throw new Error("PostgreSQL requires DATABASE_URL")
   }
 
-  const connection = parseMySqlConnectionConfig(input.databaseUrl)
-  const client = createMySqlPool(connection)
-  const readClient = readReplica
-    ? createMySqlPool({ ...connection, user: readReplica.username, password: readReplica.password })
-    : null
-  const primary = drizzle(client, { schema, mode: "default", logger: input.logger }) as unknown as DenPrimaryDb
-  const replica = readClient
-    ? (drizzle(readClient, { schema, mode: "default", logger: input.logger }) as unknown as DenPrimaryDb)
-    : primary
-  return { client, readClient, db: route(primary, replica) }
+  const readReplica = input.readReplica ?? null
+  const client = new Pool(parsePostgresConnectionString(input.databaseUrl))
+  const readClient = readReplica ? new Pool(parsePostgresConnectionString(input.databaseUrl, readReplica)) : null
+
+  const primary = drizzle(client, { schema, logger: input.logger }) as unknown as DenPrimaryDb
+  const replica = readClient ? (drizzle(readClient, { schema, logger: input.logger }) as unknown as DenPrimaryDb) : primary
+
+  const db: DenDb = withReplicas(primary, [replica], () => (input.readFromPrimary?.() ? primary : replica))
+  return { client, readClient, db }
 }

@@ -1,19 +1,10 @@
 import { relations, sql } from "drizzle-orm"
-import {
-  index,
-  int,
-  json,
-  mysqlEnum,
-  mysqlTable,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { index, integer, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, encryptedTextColumn } from "../../columns"
 import { MemberTable, OrganizationTable } from "../org"
 import { TeamTable } from "../teams"
 
-export const LlmProviderTable = mysqlTable(
+export const LlmProviderTable = pgTable(
   "llm_provider",
   {
     externalKey: varchar("external_key", { length: 128 }),
@@ -26,18 +17,18 @@ export const LlmProviderTable = mysqlTable(
       "member",
       "created_by_org_membership_id",
     ).notNull(),
-    source: mysqlEnum("source", ["models_dev", "custom", "openwork"]).notNull(),
+    source: text("source", { enum: ["models_dev", "custom", "openwork"] }).notNull(),
     providerId: varchar("provider_id", { length: 255 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     providerConfig: json("provider_config")
       .$type<Record<string, unknown>>()
       .notNull(),
-    credentialMode: mysqlEnum("credential_mode", ["shared", "per_member"]).notNull().default("shared"),
+    credentialMode: text("credential_mode", { enum: ["shared", "per_member"] }).notNull().default("shared"),
     apiKey: encryptedTextColumn("api_key"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("llm_provider_org_external_key").on(table.organizationId, table.externalKey),
@@ -50,7 +41,7 @@ export const LlmProviderTable = mysqlTable(
   ],
 )
 
-export const LlmProviderModelTable = mysqlTable(
+export const LlmProviderModelTable = pgTable(
   "llm_provider_model",
   {
     id: denTypeIdColumn("llmProviderModel", "id").notNull().primaryKey(),
@@ -60,7 +51,7 @@ export const LlmProviderModelTable = mysqlTable(
     modelConfig: json("model_config")
       .$type<Record<string, unknown>>()
       .notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("llm_provider_model_model_id").on(table.modelId),
@@ -71,14 +62,14 @@ export const LlmProviderModelTable = mysqlTable(
   ],
 )
 
-export const LlmProviderAccessTable = mysqlTable(
+export const LlmProviderAccessTable = pgTable(
   "llm_provider_access",
   {
     id: denTypeIdColumn("llmProviderAccess", "id").notNull().primaryKey(),
     llmProviderId: denTypeIdColumn("llmProvider", "llm_provider_id").notNull(),
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("llm_provider_access_org_membership_id").on(table.orgMembershipId),
@@ -98,7 +89,7 @@ export const LlmProviderAccessTable = mysqlTable(
  * One member-scoped credential for a per-member LLM provider. The encrypted
  * secret uses the same scalar-or-env-map encoding as LlmProviderTable.apiKey.
  */
-export const LlmProviderMemberCredentialTable = mysqlTable(
+export const LlmProviderMemberCredentialTable = pgTable(
   "llm_provider_member_credential",
   {
     id: denTypeIdColumn("llmProviderMemberCredential", "id").notNull().primaryKey(),
@@ -111,13 +102,13 @@ export const LlmProviderMemberCredentialTable = mysqlTable(
     secret: encryptedTextColumn("secret").notNull(),
     externalPrincipalId: varchar("external_principal_id", { length: 255 }),
     externalCredentialId: varchar("external_credential_id", { length: 255 }),
-    state: mysqlEnum("state", ["active", "blocked", "stale", "error"]).notNull().default("active"),
-    version: int("version").notNull().default(1),
-    createdBy: mysqlEnum("created_by", ["member", "admin", "provisioner"]).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    state: text("state", { enum: ["active", "blocked", "stale", "error"] }).notNull().default("active"),
+    version: integer("version").notNull().default(1),
+    createdBy: text("created_by", { enum: ["member", "admin", "provisioner"] }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("llm_provider_member_credential_organization_id").on(table.organizationId),

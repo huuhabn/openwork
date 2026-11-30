@@ -60,7 +60,7 @@ export function createFreeAllowanceStore(config: AutoConfig, family: FreeAllowan
 
   async function identityActivity(tx: Tx, principal: FreePrincipal, now: Date) {
     if (principal.kind !== "installation" || principal.deviceless) return 0
-    await tx.insert(Identity).values({ id: principal.id, first_seen_at: now, last_seen_at: now, active_ms: 0 }).onDuplicateKeyUpdate({ set: { id: sql`${Identity.id}` } })
+    await tx.insert(Identity).values({ id: principal.id, first_seen_at: now, last_seen_at: now, active_ms: 0 }).onConflictDoNothing()
     const [existing] = await tx.select().from(Identity).where(eq(Identity.id, principal.id)).limit(1).for("update")
     if (!existing) throw new Error("Free accounting identity unavailable")
     const gap = now.getTime() - existing.last_seen_at.getTime()
@@ -96,10 +96,16 @@ export function createFreeAllowanceStore(config: AutoConfig, family: FreeAllowan
   async function addUsage(tx: Tx, window: FreeWindow, amount: number) {
     const row = { id: window.id, identity_hash: window.identity, window_start_at: window.start, window_end_at: window.end, limit_amount: window.limit, used_amount: amount }
     if (family === "member") {
-      await tx.insert(MemberBucket).values(row).onDuplicateKeyUpdate({ set: { used_amount: sql`${MemberBucket.used_amount} + ${amount}`, limit_amount: window.limit } })
+      await tx.insert(MemberBucket).values(row).onConflictDoUpdate({
+        target: MemberBucket.id,
+        set: { used_amount: sql`${MemberBucket.used_amount} + ${amount}`, limit_amount: window.limit },
+      })
     } else {
       await tx.insert(GuestBucket).values({ ...row, scope: window.scope as "installation" | "global", window_type: window.window })
-        .onDuplicateKeyUpdate({ set: { used_amount: sql`${GuestBucket.used_amount} + ${amount}`, limit_amount: window.limit } })
+        .onConflictDoUpdate({
+          target: GuestBucket.id,
+          set: { used_amount: sql`${GuestBucket.used_amount} + ${amount}`, limit_amount: window.limit },
+        })
     }
   }
   async function check(tx: Tx, principal: FreePrincipal, now: Date) {
@@ -148,7 +154,7 @@ export function createFreeAllowanceStore(config: AutoConfig, family: FreeAllowan
       if (principal.kind === "member") {
         const [known] = await database.$primary.select({ identifier: SafetyMember.identifier }).from(SafetyMember)
           .where(eq(SafetyMember.identifier, identifier)).limit(1)
-        if (!known) await database.insert(SafetyMember).values({ identifier, user_id: principal.id }).onDuplicateKeyUpdate({ set: { identifier } }).catch(() => undefined)
+        if (!known) await database.insert(SafetyMember).values({ identifier, user_id: principal.id }).onConflictDoNothing().catch(() => undefined)
       }
       const [blocked] = await database.$primary.select({ key: SafetyCase.case_key }).from(SafetyCase)
         .where(and(eq(SafetyCase.identifier, identifier), eq(SafetyCase.state, "blocked"))).limit(1)
@@ -161,7 +167,7 @@ export function createFreeAllowanceStore(config: AutoConfig, family: FreeAllowan
       const now = new Date()
       if (Math.abs(now.getTime() - proof.timestamp) > DESKTOP_FREE_PROOF_CLOCK_SKEW_MS) return "unavailable"
       return capacity.run(async () => {
-        await database.delete(Nonce).where(lte(Nonce.expires_at, now)).limit(1000).catch(() => undefined)
+        await database.delete(Nonce).where(lte(Nonce.expires_at, now)).catch(() => undefined)
         try {
           await database.insert(Nonce).values({ id: stableId(["nonce", proof.keyThumbprint, proof.nonce.toLowerCase()]),
             expires_at: new Date(proof.timestamp + DESKTOP_FREE_PROOF_CLOCK_SKEW_MS + 1000) })

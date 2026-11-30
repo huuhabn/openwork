@@ -373,7 +373,7 @@ export function createGatewayUsageLimits(db: GatewayUsageDb, clock = () => new D
                 organization: "organization" in target ? true : null,
                 createdAt: now,
               })
-              .onDuplicateKeyUpdate({ set: { policyId } })
+              .onConflictDoNothing()
             await audit(tx, scope, policyId, "policy_assigned", target, now)
             return policyView(tx, scope, policyId)
           },

@@ -38,7 +38,7 @@ export async function shareSavedApp(context: PluginArchActorContext, appId: stri
   }
   const id = normalizeDenTypeId("artifactView", view.id)
   await db.insert(DashboardAppTable).values({ organization_id: organizationId, member_id: member.id, artifact_view_id: id })
-    .onDuplicateKeyUpdate({ set: { artifact_view_id: id } })
+    .onConflictDoNothing()
 }
 
 export async function setAppOnDashboard(context: PluginArchActorContext, appId: string, added: boolean) {
@@ -50,7 +50,7 @@ export async function setAppOnDashboard(context: PluginArchActorContext, appId: 
       organization_id: context.organizationContext.organization.id,
       member_id: context.organizationContext.currentMember.id,
       artifact_view_id: id,
-    }).onDuplicateKeyUpdate({ set: { artifact_view_id: id } })
+    }).onConflictDoNothing()
   } else {
     await db.delete(DashboardAppTable).where(and(dashboardScope(context), eq(DashboardAppTable.artifact_view_id, id)))
   }

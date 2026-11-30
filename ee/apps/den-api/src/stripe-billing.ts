@@ -659,7 +659,8 @@ async function writeOrgSubscriptionFromStripe(input: {
     updated_at: now,
   }
 
-  await db.insert(OrgSubscriptionTable).values(values).onDuplicateKeyUpdate({
+  await db.insert(OrgSubscriptionTable).values(values).onConflictDoUpdate({
+    target: [OrgSubscriptionTable.organization_id, OrgSubscriptionTable.type],
     set: {
       created_by_org_membership_id: values.created_by_org_membership_id,
       status: values.status,

@@ -54,7 +54,7 @@ export async function setHarnessFeedbackOrganization(organizationId: DenTypeId<"
   if (!organization) return false
   if (enabled) {
     await db.insert(Enabled).values({ organizationId, enabledBy: actor })
-      .onDuplicateKeyUpdate({ set: { organizationId } })
+      .onConflictDoNothing()
   } else {
     await db.delete(Enabled).where(eq(Enabled.organizationId, organizationId))
   }

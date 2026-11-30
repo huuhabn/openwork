@@ -156,7 +156,10 @@ async function recordFleet(fleet: AdminComputerFleet, now: number) {
     .where(and(eq(AdminMetricSnapshotTable.metric_key, HISTORY_METRIC), eq(AdminMetricSnapshotTable.range_key, key))).limit(1)
   const payload = mergeHours(storedHour(existing?.payload), foldFleet(storedHour(null), fleet, now))
   const values = { payload, computed_at: new Date(now), duration_ms: 0, error: null, attempted_at: new Date(now) }
-  await db.insert(AdminMetricSnapshotTable).values({ metric_key: HISTORY_METRIC, range_key: key, ...values }).onDuplicateKeyUpdate({ set: values })
+  await db.insert(AdminMetricSnapshotTable).values({ metric_key: HISTORY_METRIC, range_key: key, ...values }).onConflictDoUpdate({
+    target: [AdminMetricSnapshotTable.metric_key, AdminMetricSnapshotTable.range_key],
+    set: values,
+  })
 }
 
 async function pruneHistory(now: number) {

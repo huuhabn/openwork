@@ -40,7 +40,7 @@ export async function initializeAuditPolicyInTx(tx: AuditTx, inputOrganizationId
     organization_id: organizationId, revision: policy.revision, source: policy.source, enabled: policy.enabled,
     categories: policy.categories, allowance: policy.allowance, excess_mode: policy.excessMode,
     effective_at: now, capture_started_at: null, attachment_window_seconds: policy.attachmentWindowSeconds,
-  }).onDuplicateKeyUpdate({ set: { organization_id: sql`${AuditPolicyTable.organization_id}` } })
+  }).onConflictDoNothing()
   const stored = await readAuditPolicy(tx, organizationId)
   if (!stored) return { policy: null, initialized: false }
   if (stored.effectiveAt !== policy.effectiveAt || stored.source !== policy.source || stored.revision !== policy.revision) return { policy: stored, initialized: false }

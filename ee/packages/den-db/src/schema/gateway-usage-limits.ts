@@ -1,30 +1,16 @@
 import { sql } from "drizzle-orm"
-import {
-  bigint,
-  boolean,
-  check,
-  index,
-  int,
-  json,
-  mysqlEnum,
-  mysqlTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { bigint, boolean, check, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 const id = () => varchar("id", { length: 64 }).notNull().primaryKey()
 const org = () => denTypeIdColumn("organization", "organization_id").notNull()
 const member = () => denTypeIdColumn("member", "member_id").notNull()
-const timeframe = () => mysqlEnum("timeframe", ["day", "week", "month"]).notNull()
+const timeframe = () => text("timeframe", { enum: ["day", "week", "month"] }).notNull()
 const money = (name: string) => bigint(name, { mode: "number" }).notNull().default(0)
-const date = (name: string) => timestamp(name, { fsp: 3 }).notNull()
+const date = (name: string) => timestamp(name, { precision: 3 }).notNull()
 const providerScope = () => varchar("provider_scope", { length: 64 }).notNull().default("")
 
-export const GatewayUsagePolicyTable = mysqlTable(
+export const GatewayUsagePolicyTable = pgTable(
   "gateway_usage_limit_policy",
   {
     id: id(),
@@ -32,9 +18,9 @@ export const GatewayUsagePolicyTable = mysqlTable(
     name: varchar("name", { length: 120 }).notNull(),
     hardLimit: boolean("hard_limit").notNull().default(true),
     allowRequestReset: boolean("allow_request_reset").notNull().default(true),
-    revision: int("revision").notNull().default(1),
+    revision: integer("revision").notNull().default(1),
     inferenceProviderId: denTypeIdColumn("inferenceProvider", "inference_provider_id"),
-    archivedAt: timestamp("archived_at", { fsp: 3 }),
+    archivedAt: timestamp("archived_at", { precision: 3 }),
     createdAt: date("created_at"),
     updatedAt: date("updated_at"),
     createdBy: member(),
@@ -44,7 +30,7 @@ export const GatewayUsagePolicyTable = mysqlTable(
     index("gateway_usage_policy_provider").on(t.organizationId, t.inferenceProviderId),
   ],
 )
-export const GatewayUsageLimitTable = mysqlTable(
+export const GatewayUsageLimitTable = pgTable(
   "gateway_usage_limit_entry",
   {
     policyId: varchar("policy_id", { length: 64 }).notNull(),
@@ -59,7 +45,7 @@ export const GatewayUsageLimitTable = mysqlTable(
     ),
   ],
 )
-export const GatewayUsageAssignmentTable = mysqlTable(
+export const GatewayUsageAssignmentTable = pgTable(
   "gateway_usage_limit_assignment",
   {
     id: id(),
@@ -83,26 +69,26 @@ export const GatewayUsageAssignmentTable = mysqlTable(
     index("gateway_usage_assignment_team_lookup").on(t.organizationId, t.teamId),
     check(
       "gateway_usage_assignment_target",
-      sql`(${t.organization} is null and ((${t.memberId} is null) <> (${t.teamId} is null))) or (${t.organization} is not null and ${t.organization} = 1 and ${t.memberId} is null and ${t.teamId} is null)`,
+      sql`(${t.organization} is null and ((${t.memberId} is null) <> (${t.teamId} is null))) or (${t.organization} is not null and ${t.organization} = true and ${t.memberId} is null and ${t.teamId} is null)`,
     ),
   ],
 )
-export const GatewayUsageSubjectTable = mysqlTable("gateway_usage_subject", {
+export const GatewayUsageSubjectTable = pgTable("gateway_usage_subject", {
   memberId: member().primaryKey(),
   organizationId: org(),
   trackingSince: date("tracking_since"),
   initializedAt: date("initialized_at"),
 })
-export const GatewayUsageTrackingTable = mysqlTable(
+export const GatewayUsageTrackingTable = pgTable(
   "gateway_usage_tracking",
   {
     memberId: member().primaryKey(),
     organizationId: org(),
     trackingStartedAt: date("tracking_started_at"),
-    epochVersion: int("epoch_version").notNull().default(1),
+    epochVersion: integer("epoch_version").notNull().default(1),
     captureEnabled: boolean("capture_enabled").notNull().default(false),
     pendingRequests: money("pending_requests"),
-    lastSettlementAt: timestamp("last_settlement_at", { fsp: 3 }),
+    lastSettlementAt: timestamp("last_settlement_at", { precision: 3 }),
     lastSettlementRequestId: varchar("last_settlement_request_id", { length: 64 }),
   },
   (t) => [
@@ -113,7 +99,7 @@ export const GatewayUsageTrackingTable = mysqlTable(
     ),
   ],
 )
-export const GatewayUsageBucketTable = mysqlTable(
+export const GatewayUsageBucketTable = pgTable(
   "gateway_usage_bucket",
   {
     id: id(),
@@ -125,7 +111,7 @@ export const GatewayUsageBucketTable = mysqlTable(
     resetAt: date("reset_at"),
     policyId: varchar("policy_id", { length: 64 }).notNull(),
     policyName: varchar("policy_name", { length: 120 }).notNull(),
-    policyRevision: int("policy_revision").notNull(),
+    policyRevision: integer("policy_revision").notNull(),
     baseAllowanceMicroUsd: money("base_allowance_micro_usd"),
     extensionMicroUsd: money("extension_micro_usd"),
     usedMicroUsd: money("used_micro_usd"),
@@ -151,23 +137,23 @@ export const GatewayUsageBucketTable = mysqlTable(
     ),
   ],
 )
-export const GatewayUsageEventTable = mysqlTable(
+export const GatewayUsageEventTable = pgTable(
   "gateway_usage_consumption_event",
   {
     id: id(),
     organizationId: org(),
     memberId: member(),
     admittedAt: date("admitted_at"),
-    requestStartedAt: timestamp("request_started_at", { fsp: 3 }),
+    requestStartedAt: timestamp("request_started_at", { precision: 3 }),
     admissionSnapshot: json("admission_snapshot").$type<unknown>(),
     pendingCounted: boolean("pending_counted").notNull().default(false),
-    trackingVersion: int("tracking_version"),
+    trackingVersion: integer("tracking_version"),
     costMicroUsd: bigint("cost_micro_usd", { mode: "number" }),
-    unpricedRequests: int("unpriced_requests").notNull().default(1),
+    unpricedRequests: integer("unpriced_requests").notNull().default(1),
     complete: boolean("complete").notNull().default(false),
     finalized: boolean("finalized").notNull().default(false),
     source: varchar("source", { length: 32 }).notNull(),
-    settledAt: timestamp("settled_at", { fsp: 3 }),
+    settledAt: timestamp("settled_at", { precision: 3 }),
   },
   (t) => [
     index("gateway_usage_event_member_time").on(t.memberId, t.admittedAt),
@@ -178,7 +164,7 @@ export const GatewayUsageEventTable = mysqlTable(
     ),
   ],
 )
-export const GatewayUsageQuarantineTable = mysqlTable(
+export const GatewayUsageQuarantineTable = pgTable(
   "gateway_usage_quarantine",
   {
     id: id(),
@@ -192,7 +178,7 @@ export const GatewayUsageQuarantineTable = mysqlTable(
   (t) => [index("gateway_usage_quarantine_member_time").on(t.memberId, t.admittedAt)],
 )
 
-export const GatewayUsageChargeTable = mysqlTable(
+export const GatewayUsageChargeTable = pgTable(
   "gateway_usage_bucket_charge",
   {
     eventId: varchar("event_id", { length: 64 }).notNull(),
@@ -201,14 +187,14 @@ export const GatewayUsageChargeTable = mysqlTable(
     unpricedRequests: money("unpriced_requests"),
     incompleteRequests: money("incomplete_requests"),
     policyId: varchar("policy_id", { length: 64 }).notNull(),
-    policyRevision: int("policy_revision").notNull(),
+    policyRevision: integer("policy_revision").notNull(),
   },
   (t) => [
     primaryKey({ columns: [t.eventId, t.bucketId] }),
     index("gateway_usage_charge_bucket").on(t.bucketId),
   ],
 )
-export const GatewayUsageResetTable = mysqlTable(
+export const GatewayUsageResetTable = pgTable(
   "gateway_usage_reset_request",
   {
     id: id(),
@@ -216,19 +202,19 @@ export const GatewayUsageResetTable = mysqlTable(
     memberId: member(),
     bucketId: varchar("bucket_id", { length: 64 }).notNull(),
     policyId: varchar("policy_id", { length: 64 }).notNull(),
-    policyRevision: int("policy_revision").notNull(),
+    policyRevision: integer("policy_revision").notNull(),
     providerScope: providerScope(),
     timeframe: timeframe(),
     policyName: varchar("policy_name", { length: 120 }).notNull(),
     reason: text("reason").notNull(),
-    status: mysqlEnum("status", ["pending", "approved", "denied", "expired"]).notNull(),
+    status: text("status", { enum: ["pending", "approved", "denied", "expired"] }).notNull(),
     pendingBucketId: varchar("pending_bucket_id", { length: 64 }),
     baseAllowanceMicroUsd: money("base_allowance_micro_usd"),
     allowanceMicroUsd: money("allowance_micro_usd"),
     usedMicroUsd: money("used_micro_usd"),
     resetAt: date("reset_at"),
     createdAt: date("created_at"),
-    reviewedAt: timestamp("reviewed_at", { fsp: 3 }),
+    reviewedAt: timestamp("reviewed_at", { precision: 3 }),
     reviewedBy: denTypeIdColumn("member", "reviewed_by"),
     denialNote: text("denial_note"),
   },
@@ -248,7 +234,7 @@ export const GatewayUsageResetTable = mysqlTable(
     index("gateway_usage_reset_own_history").on(t.organizationId, t.memberId, t.createdAt, t.id),
   ],
 )
-export const GatewayUsageAuditTable = mysqlTable(
+export const GatewayUsageAuditTable = pgTable(
   "gateway_usage_audit",
   {
     id: id(),

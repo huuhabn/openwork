@@ -1,4 +1,4 @@
-import { and, eq, getTableConfig, MySqlTable, sql } from "@openwork-ee/den-db/drizzle"
+import { and, eq, getTableConfig, PgTable, sql } from "@openwork-ee/den-db/drizzle"
 import * as denSchema from "@openwork-ee/den-db/schema"
 import { AuditEventResourceTable, AuthApiKeyTable, AuthUserTable, InvitationTable, MemberTable, OrganizationTable } from "@openwork-ee/den-db/schema"
 import type { ConfigChangeRequestApplyRequest, ConfigChangeRequestApproval } from "@openwork-ee/den-db/schema"
@@ -1141,14 +1141,14 @@ async function restoreIssues(organizationId: OrganizationId, changeRequestId: Co
   return issues
 }
 
-type TableWithId = { table: MySqlTable; column: ReturnType<typeof getTableConfig>["columns"][number] }
+type TableWithId = { table: PgTable; column: ReturnType<typeof getTableConfig>["columns"][number] }
 let tablesByName: Map<string, TableWithId> | null = null
 
 function tablesWithId(): Map<string, TableWithId> {
   if (tablesByName) return tablesByName
   const out = new Map<string, TableWithId>()
   for (const value of Object.values(denSchema)) {
-    if (!(value instanceof MySqlTable)) continue
+    if (!(value instanceof PgTable)) continue
     const config = getTableConfig(value)
     const column = config.columns.find((entry) => entry.name === "id")
     if (column) out.set(config.name, { table: value, column })

@@ -1,5 +1,5 @@
 import "./load-env.js";
-import { readReplicaCredentialsFromEnv, type DenDbMode, type PlanetScaleCredentials } from "@openwork-ee/den-db";
+import { readReplicaCredentialsFromEnv, type DenDbMode } from "@openwork-ee/den-db";
 import { gatewayInteger, gatewayOrigin, parseGatewayDeploymentEnv } from "@openwork-ee/utils/gateway-env";
 import { z } from "zod";
 import { parseFeatureEnvironment } from "@openwork/features";
@@ -77,7 +77,7 @@ const input = {
   DATABASE_URL:
     process.env.DATABASE_URL ??
     (isDevMode
-      ? "mysql://root:password@127.0.0.1:3306/openwork_den"
+      ? "postgresql://postgres:postgres@127.0.0.1:5432/openwork_den"
       : undefined),
   DB_MODE: process.env.DB_MODE ?? (isDevMode ? "mysql" : undefined),
   DEN_DB_ENCRYPTION_KEY:
@@ -139,17 +139,6 @@ function parseCreditsPerDollar(value: string | undefined) {
   return credits;
 }
 
-const planetscale: PlanetScaleCredentials | null =
-  parsed.DATABASE_HOST &&
-  parsed.DATABASE_USERNAME &&
-  parsed.DATABASE_PASSWORD !== undefined
-    ? {
-        host: parsed.DATABASE_HOST,
-        username: parsed.DATABASE_USERNAME,
-        password: parsed.DATABASE_PASSWORD,
-      }
-    : null;
-
 export const env = {
   freeAuto: readAutoConfig(process.env),
   gatewayEnabled: gatewayDeployment.enabled,
@@ -163,9 +152,7 @@ export const env = {
   shutdownDrainMs: parsed.GATEWAY_SHUTDOWN_DRAIN_MS,
   corsOrigins: splitCsv(parsed.CORS_ORIGINS).map((origin) => gatewayDeployment.enabled ? gatewayOrigin(origin, "CORS_ORIGINS", !isDevMode, true) : origin),
   databaseUrl: parsed.DATABASE_URL,
-  dbMode: (parsed.DB_MODE ??
-    (parsed.DATABASE_URL ? "mysql" : "planetscale")) as DenDbMode,
-  planetscale,
+  dbMode: "postgres" as DenDbMode,
   readReplica: readReplicaCredentialsFromEnv(parsed),
   dbEncryptionKey: parsed.DEN_DB_ENCRYPTION_KEY,
   proxyBaseUrl: optionalString(parsed.GATEWAY_PROXY_BASE_URL),

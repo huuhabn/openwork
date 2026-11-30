@@ -1,4 +1,4 @@
-import { bigint, boolean, index, int, mysqlEnum, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { bigint, boolean, index, integer, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -10,25 +10,25 @@ import { denTypeIdColumn } from "../columns"
  * `retention_class` and `legal_hold` are Den-owned (the runner never sets them). Deployment follow-up: move the table
  * into its own MySQL schema with a database user granted on that schema only (overview §9.3, least privilege).
  */
-export const HeadlessSessionIndexTable = mysqlTable(
+export const HeadlessSessionIndexTable = pgTable(
   "headless_session_index",
   {
     sessionId: varchar("session_id", { length: 128 }).notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "org_id").notNull(),
     memberId: denTypeIdColumn("member", "member_id"),
-    kind: mysqlEnum("kind", ["workbot", "slack", "automation"]).notNull(),
+    kind: text("kind", { enum: ["workbot", "slack", "automation"] }).notNull(),
     title: varchar("title", { length: 200 }).notNull().default(""),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull(),
     hotBytes: bigint("hot_bytes", { mode: "number" }).notNull().default(0),
-    segmentCount: int("segment_count").notNull().default(0),
+    segmentCount: integer("segment_count").notNull().default(0),
     totalBytes: bigint("total_bytes", { mode: "number" }).notNull().default(0),
-    activeTurnSince: timestamp("active_turn_since", { fsp: 3 }),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+    activeTurnSince: timestamp("active_turn_since", { precision: 3 }),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
     version: bigint("version", { mode: "number" }).notNull(),
     retentionClass: varchar("retention_class", { length: 64 }),
     legalHold: boolean("legal_hold").notNull().default(false),
-    lastReportedAt: timestamp("last_reported_at", { fsp: 3 }).notNull(),
+    lastReportedAt: timestamp("last_reported_at", { precision: 3 }).notNull(),
   },
   (table) => [
     index("headless_session_index_org").on(table.organizationId),

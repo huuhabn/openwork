@@ -26,7 +26,7 @@ const extraAppPorts = (process.env.OPENWORK_EXTRA_APP_PORTS?.trim() || "5174")
   .split(",")
   .map((value) => value.trim())
   .filter(Boolean)
-const databaseUrl = process.env.DATABASE_URL?.trim() || "mysql://root:password@127.0.0.1:3306/openwork_den"
+const databaseUrl = process.env.DATABASE_URL?.trim() || "postgresql://postgres:postgres@127.0.0.1:5433/openwork_den"
 const databaseRedisUrl = process.env.DATABASE_REDIS_URL?.trim() || "redis://127.0.0.1:6379"
 const dbEncryptionKey =
   process.env.DEN_DB_ENCRYPTION_KEY?.trim() ||
@@ -174,13 +174,14 @@ for (const signal of ["SIGINT", "SIGTERM"]) {
 async function main() {
   let databaseEndpoint
   try {
-    databaseEndpoint = parseUrlEndpoint(databaseUrl, "3306")
-    if (new URL(databaseUrl).protocol !== "mysql:") throw new Error()
+    databaseEndpoint = parseUrlEndpoint(databaseUrl, "5432")
+    const proto = new URL(databaseUrl).protocol
+    if (proto !== "postgres:" && proto !== "postgresql:") throw new Error()
   } catch {
-    throw new Error("DATABASE_URL must be a valid local MySQL URL (value withheld).")
+    throw new Error("DATABASE_URL must be a valid local PostgreSQL URL (value withheld).")
   }
   if (!["localhost", "127.0.0.1", "[::1]", "::1"].includes(databaseEndpoint.host)) {
-    throw new Error("dev:web-local only migrates loopback MySQL databases. Remote databases require a separately reviewed migration procedure.")
+    throw new Error("dev:web-local only migrates loopback PostgreSQL databases. Remote databases require a separately reviewed migration procedure.")
   }
   if (databaseEndpoint.host === "[::1]") databaseEndpoint.host = "::1"
   for (const [name, port] of [["den-web", webPort], ["den-api", apiPort], ["gateway", gatewayPort]]) {

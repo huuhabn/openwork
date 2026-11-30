@@ -56,12 +56,12 @@ export async function reserveMemberBudget(tx: Tx, principal: MemberPrincipal, co
   const lockId = freeIdentityHash("member-budget", "admission-lock")
   const epoch = new Date("2000-01-01T00:00:00Z")
   await tx.insert(Bucket).values({ id: lockId, identity_hash: lockId, window_start_at: epoch,
-    window_end_at: epoch, used_amount: 0, limit_amount: 0 }).onDuplicateKeyUpdate({ set: { id: lockId } })
+    window_end_at: epoch, used_amount: 0, limit_amount: 0 }).onConflictDoNothing()
   const now = new Date()
   const bucket = personBucket(principal, now, config)
   const sharedLimit = await memberSharedLimit(tx, principal, config, amount, now, scope)
   if (sharedLimit) return sharedLimit
-  await tx.insert(Bucket).values({ ...bucket, used_amount: 0 }).onDuplicateKeyUpdate({ set: { limit_amount: bucket.limit_amount } })
+  await tx.insert(Bucket).values({ ...bucket, used_amount: 0 }).onConflictDoUpdate({ target: Bucket.id, set: { limit_amount: bucket.limit_amount } })
   const [person] = await tx.select().from(Bucket).where(eq(Bucket.id, bucket.id)).for("update")
   if (!fitsBudget(person.used_amount, amount, bucket.limit_amount)) return "anonymous_limit_exceeded"
   await tx.insert(Usage).values({ request_id: requestId, desktop_hash: scope.desktopHash, principal_hash: bucket.identity_hash, organization_id: principal.organizationId,

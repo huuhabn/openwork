@@ -91,7 +91,7 @@ export async function retainUsageStart(
       trackingVersion: tracking?.epochVersion ?? null,
       source: "pending",
     })
-    .onDuplicateKeyUpdate({ set: { id: sql`${E.id}` } })
+    .onConflictDoNothing()
   const [event] = await tx
     .select()
     .from(E)
@@ -185,7 +185,7 @@ export async function startGatewayUsageLog(
     await tx
       .insert(T)
       .values({ ...scope, trackingStartedAt: now, captureEnabled: true })
-      .onDuplicateKeyUpdate({ set: { memberId: sql`${T.memberId}` } })
+      .onConflictDoNothing()
   }
   const [tracking] =
     attribution?.version === 2
@@ -206,7 +206,7 @@ export async function startGatewayUsageLog(
   await tx
     .insert(Log)
     .values({ ...row, metadata: { ...row.metadata, gateway_usage_pending: false } })
-    .onDuplicateKeyUpdate({ set: { id: sql`${Log.id}` } })
+    .onConflictDoNothing()
   const [canonical] = await tx
     .select()
     .from(Log)

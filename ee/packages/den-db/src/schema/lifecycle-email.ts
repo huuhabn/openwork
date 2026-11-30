@@ -1,4 +1,4 @@
-import { index, mysqlTable, primaryKey, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, primaryKey, timestamp, varchar } from "drizzle-orm/pg-core"
 
 /**
  * Ledger for lifecycle reminder emails (for example "claim your workspace" or
@@ -7,7 +7,7 @@ import { index, mysqlTable, primaryKey, timestamp, varchar } from "drizzle-orm/m
  * only the insert that wins sends. The same table records unsubscribes as
  * kind = "unsubscribe" keyed by the lowercased email address.
  */
-export const LifecycleEmailTable = mysqlTable(
+export const LifecycleEmailTable = pgTable(
   "lifecycle_email",
   {
     kind: varchar("kind", { length: 64 }).notNull(),
@@ -15,8 +15,8 @@ export const LifecycleEmailTable = mysqlTable(
     recipient: varchar("recipient", { length: 255 }).notNull(),
     status: varchar("status", { length: 32 }).notNull().default("sending"),
     error: varchar("error", { length: 255 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    sentAt: timestamp("sent_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    sentAt: timestamp("sent_at", { precision: 3 }),
   },
   (table) => [
     primaryKey({ name: "lifecycle_email_kind_subject", columns: [table.kind, table.subjectKey] }),

@@ -1,9 +1,9 @@
 import * as crypto from "node:crypto"
 import { sql } from "drizzle-orm"
-import { bigint, boolean, index, int, json, mysqlTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, boolean, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, encryptedTextColumn } from "../columns"
 
-export const AuthUserTable = mysqlTable(
+export const AuthUserTable = pgTable(
   "user",
   {
     id: denTypeIdColumn("user", "id").notNull().primaryKey(),
@@ -11,15 +11,15 @@ export const AuthUserTable = mysqlTable(
     email: varchar("email", { length: 255 }).notNull(),
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("user_email").on(table.email), index("user_created_at_id").on(table.createdAt, table.id)],
 )
 
-export const AuthSessionTable = mysqlTable(
+export const AuthSessionTable = pgTable(
   "session",
   {
     id: denTypeIdColumn("session", "id").notNull().primaryKey(),
@@ -27,18 +27,18 @@ export const AuthSessionTable = mysqlTable(
     activeOrganizationId: denTypeIdColumn("organization", "active_organization_id"),
     activeTeamId: denTypeIdColumn("team", "active_team_id"),
     token: varchar("token", { length: 255 }).notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("session_token").on(table.token), index("session_user_id").on(table.userId)],
 )
 
-export const AuthAccountTable = mysqlTable(
+export const AuthAccountTable = pgTable(
   "account",
   {
     id: denTypeIdColumn("account", "id").notNull().primaryKey(),
@@ -47,38 +47,38 @@ export const AuthAccountTable = mysqlTable(
     providerId: text("provider_id").notNull(),
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),
-    accessTokenExpiresAt: timestamp("access_token_expires_at", { fsp: 3 }),
-    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { fsp: 3 }),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { precision: 3 }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { precision: 3 }),
     scope: text("scope"),
     idToken: text("id_token"),
     password: text("password"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("account_user_id").on(table.userId),
-    index("account_provider_id_account_id").on(sql`${table.providerId}(191)`, sql`${table.accountId}(191)`),
+    index("account_provider_id_account_id").on(table.providerId, table.accountId),
   ],
 )
 
-export const AuthVerificationTable = mysqlTable(
+export const AuthVerificationTable = pgTable(
   "verification",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
     identifier: varchar("identifier", { length: 255 }).notNull(),
     value: text("value").notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [index("verification_identifier").on(table.identifier)],
 )
 
-export const AuthApiKeyTable = mysqlTable(
+export const AuthApiKeyTable = pgTable(
   "apikey",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
@@ -89,20 +89,20 @@ export const AuthApiKeyTable = mysqlTable(
     key: varchar("key", { length: 255 }).notNull(),
     referenceId: varchar("reference_id", { length: 64 }).notNull(),
     refillInterval: bigint("refill_interval", { mode: "number" }),
-    refillAmount: int("refill_amount"),
-    lastRefillAt: timestamp("last_refill_at", { fsp: 3 }),
+    refillAmount: integer("refill_amount"),
+    lastRefillAt: timestamp("last_refill_at", { precision: 3 }),
     enabled: boolean("enabled").notNull().default(true),
     rateLimitEnabled: boolean("rate_limit_enabled").notNull().default(true),
     rateLimitTimeWindow: bigint("rate_limit_time_window", { mode: "number" }),
-    rateLimitMax: int("rate_limit_max"),
-    requestCount: int("request_count").default(0),
-    remaining: int("remaining"),
-    lastRequest: timestamp("last_request", { fsp: 3 }),
-    expiresAt: timestamp("expires_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    rateLimitMax: integer("rate_limit_max"),
+    requestCount: integer("request_count").default(0),
+    remaining: integer("remaining"),
+    lastRequest: timestamp("last_request", { precision: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
     permissions: text("permissions"),
     metadata: text("metadata"),
   },
@@ -113,20 +113,20 @@ export const AuthApiKeyTable = mysqlTable(
   ],
 )
 
-export const AuthJwksTable = mysqlTable("jwks", {
+export const AuthJwksTable = pgTable("jwks", {
   id: varchar("id", { length: 64 })
     .notNull()
     .$defaultFn(() => crypto.randomUUID())
     .primaryKey(),
   publicKey: text("public_key").notNull(),
   privateKey: text("private_key").notNull(),
-  createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-  expiresAt: timestamp("expires_at", { fsp: 3 }),
+  createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+  expiresAt: timestamp("expires_at", { precision: 3 }),
   alg: varchar("alg", { length: 32 }),
   crv: varchar("crv", { length: 32 }),
 })
 
-export const OAuthClientTable = mysqlTable(
+export const OAuthClientTable = pgTable(
   "oauthClient",
   {
     id: denTypeIdColumn("oauthClient", "id").notNull().primaryKey(),
@@ -140,10 +140,10 @@ export const OAuthClientTable = mysqlTable(
     scopes: text("scopes"),
     clientCredentialsScopes: text("client_credentials_scopes"),
     userId: denTypeIdColumn("user", "user_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
     name: varchar("name", { length: 255 }),
     uri: text("uri"),
     icon: text("icon"),
@@ -177,7 +177,7 @@ export const OAuthClientTable = mysqlTable(
   ],
 )
 
-export const OAuthRefreshTokenTable = mysqlTable(
+export const OAuthRefreshTokenTable = pgTable(
   "oauthRefreshToken",
   {
     id: denTypeIdColumn("oauthRefreshToken", "id").notNull().primaryKey(),
@@ -186,21 +186,21 @@ export const OAuthRefreshTokenTable = mysqlTable(
     sessionId: denTypeIdColumn("session", "session_id"),
     userId: denTypeIdColumn("user", "user_id").notNull(),
     referenceId: varchar("reference_id", { length: 64 }),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    revoked: timestamp("revoked", { fsp: 3 }),
-    authTime: timestamp("auth_time", { fsp: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    revoked: timestamp("revoked", { precision: 3 }),
+    authTime: timestamp("auth_time", { precision: 3 }),
     scopes: text("scopes").notNull(),
     authorizationCodeId: varchar("authorization_code_id", { length: 64 }),
     resources: text("resources"),
     requestedUserInfoClaims: text("requested_user_info_claims"),
-    rotatedAt: timestamp("rotated_at", { fsp: 3 }),
+    rotatedAt: timestamp("rotated_at", { precision: 3 }),
     rotationReplayResponse: text("rotation_replay_response"),
-    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { fsp: 3 }),
+    rotationReplayExpiresAt: timestamp("rotation_replay_expires_at", { precision: 3 }),
     confirmation: text("confirmation"),
   },
   (table) => [
-    index("oauth_refresh_token_token").on(sql`${table.token}(191)`),
+    index("oauth_refresh_token_token").on(table.token),
     index("oauth_refresh_token_client_id").on(table.clientId),
     index("oauth_refresh_token_session_id").on(table.sessionId),
     index("oauth_refresh_token_user_id").on(table.userId),
@@ -208,7 +208,7 @@ export const OAuthRefreshTokenTable = mysqlTable(
   ],
 )
 
-export const OAuthAccessTokenTable = mysqlTable(
+export const OAuthAccessTokenTable = pgTable(
   "oauthAccessToken",
   {
     id: denTypeIdColumn("oauthAccessToken", "id").notNull().primaryKey(),
@@ -218,17 +218,17 @@ export const OAuthAccessTokenTable = mysqlTable(
     userId: denTypeIdColumn("user", "user_id"),
     referenceId: varchar("reference_id", { length: 64 }),
     refreshId: denTypeIdColumn("oauthRefreshToken", "refresh_id"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
     scopes: text("scopes").notNull(),
     authorizationCodeId: varchar("authorization_code_id", { length: 64 }),
     resources: text("resources"),
     requestedUserInfoClaims: text("requested_user_info_claims"),
-    revoked: timestamp("revoked", { fsp: 3 }),
+    revoked: timestamp("revoked", { precision: 3 }),
     confirmation: text("confirmation"),
   },
   (table) => [
-    index("oauth_access_token_token").on(sql`${table.token}(191)`),
+    index("oauth_access_token_token").on(table.token),
     index("oauth_access_token_client_id").on(table.clientId),
     index("oauth_access_token_session_id").on(table.sessionId),
     index("oauth_access_token_user_id").on(table.userId),
@@ -237,7 +237,7 @@ export const OAuthAccessTokenTable = mysqlTable(
   ],
 )
 
-export const OAuthConsentTable = mysqlTable(
+export const OAuthConsentTable = pgTable(
   "oauthConsent",
   {
     id: denTypeIdColumn("oauthConsent", "id").notNull().primaryKey(),
@@ -247,10 +247,10 @@ export const OAuthConsentTable = mysqlTable(
     scopes: text("scopes").notNull(),
     resources: text("resources"),
     requestedUserInfoClaims: text("requested_user_info_claims"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("oauth_consent_client_id").on(table.clientId),
@@ -259,38 +259,38 @@ export const OAuthConsentTable = mysqlTable(
   ],
 )
 
-export const OAuthResourceTable = mysqlTable(
+export const OAuthResourceTable = pgTable(
   "oauthResource",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
     identifier: varchar("identifier", { length: 255 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
-    accessTokenTtl: int("access_token_ttl"),
-    refreshTokenTtl: int("refresh_token_ttl"),
+    accessTokenTtl: integer("access_token_ttl"),
+    refreshTokenTtl: integer("refresh_token_ttl"),
     signingAlgorithm: varchar("signing_algorithm", { length: 64 }),
     signingKeyId: varchar("signing_key_id", { length: 255 }),
     allowedScopes: text("allowed_scopes"),
     customClaims: text("custom_claims"),
     dpopBoundAccessTokensRequired: boolean("dpop_bound_access_tokens_required"),
     disabled: boolean("disabled"),
-    policyVersion: int("policy_version"),
+    policyVersion: integer("policy_version"),
     metadata: text("metadata"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("oauth_resource_identifier").on(table.identifier)],
 )
 
-export const OAuthClientResourceTable = mysqlTable(
+export const OAuthClientResourceTable = pgTable(
   "oauthClientResource",
   {
     id: varchar("id", { length: 512 }).notNull().primaryKey(),
     clientId: varchar("client_id", { length: 255 }).notNull(),
     resourceId: varchar("resource_id", { length: 255 }).notNull(),
     metadata: text("metadata"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("oauth_client_resource_client_id").on(table.clientId),
@@ -298,28 +298,28 @@ export const OAuthClientResourceTable = mysqlTable(
   ],
 )
 
-export const OAuthClientAssertionTable = mysqlTable("oauthClientAssertion", {
+export const OAuthClientAssertionTable = pgTable("oauthClientAssertion", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
-  expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+  expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
 })
 
-export const DeviceCodeTable = mysqlTable(
+export const DeviceCodeTable = pgTable(
   "deviceCode",
   {
     id: denTypeIdColumn("deviceCode", "id").notNull().primaryKey(),
     deviceCode: varchar("device_code", { length: 128 }).notNull(),
     ssoProviderId: varchar("sso_provider_id", { length: 255 }),
-    ssoAuthenticatedAt: timestamp("sso_authenticated_at", { fsp: 3 }),
+    ssoAuthenticatedAt: timestamp("sso_authenticated_at", { precision: 3 }),
     userCode: varchar("user_code", { length: 32 }).notNull(),
     userId: denTypeIdColumn("user", "user_id"),
     organizationId: denTypeIdColumn("organization", "organization_id"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
     status: varchar("status", { length: 32 }).notNull(),
-    lastPolledAt: timestamp("last_polled_at", { fsp: 3 }),
-    pollingInterval: int("polling_interval"),
+    lastPolledAt: timestamp("last_polled_at", { precision: 3 }),
+    pollingInterval: integer("polling_interval"),
     clientId: varchar("client_id", { length: 255 }),
     scope: text("scope"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("device_code_device_code").on(table.deviceCode),
@@ -328,7 +328,7 @@ export const DeviceCodeTable = mysqlTable(
   ],
 )
 
-export const ScimProviderTable = mysqlTable(
+export const ScimProviderTable = pgTable(
   "scim_provider",
   {
     id: denTypeIdColumn("scimProvider", "id").notNull().primaryKey(),
@@ -337,10 +337,10 @@ export const ScimProviderTable = mysqlTable(
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     userId: denTypeIdColumn("user", "user_id"),
     groupMappingMode: varchar("group_mapping_mode", { length: 32 }).notNull().default("metadata_only"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("scim_provider_provider_id").on(table.providerId),
@@ -348,7 +348,7 @@ export const ScimProviderTable = mysqlTable(
   ],
 )
 
-export const ScimSyncEventTable = mysqlTable(
+export const ScimSyncEventTable = pgTable(
   "scim_sync_event",
   {
     id: denTypeIdColumn("scimSyncEvent", "id").notNull().primaryKey(),
@@ -357,15 +357,15 @@ export const ScimSyncEventTable = mysqlTable(
     userId: denTypeIdColumn("user", "user_id"),
     action: varchar("action", { length: 64 }).notNull(),
     status: varchar("status", { length: 32 }).notNull().default("pending"),
-    attempts: int("attempts").notNull().default(0),
+    attempts: integer("attempts").notNull().default(0),
     lastError: text("last_error"),
     payloadJson: json("payload_json").$type<Record<string, unknown> | null>(),
-    nextRetryAt: timestamp("next_retry_at", { fsp: 3 }),
-    resolvedAt: timestamp("resolved_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    nextRetryAt: timestamp("next_retry_at", { precision: 3 }),
+    resolvedAt: timestamp("resolved_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("scim_sync_event_org_status").on(table.organizationId, table.status),
@@ -375,7 +375,7 @@ export const ScimSyncEventTable = mysqlTable(
   ],
 )
 
-export const SsoProviderTable = mysqlTable(
+export const SsoProviderTable = pgTable(
   "sso_provider",
   {
     id: denTypeIdColumn("ssoProvider", "id").notNull().primaryKey(),
@@ -387,10 +387,10 @@ export const SsoProviderTable = mysqlTable(
     providerId: varchar("provider_id", { length: 255 }).notNull(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     domainVerified: boolean("domain_verified").notNull().default(false),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("sso_provider_provider_id").on(table.providerId),
@@ -406,7 +406,7 @@ export const SsoProviderTable = mysqlTable(
  * connection covers, lower case and comma separated without spaces (the same
  * value as its provider's `domain`), so match it with FIND_IN_SET.
  */
-export const SsoConnectionTable = mysqlTable(
+export const SsoConnectionTable = pgTable(
   "sso_connection",
   {
     id: denTypeIdColumn("ssoConnection", "id").notNull().primaryKey(),
@@ -420,7 +420,7 @@ export const SsoConnectionTable = mysqlTable(
     signInPath: varchar("sign_in_path", { length: 2048 }).notNull(),
     configRevision: varchar("config_revision", { length: 64 }).notNull().default(""),
     testStatus: varchar("test_status", { length: 32 }).notNull().default("untested"),
-    lastTestedAt: timestamp("last_tested_at", { fsp: 3 }),
+    lastTestedAt: timestamp("last_tested_at", { precision: 3 }),
     lastTestedRevision: varchar("last_tested_revision", { length: 64 }),
     lastError: text("last_error"),
     domainVerificationToken: varchar("domain_verification_token", { length: 255 }),
@@ -428,12 +428,12 @@ export const SsoConnectionTable = mysqlTable(
     activeTestUserId: denTypeIdColumn("user", "active_test_user_id"),
     activeTestProviderId: varchar("active_test_provider_id", { length: 255 }),
     activeTestConfigRevision: varchar("active_test_config_revision", { length: 64 }),
-    activeTestExpiresAt: timestamp("active_test_expires_at", { fsp: 3 }),
-    activeTestStartedAt: timestamp("active_test_started_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    activeTestExpiresAt: timestamp("active_test_expires_at", { precision: 3 }),
+    activeTestStartedAt: timestamp("active_test_started_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("sso_connection_organization").on(table.organizationId, table.createdAt),
@@ -452,14 +452,14 @@ export const SsoConnectionTable = mysqlTable(
  * den-api replicas from before it keep working during a rolling deploy; drop
  * it in a release after the one that added `session_sso_proof`.
  */
-export const SessionSsoAuthenticationTable = mysqlTable(
+export const SessionSsoAuthenticationTable = pgTable(
   "session_sso_authentication",
   {
     sessionId: denTypeIdColumn("session", "session_id").notNull().primaryKey(),
     userId: denTypeIdColumn("user", "user_id").notNull(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     ssoProviderId: varchar("sso_provider_id", { length: 255 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [index("session_sso_authentication_org").on(table.organizationId), index("session_sso_authentication_user").on(table.userId)],
 )
@@ -474,15 +474,15 @@ export const SessionSsoAuthenticationTable = mysqlTable(
  * it.
  * Removed with the session, user or organization.
  */
-export const SessionSsoProofTable = mysqlTable(
+export const SessionSsoProofTable = pgTable(
   "session_sso_proof",
   {
     sessionId: denTypeIdColumn("session", "session_id").notNull(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     userId: denTypeIdColumn("user", "user_id").notNull(),
     ssoProviderId: varchar("sso_provider_id", { length: 255 }).notNull(),
-    authenticatedAt: timestamp("authenticated_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    authenticatedAt: timestamp("authenticated_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     primaryKey({ name: "session_sso_proof_pk", columns: [table.sessionId, table.organizationId] }),
@@ -491,7 +491,7 @@ export const SessionSsoProofTable = mysqlTable(
   ],
 )
 
-export const ExternalIdentityTable = mysqlTable(
+export const ExternalIdentityTable = pgTable(
   "external_identity",
   {
     id: denTypeIdColumn("externalIdentity", "id").notNull().primaryKey(),
@@ -509,12 +509,12 @@ export const ExternalIdentityTable = mysqlTable(
     emailsJson: json("emails_json").$type<unknown[] | null>(),
     attributesJson: json("attributes_json").$type<Record<string, unknown> | null>(),
     active: boolean("active").notNull().default(true),
-    lastScimSyncAt: timestamp("last_scim_sync_at", { fsp: 3 }),
-    lastSsoLoginAt: timestamp("last_sso_login_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    lastScimSyncAt: timestamp("last_scim_sync_at", { precision: 3 }),
+    lastSsoLoginAt: timestamp("last_sso_login_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("external_identity_org_user").on(table.organizationId, table.userId),

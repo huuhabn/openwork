@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { bigint, index, int, mysqlTable, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { bigint, index, integer, pgTable, timestamp, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -12,17 +12,17 @@ import { denTypeIdColumn } from "../columns"
  * before a database is removed and the row goes only once the backend has
  * confirmed, so a failed removal is retried and never forgotten.
  */
-export const McpAppStorageTable = mysqlTable(
+export const McpAppStorageTable = pgTable(
   "mcp_app_storage",
   {
     configObjectId: denTypeIdColumn("configObject", "config_object_id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     backend: varchar("backend", { length: 32 }).notNull(),
-    rowCount: int("row_count").notNull().default(0),
+    rowCount: integer("row_count").notNull().default(0),
     sizeBytes: bigint("size_bytes", { mode: "number" }).notNull().default(0),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("mcp_app_storage_organization_id").on(table.organizationId),

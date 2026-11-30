@@ -50,7 +50,7 @@ export async function recordActivationEvent(actor: Actor & { userId: string }, e
     session_id: null,
     duration_ms: event.step === "first_response" ? event.durationMs ?? null : null,
     success: true,
-  }).onDuplicateKeyUpdate({ set: { id: sql`${TelemetryEventTable.id}` } })
+  }).onConflictDoNothing()
 }
 
 export async function readActivationFacts(input: { organizationContext: OrganizationContext; memberTeams: MemberTeamSummary[] }): Promise<ActivationFacts> {

@@ -11,7 +11,7 @@ export async function getConfigInstanceId(): Promise<string> {
   await db.$primary
     .insert(DenInstanceTable)
     .values({ singleton: SINGLETON, instanceId: createDenTypeId("denInstance") })
-    .onDuplicateKeyUpdate({ set: { singleton: SINGLETON } })
+    .onConflictDoNothing()
   const [row] = await db.$primary.select({ instanceId: DenInstanceTable.instanceId }).from(DenInstanceTable).where(eq(DenInstanceTable.singleton, SINGLETON)).limit(1)
   if (!row) throw new Error("den_instance_missing")
   cached = row.instanceId

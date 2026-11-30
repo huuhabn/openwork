@@ -545,7 +545,8 @@ async function syncInferenceLimitPolicies(input: { organizationId: OrgId; tier: 
           reset_strategy: INFERENCE_RESET_STRATEGY_BY_WINDOW_TYPE[windowType as keyof typeof INFERENCE_TIER_LIMITS[InferenceTier]],
           anchor_at: anchorAt,
         })
-        .onDuplicateKeyUpdate({
+        .onConflictDoUpdate({
+          target: [InferenceOrgLimitPolicyTable.organization_id, InferenceOrgLimitPolicyTable.window_type],
           set: {
             reset_strategy: INFERENCE_RESET_STRATEGY_BY_WINDOW_TYPE[windowType as keyof typeof INFERENCE_TIER_LIMITS[InferenceTier]],
           },
@@ -745,7 +746,8 @@ async function ensureOrgUpstreamProviderKey(organizationId: OrgId) {
         status: "active",
         revoked_at: null,
       })
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: [InferenceOrgUpstreamProviderKeyTable.organization_id, InferenceOrgUpstreamProviderKeyTable.provider],
         set: {
           external_key_hash: openRouterKey.externalKeyHash,
           external_workspace_id: openRouterKey.externalWorkspaceId,

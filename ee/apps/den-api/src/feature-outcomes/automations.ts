@@ -41,7 +41,7 @@ export function automationRunOutcomes(kind: Extract<AutomationScheduleKind, "int
         eq(AutomationRunTable.automation_id, AutomationTable.id),
         gte(AutomationRunTable.created_at, range.from),
         lt(AutomationRunTable.created_at, range.to),
-      ), { forceIndex: "automation_run_history" })
+      ))
     const filtered = kind === "personal_agent"
       ? runs.where(isNotNull(AutomationTable.agent_id))
       : runs.innerJoin(AutomationRevisionTable, eq(AutomationRevisionTable.id, AutomationRunTable.revision_id))

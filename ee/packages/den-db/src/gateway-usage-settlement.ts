@@ -63,7 +63,7 @@ async function applyCharges(
         resetAt: new Date(target.resetAt),
         historyUnknown: !trackingStartedAt || trackingStartedAt > new Date(target.startAt),
       })
-      .onDuplicateKeyUpdate({ set: { id: sql`${B.id}` } })
+      .onConflictDoNothing()
   const buckets = await tx
     .select()
     .from(B)
@@ -93,7 +93,7 @@ async function applyCharges(
   await tx
     .insert(C)
     .values(receipts)
-    .onDuplicateKeyUpdate({ set: { eventId: sql`${C.eventId}` } })
+    .onConflictDoNothing()
   const charges = await tx
     .select()
     .from(C)
@@ -243,7 +243,7 @@ async function settleReceipt(
           trackingVersion: tracking?.epochVersion ?? null,
           source: "pending",
         })
-        .onDuplicateKeyUpdate({ set: { id: sql`${E.id}` } })
+        .onConflictDoNothing()
     }
     ensured = true
   }

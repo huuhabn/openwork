@@ -1,10 +1,10 @@
 import { relations, sql } from "drizzle-orm"
-import { boolean, index, json, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { DesktopAppRestrictions } from "@openwork/types/den/desktop-app-restrictions"
 import type { ConnectLinkClaims } from "@openwork/types/connect-link"
 import { denTypeIdColumn, mediumBlobColumn } from "../columns"
 
-export const DesktopHandoffGrantTable = mysqlTable(
+export const DesktopHandoffGrantTable = pgTable(
   "desktop_handoff_grant",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
@@ -12,9 +12,9 @@ export const DesktopHandoffGrantTable = mysqlTable(
     session_id: denTypeIdColumn("session", "session_id"),
     organization_id: denTypeIdColumn("organization", "organization_id"),
     session_token: text("session_token"),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
-    consumed_at: timestamp("consumed_at", { fsp: 3 }),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
+    consumed_at: timestamp("consumed_at", { precision: 3 }),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("desktop_handoff_grant_user_id").on(table.user_id),
@@ -22,16 +22,16 @@ export const DesktopHandoffGrantTable = mysqlTable(
   ],
 )
 
-export const DesktopConnectGrantTable = mysqlTable(
+export const DesktopConnectGrantTable = pgTable(
   "desktop_connect_grant",
   {
     codeHash: varchar("code_hash", { length: 64 }).notNull().primaryKey(),
     installLinkId: denTypeIdColumn("installLink", "install_link_id").notNull(),
     claims: json("claims").$type<ConnectLinkClaims>().notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    consumedAt: timestamp("consumed_at", { fsp: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    consumedAt: timestamp("consumed_at", { precision: 3 }),
     consumedNonce: varchar("consumed_nonce", { length: 64 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("desktop_connect_grant_install_link_id").on(table.installLinkId),
@@ -39,7 +39,7 @@ export const DesktopConnectGrantTable = mysqlTable(
   ],
 )
 
-export const OrganizationTable = mysqlTable(
+export const OrganizationTable = pgTable(
   "organization",
   {
     id: denTypeIdColumn("organization", "id").notNull().primaryKey(),
@@ -50,15 +50,15 @@ export const OrganizationTable = mysqlTable(
     desktopAppRestrictions: json("desktop_app_restrictions").$type<DesktopAppRestrictions>().notNull().default(sql`(json_object())`),
     metadata: json("metadata").$type<Record<string, unknown> | null>(),
     teamMembershipRevision: varchar("team_membership_revision", { length: 36 }).notNull().default(""),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("organization_slug").on(table.slug), index("organization_created_at_id").on(table.createdAt, table.id)],
 )
 
-export const OrganizationBrandAssetTable = mysqlTable(
+export const OrganizationBrandAssetTable = pgTable(
   "organization_brand_asset",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
@@ -67,7 +67,7 @@ export const OrganizationBrandAssetTable = mysqlTable(
     version: varchar("version", { length: 64 }).notNull(),
     extension: varchar("extension", { length: 3 }).notNull(),
     bytes: mediumBlobColumn("bytes").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("organization_brand_asset_version").on(
@@ -79,7 +79,7 @@ export const OrganizationBrandAssetTable = mysqlTable(
   ],
 )
 
-export const MemberTable = mysqlTable(
+export const MemberTable = pgTable(
   "member",
   {
     id: denTypeIdColumn("member", "id").notNull().primaryKey(),
@@ -88,12 +88,12 @@ export const MemberTable = mysqlTable(
     inviteId: denTypeIdColumn("invitation", "invite_id"),
     invitedByOrgMember: denTypeIdColumn("member", "invited_by_org_member"),
     role: varchar("role", { length: 255 }).notNull().default("member"),
-    joinedAt: timestamp("joined_at", { fsp: 3 }).defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    joinedAt: timestamp("joined_at", { precision: 3 }).defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
     removedByOrgMember: denTypeIdColumn("member", "removed_by_org_member"),
     isSetupAgent: boolean("is_setup_agent").notNull().default(false),
     openworkWeb: boolean("openwork_web").notNull().default(true),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("member_user_id").on(table.userId),
@@ -105,7 +105,7 @@ export const MemberTable = mysqlTable(
   ],
 )
 
-export const InvitationTable = mysqlTable(
+export const InvitationTable = pgTable(
   "invitation",
   {
     id: denTypeIdColumn("invitation", "id").notNull().primaryKey(),
@@ -117,8 +117,8 @@ export const InvitationTable = mysqlTable(
     inviterId: denTypeIdColumn("user", "inviter_id").notNull(),
     orgMemberId: denTypeIdColumn("member", "org_member_id"),
     inviteToken: varchar("invite_token", { length: 64 }),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("invitation_organization_id").on(table.organizationId),
@@ -132,7 +132,7 @@ export const InvitationTable = mysqlTable(
   ],
 )
 
-export const WorkspaceBootstrapTable = mysqlTable(
+export const WorkspaceBootstrapTable = pgTable(
   "workspace_bootstrap",
   {
     id: denTypeIdColumn("workspaceBootstrap", "id").notNull().primaryKey(),
@@ -141,12 +141,12 @@ export const WorkspaceBootstrapTable = mysqlTable(
     devicePublicKey: text("device_public_key"),
     deviceKeyFingerprint: varchar("device_key_fingerprint", { length: 128 }),
     status: varchar("status", { length: 32 }).notNull().default("provisional"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    claimedAt: timestamp("claimed_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    claimedAt: timestamp("claimed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
     agentUserId: denTypeIdColumn("user", "agent_user_id"),
     assertionJti: varchar("assertion_jti", { length: 64 }),
-    credentialsRevokedAt: timestamp("credentials_revoked_at", { fsp: 3 }),
+    credentialsRevokedAt: timestamp("credentials_revoked_at", { precision: 3 }),
     ownerEmail: varchar("owner_email", { length: 255 }),
     teammateEmails: json("teammate_emails").$type<string[] | null>(),
   },
@@ -158,7 +158,7 @@ export const WorkspaceBootstrapTable = mysqlTable(
   ],
 )
 
-export const WorkspaceClaimTable = mysqlTable(
+export const WorkspaceClaimTable = pgTable(
   "workspace_claim",
   {
     id: denTypeIdColumn("workspaceClaim", "id").notNull().primaryKey(),
@@ -167,10 +167,10 @@ export const WorkspaceClaimTable = mysqlTable(
     tokenHash: varchar("token_hash", { length: 128 }).notNull(),
     role: varchar("role", { length: 255 }).notNull(),
     status: varchar("status", { length: 32 }).notNull().default("pending"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
     claimedByUserId: denTypeIdColumn("user", "claimed_by_user_id"),
-    claimedAt: timestamp("claimed_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    claimedAt: timestamp("claimed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("workspace_claim_token_hash").on(table.tokenHash),
@@ -181,7 +181,7 @@ export const WorkspaceClaimTable = mysqlTable(
   ],
 )
 
-export const WorkspaceClaimCodeTable = mysqlTable(
+export const WorkspaceClaimCodeTable = pgTable(
   "workspace_claim_code",
   {
     id: denTypeIdColumn("workspaceClaimCode", "id").notNull().primaryKey(),
@@ -189,11 +189,11 @@ export const WorkspaceClaimCodeTable = mysqlTable(
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     userCodeHash: varchar("user_code_hash", { length: 128 }).notNull(),
     state: varchar("state", { length: 32 }).notNull().default("pending"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
     claimedByUserId: denTypeIdColumn("user", "claimed_by_user_id"),
-    acceptedAt: timestamp("accepted_at", { fsp: 3 }),
-    reconciledAt: timestamp("reconciled_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    acceptedAt: timestamp("accepted_at", { precision: 3 }),
+    reconciledAt: timestamp("reconciled_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("workspace_claim_code_user_code_hash").on(table.userCodeHash),
@@ -202,16 +202,16 @@ export const WorkspaceClaimCodeTable = mysqlTable(
   ],
 )
 
-export const InstallLinkTable = mysqlTable(
+export const InstallLinkTable = pgTable(
   "install_link",
   {
     id: denTypeIdColumn("installLink", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     tokenHash: varchar("token_hash", { length: 128 }).notNull(),
     createdByUserId: denTypeIdColumn("user", "created_by_user_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    revokedAt: timestamp("revoked_at", { fsp: 3 }),
-    expiresAt: timestamp("expires_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { precision: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }),
   },
   (table) => [
     uniqueIndex("install_link_token_hash").on(table.tokenHash),
@@ -222,17 +222,17 @@ export const InstallLinkTable = mysqlTable(
   ],
 )
 
-export const OrganizationRoleTable = mysqlTable(
+export const OrganizationRoleTable = pgTable(
   "organization_role",
   {
     id: denTypeIdColumn("organizationRole", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     role: varchar("role", { length: 255 }).notNull(),
     permission: text("permission").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("organization_role_name").on(table.organizationId, table.role),

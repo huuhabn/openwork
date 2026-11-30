@@ -52,16 +52,16 @@ export function lifecycleUnsubscribeUrl(email: string) {
 
 export async function recordLifecycleUnsubscribe(email: string) {
   const address = normalizeEmailAddress(email)
-  await db.insert(LifecycleEmailTable).ignore().values({
+  await db.insert(LifecycleEmailTable).values({
     kind: LIFECYCLE_EMAIL_KINDS.unsubscribe,
     subjectKey: address,
     recipient: address,
     status: "recorded",
-  })
+  }).onConflictDoNothing()
 }
 
 async function reserve(kind: string, subjectKey: string, recipient: string) {
-  const result = await db.insert(LifecycleEmailTable).ignore().values({ kind, subjectKey, recipient, status: "sending" })
+  const result = await db.insert(LifecycleEmailTable).values({ kind, subjectKey, recipient, status: "sending" }).onConflictDoNothing()
   return automationAffectedRows(result) > 0
 }
 

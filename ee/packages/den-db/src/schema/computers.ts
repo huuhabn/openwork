@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { boolean, index, int, mediumtext, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type {
   ComputerAction,
   ComputerCommandStatus,
@@ -12,7 +12,7 @@ import type {
 import { compatJsonColumn, denTypeIdColumn } from "../columns"
 
 /** The last access choice the owner reported for this computer. */
-export const ComputerAccessTable = mysqlTable(
+export const ComputerAccessTable = pgTable(
   "computer_access",
   {
     id: denTypeIdColumn("computerAccess", "id").notNull().primaryKey(),
@@ -20,16 +20,16 @@ export const ComputerAccessTable = mysqlTable(
     deviceId: denTypeIdColumn("remoteDevice", "device_id").notNull(),
     ownerChoice: varchar("owner_choice", { length: 8 }).$type<ComputerOwnerChoice>(),
     reportedByRunnerId: varchar("reported_by_runner_id", { length: 160 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [uniqueIndex("computer_access_device").on(table.deviceId)],
 )
 
 /** Personal sandbox folders or the working folder for an explicit registered VM grant. */
-export const ComputerGrantTable = mysqlTable(
+export const ComputerGrantTable = pgTable(
   "computer_grant",
   {
     id: denTypeIdColumn("computerGrant", "id").notNull().primaryKey(),
@@ -38,12 +38,12 @@ export const ComputerGrantTable = mysqlTable(
     sourceKey: varchar("source_key", { length: 64 }).notNull(),
     folders: compatJsonColumn<ComputerFolder[]>("folders").notNull(),
     writableFolders: compatJsonColumn<ComputerFolder[]>("writable_folders"),
-    revokedAt: timestamp("revoked_at", { fsp: 3 }),
+    revokedAt: timestamp("revoked_at", { precision: 3 }),
     revokedByMemberId: denTypeIdColumn("member", "revoked_by_member_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("computer_grant_target_source").on(table.targetDeviceId, table.sourceKey),
@@ -57,7 +57,7 @@ export const ComputerGrantTable = mysqlTable(
  * completion, or 15 minutes after its deadline if not completed. Den prunes
  * eligible rows every 15 minutes and when queue requests arrive.
  */
-export const ComputerCommandTable = mysqlTable(
+export const ComputerCommandTable = pgTable(
   "computer_command",
   {
     id: denTypeIdColumn("computerCommand", "id").notNull().primaryKey(),
@@ -69,20 +69,20 @@ export const ComputerCommandTable = mysqlTable(
     call: compatJsonColumn<ComputerToolCall>("call"),
     scope: compatJsonColumn<ComputerGrantScope>("scope").notNull(),
     status: varchar("status", { length: 16 }).$type<ComputerCommandStatus>().notNull().default("pending"),
-    exitCode: int("exit_code"),
-    output: mediumtext("output"),
+    exitCode: integer("exit_code"),
+    output: text("output"),
     truncated: boolean("truncated"),
     errorCode: varchar("error_code", { length: 64 }),
     errorMessage: varchar("error_message", { length: 300 }),
     refusedLayer: varchar("refused_layer", { length: 16 }).$type<ComputerDecisionLayer>(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
     claimedByRunnerId: varchar("claimed_by_runner_id", { length: 160 }),
-    claimedAt: timestamp("claimed_at", { fsp: 3 }),
-    completedAt: timestamp("completed_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    claimedAt: timestamp("claimed_at", { precision: 3 }),
+    completedAt: timestamp("completed_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("computer_command_target_status_created").on(table.targetDeviceId, table.status, table.createdAt),

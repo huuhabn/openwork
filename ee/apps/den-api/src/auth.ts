@@ -825,8 +825,8 @@ export const auth = betterAuth({
   socialProviders:
     Object.keys(socialProviders).length > 0 ? socialProviders : undefined,
   database: guardDesktopDeviceSessions(
-    hashSessionTokens(drizzleAdapter(db.$primary, { provider: "mysql", schema }), { secret: env.betterAuthSecret }),
-    (database) => hashSessionTokens(drizzleAdapter(database, { provider: "mysql", schema }), { secret: env.betterAuthSecret }),
+    hashSessionTokens(drizzleAdapter(db.$primary, { provider: "pg", schema }), { secret: env.betterAuthSecret }),
+    (database) => hashSessionTokens(drizzleAdapter(database, { provider: "pg", schema }), { secret: env.betterAuthSecret }),
   ),
   account: DEN_ACCOUNT_CONFIG,
   user: denUserConfig(),
@@ -1909,7 +1909,8 @@ export const auth = betterAuth({
             id: createDenTypeId("externalIdentity"),
             ...payload,
           })
-          .onDuplicateKeyUpdate({
+          .onConflictDoUpdate({
+            target: [schema.ExternalIdentityTable.organizationId, schema.ExternalIdentityTable.userId],
             set: {
               source: sql<string>`case when ${schema.ExternalIdentityTable.scimProviderId} is null then 'sso' else 'scim+sso' end`,
               ssoProviderId: payload.ssoProviderId,

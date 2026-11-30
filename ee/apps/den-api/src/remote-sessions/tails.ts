@@ -172,7 +172,8 @@ export async function saveRemoteSessionTail(input: {
     expires_at: expiresDate,
     created_at: nowDate,
     updated_at: nowDate,
-  }).onDuplicateKeyUpdate({
+  }).onConflictDoUpdate({
+    target: [RemoteSessionTailTable.org_id, RemoteSessionTailTable.created_by_user_id, RemoteSessionTailTable.thread_key],
     set: {
       owner_member_id: ownerMemberId,
       command_id: commandId,

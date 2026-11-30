@@ -15,7 +15,7 @@ export async function readHarnessFeedbackWebhook() {
 
 export async function setHarnessFeedbackWebhook(webhookUrl: string, actor: DenTypeId<"user">) {
   const settings = { webhookUrl, updatedBy: actor, updatedAt: new Date() }
-  await db.insert(Slack).values({ id: "default", ...settings }).onDuplicateKeyUpdate({ set: settings })
+  await db.insert(Slack).values({ id: "default", ...settings }).onConflictDoUpdate({ target: Slack.id, set: settings })
 }
 
 export async function clearHarnessFeedbackWebhook() {

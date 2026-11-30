@@ -107,7 +107,7 @@ export async function assertWorkspaceCreateAllowed(tx: Tx, userId: UserId): Prom
   const person: Person = { userId, identity: normalizeEmailIdentity(user.email) }
   if (person.identity) {
     await tx.insert(WorkspaceCreateIdentityTable).values({ identity: person.identity })
-      .onDuplicateKeyUpdate({ set: { identity: sql`${WorkspaceCreateIdentityTable.identity}` } })
+      .onConflictDoNothing()
   }
   const { limit } = await resolveLimit(tx, person)
   if (limit === null) return
@@ -175,7 +175,10 @@ export async function setWorkspaceLimitRule(input: WorkspaceLimitRuleInput & { s
   if (!value) return null
   await db.insert(WorkspaceCreateLimitRuleTable)
     .values({ scope: input.scope, value, workspace_limit: input.limit, set_by_user_id: input.setByUserId })
-    .onDuplicateKeyUpdate({ set: { workspace_limit: input.limit, set_by_user_id: input.setByUserId } })
+    .onConflictDoUpdate({
+      target: [WorkspaceCreateLimitRuleTable.scope, WorkspaceCreateLimitRuleTable.value],
+      set: { workspace_limit: input.limit, set_by_user_id: input.setByUserId },
+    })
   return value
 }
 

@@ -98,10 +98,13 @@ export async function settleHarnessFeedback(report: ClaimedHarnessFeedback, sett
       await tx.insert(Groups).values({
         id: createDenTypeId("harnessFeedbackGroup"), organizationId: report.organizationId, fingerprint,
         title, category, surface: report.surface, tool, reportCount: 1, firstSeenAt: now, lastSeenAt: now,
-      }).onDuplicateKeyUpdate({ set: {
-        reportCount: sql`${Groups.reportCount} + 1`,
-        lastSeenAt: sql`greatest(${Groups.lastSeenAt}, ${sql.param(now, Groups.lastSeenAt)})`,
-      } })
+      }).onConflictDoUpdate({
+        target: [Groups.organizationId, Groups.fingerprint],
+        set: {
+          reportCount: sql`${Groups.reportCount} + 1`,
+          lastSeenAt: sql`greatest(${Groups.lastSeenAt}, ${sql.param(now, Groups.lastSeenAt)})`,
+        },
+      })
       const [group] = await tx.select({ id: Groups.id }).from(Groups).where(groupScope).for("update")
       if (!group) throw new Error("Harness feedback group missing after upsert")
       groupId = group.id

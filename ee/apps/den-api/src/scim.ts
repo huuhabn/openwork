@@ -458,7 +458,8 @@ export async function deleteScimProvisionedAccessForProvider(input: {
       email: tombstoneEmail,
       deprovisionedAt: new Date(),
     })
-    .onDuplicateKeyUpdate({
+    .onConflictDoUpdate({
+      target: [ScimUserTombstoneTable.organizationId, ScimUserTombstoneTable.deprovisionedUserId],
       set: {
         providerId: input.provider.providerId,
         externalId: identity?.externalId ?? account?.accountId ?? null,

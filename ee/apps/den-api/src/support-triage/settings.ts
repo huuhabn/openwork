@@ -27,7 +27,7 @@ export function updateTriageSettings(input: TriageSettingsUpdate, updatedBy: Den
   return db.transaction(async (tx) => {
     const revision = randomUUID()
     await tx.insert(Settings).values({ id: "default", revision, updatedAt: new Date(), updatedBy })
-      .onDuplicateKeyUpdate({ set: { id: "default" } })
+      .onConflictDoNothing()
     const [current] = await tx.select().from(Settings).where(singleton).for("update")
     if (!current) throw new Error("Support triage settings unavailable")
     const plainApiKey = input.plainApiKey === undefined ? current.plainApiKey : input.plainApiKey

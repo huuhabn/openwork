@@ -47,7 +47,7 @@ export async function recordFeatureIntroEvent(actor: FeatureIntroActor, event: F
         createdAt: now,
         updatedAt: now,
       })
-      .onDuplicateKeyUpdate({ set: { id: sql`${FeatureIntroStateTable.id}` } })
+      .onConflictDoNothing()
     const [row] = await tx
       .select({ id: FeatureIntroStateTable.id, ...timestampColumns })
       .from(FeatureIntroStateTable)

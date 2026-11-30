@@ -86,7 +86,7 @@ async function storeComputerAccess(device: DeviceRow, reportedByRunnerId: string
     }
     const choice = { ownerChoice, reportedByRunnerId }
     await tx.insert(ComputerAccessTable).values({ id: createDenTypeId("computerAccess"), organizationId, deviceId, ...choice })
-      .onDuplicateKeyUpdate({ set: choice })
+      .onConflictDoUpdate({ target: ComputerAccessTable.deviceId, set: choice })
     const g = ComputerGrantTable
     await tx.delete(g).where(and(
       eq(g.organizationId, organizationId), eq(g.targetDeviceId, deviceId), isNull(g.revokedAt),
@@ -96,7 +96,7 @@ async function storeComputerAccess(device: DeviceRow, reportedByRunnerId: string
       const renew = options.renewWholeComputer && sourceKey === COMPUTER_OWNER_WHOLE_VM_SOURCE_KEY
       const cleared = renew ? { revokedAt: null, revokedByMemberId: null } : {}
       await tx.insert(g).values({ id: createDenTypeId("computerGrant"), organizationId, targetDeviceId: deviceId, sourceKey, folders, writableFolders })
-        .onDuplicateKeyUpdate({ set: { folders, writableFolders, ...cleared } })
+        .onConflictDoUpdate({ target: [g.targetDeviceId, g.sourceKey], set: { folders, writableFolders, ...cleared } })
     }
     return true
   }))
@@ -109,7 +109,7 @@ export async function pruneComputerCommands(scope?: SQL, now = Date.now()) {
     and(isNull(ComputerCommandTable.completedAt), or(lte(ComputerCommandTable.expiresAt, cutoff), and(
       eq(ComputerCommandTable.status, "pending"), lte(ComputerCommandTable.createdAt, new Date(cutoff.getTime() - COMPUTER_COMMAND_PICKUP_MS)),
     ))),
-  ))).limit(100)
+  )))
 }
 
 export async function enqueueComputerCommand(input: {

@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlEnum, mysqlTable, primaryKey, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, primaryKey, text, timestamp, varchar } from "drizzle-orm/pg-core"
 import { compatJsonColumn, denTypeIdColumn, encryptedColumn, encryptedMediumTextColumn, timestamps } from "../columns"
 
 const encryptedJsonColumn = <TData>(name: string) => encryptedColumn<TData>(name, {
@@ -21,7 +21,7 @@ export type ArtifactViewCsp = {
   baseUriDomains: string[]
 }
 
-export const ArtifactViewTable = mysqlTable(
+export const ArtifactViewTable = pgTable(
   "artifact_view",
   {
     id: denTypeIdColumn("artifactView", "id").notNull().primaryKey(),
@@ -30,9 +30,9 @@ export const ArtifactViewTable = mysqlTable(
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
     title: varchar("title", { length: 255 }).notNull(),
     description: varchar("description", { length: 2_000 }),
-    status: mysqlEnum("status", ["active", "retired"]).notNull().default("active"),
+    status: text("status", { enum: ["active", "retired"] }).notNull().default("active"),
     active_revision_id: denTypeIdColumn("artifactViewRevision", "active_revision_id"),
-    data_mode: mysqlEnum("data_mode", ["live", "snapshot"]).notNull().default("snapshot"),
+    data_mode: text("data_mode", { enum: ["live", "snapshot"] }).notNull().default("snapshot"),
     use_in_workflow: boolean("use_in_workflow").notNull().default(true),
     ...timestamps,
   },
@@ -44,18 +44,18 @@ export const ArtifactViewTable = mysqlTable(
 )
 
 /** Personal placement is separate from the Workflow's access grants. */
-export const DashboardAppTable = mysqlTable(
+export const DashboardAppTable = pgTable(
   "dashboard_app",
   {
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     member_id: denTypeIdColumn("member", "member_id").notNull(),
     artifact_view_id: denTypeIdColumn("artifactView", "artifact_view_id").notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.organization_id, table.member_id, table.artifact_view_id] })],
 )
 
-export const ArtifactViewRevisionTable = mysqlTable(
+export const ArtifactViewRevisionTable = pgTable(
   "artifact_view_revision",
   {
     id: denTypeIdColumn("artifactViewRevision", "id").notNull().primaryKey(),
@@ -66,7 +66,7 @@ export const ArtifactViewRevisionTable = mysqlTable(
     css_source: encryptedMediumTextColumn("css_source").notNull(),
     compiled_html: encryptedMediumTextColumn("compiled_html"),
     build_diagnostics: encryptedJsonColumn<ArtifactViewBuildDiagnostic[]>("build_diagnostics").notNull(),
-    build_status: mysqlEnum("build_status", ["ready", "failed"]).notNull(),
+    build_status: text("build_status", { enum: ["ready", "failed"] }).notNull(),
     source_digest: varchar("source_digest", { length: 71 }).notNull(),
     resource_digest: varchar("resource_digest", { length: 71 }),
     output_schema_digest: varchar("output_schema_digest", { length: 71 }).notNull(),
@@ -75,9 +75,9 @@ export const ArtifactViewRevisionTable = mysqlTable(
     compiler_name: varchar("compiler_name", { length: 80 }).notNull(),
     compiler_version: varchar("compiler_version", { length: 40 }).notNull(),
     react_version: varchar("react_version", { length: 40 }).notNull(),
-    compiled_html_bytes: int("compiled_html_bytes", { unsigned: true }),
-    retired_at: timestamp("retired_at", { fsp: 3 }),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    compiled_html_bytes: integer("compiled_html_bytes"),
+    retired_at: timestamp("retired_at", { precision: 3 }),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("artifact_view_revision_view_created").on(table.artifact_view_id, table.created_at),

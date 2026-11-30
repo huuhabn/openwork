@@ -298,13 +298,19 @@ export async function recordSessionSsoAuthentication(input: { sessionId: string;
     userId,
     ssoProviderId: provider.providerId,
     authenticatedAt,
-  }).onDuplicateKeyUpdate({ set: { ssoProviderId: provider.providerId, authenticatedAt } })
+  }).onConflictDoUpdate({
+    target: [SessionSsoProofTable.sessionId, SessionSsoProofTable.organizationId],
+    set: { ssoProviderId: provider.providerId, authenticatedAt },
+  })
   await db.insert(SessionSsoAuthenticationTable).values({
     sessionId,
     userId,
     organizationId: provider.organizationId,
     ssoProviderId: provider.providerId,
-  }).onDuplicateKeyUpdate({ set: { organizationId: provider.organizationId, ssoProviderId: provider.providerId } })
+  }).onConflictDoUpdate({
+    target: SessionSsoAuthenticationTable.sessionId,
+    set: { organizationId: provider.organizationId, ssoProviderId: provider.providerId },
+  })
 }
 
 export async function recordDeviceSessionSsoAuthentication(input: { sessionId: string; userId: string; organizationId: OrgId | string; providerId: string; authenticatedAt: Date | null }) {
@@ -343,7 +349,6 @@ export async function carrySessionSsoProofs(input: { fromSessionId: string; toSe
     .where(and(eq(SessionSsoProofTable.sessionId, fromSessionId), eq(SessionSsoProofTable.userId, userId)))
   if (proofs.length === 0) return 0
   await db.insert(SessionSsoProofTable)
-    .ignore()
     .values(proofs.map((proof) => ({
       sessionId: toSessionId,
       organizationId: proof.organizationId,
@@ -351,6 +356,7 @@ export async function carrySessionSsoProofs(input: { fromSessionId: string; toSe
       ssoProviderId: proof.ssoProviderId,
       authenticatedAt: proof.authenticatedAt,
     })))
+    .onConflictDoNothing()
   return proofs.length
 }
 

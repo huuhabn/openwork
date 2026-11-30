@@ -8,7 +8,6 @@ import { shouldReadFromPrimary } from "./read-routing.js"
 export const { db, client, readClient } = createDenDb({
   databaseUrl: env.databaseUrl,
   mode: env.dbMode,
-  planetscale: env.planetscale,
   readReplica: env.readReplica,
   readFromPrimary: shouldReadFromPrimary,
   logger: {

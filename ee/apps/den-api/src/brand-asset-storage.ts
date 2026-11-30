@@ -23,7 +23,7 @@ export const databaseBrandAssetStorage: BrandAssetStorage = {
         extension: key.extension,
         bytes: value,
       })
-      .onDuplicateKeyUpdate({ set: { bytes: value } })
+      .onConflictDoUpdate({ target: OrganizationBrandAssetTable.id, set: { bytes: value } })
   },
   async read(key) {
     const lookup = (database: typeof db.$primary) => database

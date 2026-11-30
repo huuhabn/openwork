@@ -20,7 +20,7 @@ export async function enqueueTriagePage(workspaceId: string, revision: string, e
     if (rows.length) await tx.insert(Threads).values(rows.map((thread) => ({
       id: createDenTypeId("supportTriageThread"), workspaceId, plainThreadId: thread.id, createdAt: thread.createdAt.iso8601,
       title: thread.title.slice(0, 512), preview: thread.previewText?.slice(0, 512), nextAttemptAt: now,
-    }))).onDuplicateKeyUpdate({ set: { id: sql`${Threads.id}` } })
+    }))).onConflictDoNothing()
     return true
   })
 }

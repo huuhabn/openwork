@@ -74,13 +74,13 @@ export async function recordFailedConnectAttempt(input: {
         isNull(ConnectedAccountTable.accessToken),
       ))
     } else {
-      await db.insert(ConnectedAccountTable).ignore().values({
+      await db.insert(ConnectedAccountTable).values({
         id: createDenTypeId("connectedAccount"),
         organizationId: connection.organizationId,
         orgMembershipId: memberId,
         providerId: connection.id,
         readinessCheck: check,
-      })
+      }).onConflictDoNothing()
     }
     return true
   }

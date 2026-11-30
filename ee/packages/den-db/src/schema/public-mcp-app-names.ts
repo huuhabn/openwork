@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -10,14 +10,14 @@ import { denTypeIdColumn } from "../columns"
  * revision on every request. A name stays with its App while the App is
  * private, so an old URL never starts serving another App.
  */
-export const PublicMcpAppNameTable = mysqlTable(
+export const PublicMcpAppNameTable = pgTable(
   "public_mcp_app_name",
   {
     name: varchar("name", { length: 64 }).notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     configObjectId: denTypeIdColumn("configObject", "config_object_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("public_mcp_app_name_config_object_id").on(table.configObjectId),

@@ -1,14 +1,14 @@
-import { index, int, json, mediumtext, mysqlEnum, mysqlTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, timestamps } from "../columns"
 
-export const RemoteSessionCommandTable = mysqlTable(
+export const RemoteSessionCommandTable = pgTable(
   "remote_session_command",
   {
     id: denTypeIdColumn("remoteSessionCommand", "id").notNull().primaryKey(),
     org_id: denTypeIdColumn("org", "org_id").notNull(),
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
     created_by_user_id: denTypeIdColumn("user", "created_by_user_id").notNull(),
-    status: mysqlEnum("status", ["pending", "claimed", "delivered", "failed", "expired"]).notNull(),
+    status: text("status", { enum: ["pending", "claimed", "delivered", "failed", "expired"] }).notNull(),
     kind: varchar("kind", { length: 32 }).$type<"create" | "attach">().notNull().default("create"),
     title: varchar("title", { length: 120 }).notNull(),
     prompt: text("prompt"),
@@ -21,27 +21,27 @@ export const RemoteSessionCommandTable = mysqlTable(
     target_session_id: varchar("target_session_id", { length: 240 }),
     parent_session_id: varchar("parent_session_id", { length: 240 }),
     parent_workspace_id: varchar("parent_workspace_id", { length: 240 }),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
     claimed_by_runner_id: varchar("claimed_by_runner_id", { length: 160 }),
-    claimed_at: timestamp("claimed_at", { fsp: 3 }),
+    claimed_at: timestamp("claimed_at", { precision: 3 }),
     session_id: varchar("session_id", { length: 240 }),
     workspace_id: varchar("workspace_id", { length: 240 }),
     result_summary: varchar("result_summary", { length: 4096 }),
     error_code: varchar("error_code", { length: 60 }),
     error_message: varchar("error_message", { length: 2000 }),
-    session_status: mysqlEnum("session_status", ["running", "waiting", "idle", "error"]),
-    session_waiting_for: mysqlEnum("session_waiting_for", ["permission", "question"]),
-    session_engine: mysqlEnum("session_engine", ["v1", "v2"]),
+    session_status: text("session_status", { enum: ["running", "waiting", "idle", "error"] }),
+    session_waiting_for: text("session_waiting_for", { enum: ["permission", "question"] }),
+    session_engine: text("session_engine", { enum: ["v1", "v2"] }),
     session_model_provider_id: varchar("session_model_provider_id", { length: 160 }),
     session_model_model_id: varchar("session_model_model_id", { length: 160 }),
     session_model_variant: varchar("session_model_variant", { length: 60 }),
-    session_final_text: mediumtext("session_final_text"),
+    session_final_text: text("session_final_text"),
     session_error_code: varchar("session_error_code", { length: 60 }),
     session_error_message: varchar("session_error_message", { length: 2000 }),
-    session_message_count: int("session_message_count"),
+    session_message_count: integer("session_message_count"),
     session_latest_step: varchar("session_latest_step", { length: 240 }),
     session_pending: json("session_pending").$type<Record<string, unknown>>(),
-    session_observed_at: timestamp("session_observed_at", { fsp: 3 }),
+    session_observed_at: timestamp("session_observed_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -53,7 +53,7 @@ export const RemoteSessionCommandTable = mysqlTable(
   ],
 )
 
-export const RemoteSessionTailTable = mysqlTable(
+export const RemoteSessionTailTable = pgTable(
   "remote_session_tail",
   {
     org_id: denTypeIdColumn("org", "org_id").notNull(),
@@ -62,9 +62,9 @@ export const RemoteSessionTailTable = mysqlTable(
     owner_member_id: denTypeIdColumn("member", "owner_member_id"),
     command_id: denTypeIdColumn("remoteSessionCommand", "command_id"),
     runner_id: varchar("runner_id", { length: 160 }),
-    payload: mediumtext("payload").notNull(),
-    byte_size: int("byte_size").notNull(),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
+    payload: text("payload").notNull(),
+    byte_size: integer("byte_size").notNull(),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
     ...timestamps,
   },
   (table) => [
@@ -82,7 +82,7 @@ export const RemoteSessionTailTable = mysqlTable(
  * runner claims it, runs it against its local session, and stores the
  * bounded result here for the MCP caller to collect.
  */
-export const RemoteSessionRequestTable = mysqlTable(
+export const RemoteSessionRequestTable = pgTable(
   "remote_session_request",
   {
     id: denTypeIdColumn("remoteSessionRequest", "id").notNull().primaryKey(),
@@ -93,16 +93,16 @@ export const RemoteSessionRequestTable = mysqlTable(
     target_runner_id: varchar("target_runner_id", { length: 160 }).notNull(),
     workspace_id: varchar("workspace_id", { length: 240 }).notNull(),
     session_id: varchar("session_id", { length: 240 }).notNull(),
-    session_engine: mysqlEnum("session_engine", ["v1", "v2"]),
-    action: mysqlEnum("action", ["read", "send", "stop", "answer"]).notNull(),
+    session_engine: text("session_engine", { enum: ["v1", "v2"] }),
+    action: text("action", { enum: ["read", "send", "stop", "answer"] }).notNull(),
     input: json("input").$type<Record<string, unknown>>().notNull(),
-    status: mysqlEnum("status", ["pending", "claimed", "done", "failed", "expired"]).notNull(),
+    status: text("status", { enum: ["pending", "claimed", "done", "failed", "expired"] }).notNull(),
     result: json("result").$type<Record<string, unknown>>(),
     error_code: varchar("error_code", { length: 60 }),
     error_message: varchar("error_message", { length: 2000 }),
-    expires_at: timestamp("expires_at", { fsp: 3 }).notNull(),
-    claimed_at: timestamp("claimed_at", { fsp: 3 }),
-    completed_at: timestamp("completed_at", { fsp: 3 }),
+    expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
+    claimed_at: timestamp("claimed_at", { precision: 3 }),
+    completed_at: timestamp("completed_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [

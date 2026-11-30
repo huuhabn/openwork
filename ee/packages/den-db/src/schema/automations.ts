@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import { bigint, boolean, index, int, json, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, bigserial, boolean, index, integer, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type {
   AutomationAction,
   AutomationDesktopRunnerCapability,
@@ -28,22 +28,22 @@ const runEventTypes = [
   "user", "assistant", "capability_search", "capability_execution", "usage", "warning", "terminal",
 ] as const satisfies readonly AutomationRunEventType[]
 
-export const AutomationTable = mysqlTable(
+export const AutomationTable = pgTable(
   "automation",
   {
     id: denTypeIdColumn("automation", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
     name: varchar("name", { length: 120 }).notNull(),
-    state: mysqlEnum("state", automationStates).notNull().default("active"),
+    state: text("state", { enum: automationStates }).notNull().default("active"),
     current_revision_id: denTypeIdColumn("automationRevision", "current_revision_id").notNull(),
-    next_due_at: timestamp("next_due_at", { fsp: 3 }),
-    latest_run_at: timestamp("latest_run_at", { fsp: 3 }),
+    next_due_at: timestamp("next_due_at", { precision: 3 }),
+    latest_run_at: timestamp("latest_run_at", { precision: 3 }),
     needs_attention_reason: compatJsonColumn<AutomationNeedsAttentionReason | null>("needs_attention_reason"),
     latest_successful_run_id: denTypeIdColumn("automationRun", "latest_successful_run_id"),
     latest_successful_result: encryptedJsonColumn<unknown>("latest_successful_result"),
     agent_id: denTypeIdColumn("personalAgent", "agent_id"),
-    archived_at: timestamp("archived_at", { fsp: 3 }),
+    archived_at: timestamp("archived_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -53,7 +53,7 @@ export const AutomationTable = mysqlTable(
   ],
 )
 
-export const AutomationShareTable = mysqlTable(
+export const AutomationShareTable = pgTable(
   "automation_share",
   {
     id: denTypeIdColumn("automationShare", "id").notNull().primaryKey(),
@@ -63,7 +63,7 @@ export const AutomationShareTable = mysqlTable(
     team_id: denTypeIdColumn("team", "team_id"),
     org_wide: boolean("org_wide").notNull().default(false),
     created_by_org_membership_id: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     index("automation_share_automation").on(table.automation_id),
@@ -74,50 +74,50 @@ export const AutomationShareTable = mysqlTable(
   ],
 )
 
-export const AutomationRevisionTable = mysqlTable(
+export const AutomationRevisionTable = pgTable(
   "automation_revision",
   {
     id: denTypeIdColumn("automationRevision", "id").notNull().primaryKey(),
     automation_id: denTypeIdColumn("automation", "automation_id").notNull(),
-    version: int("version").notNull(),
+    version: integer("version").notNull(),
     instructions: encryptedMediumTextColumn("instructions").notNull(),
-    schedule_kind: mysqlEnum("schedule_kind", ["once", "daily", "weekly", "interval", "calendar"]).notNull(),
+    schedule_kind: text("schedule_kind", { enum: ["once", "daily", "weekly", "interval", "calendar"] }).notNull(),
     schedule_config: compatJsonColumn<AutomationSchedule>("schedule_config").notNull(),
     timezone: varchar("timezone", { length: 120 }).notNull(),
     provider_id: varchar("provider_id", { length: 160 }).notNull(),
     model_id: varchar("model_id", { length: 240 }).notNull(),
     model_variant: varchar("model_variant", { length: 60 }),
     action: encryptedJsonColumn<AutomationAction>("action"),
-    execution_target: mysqlEnum("execution_target", ["desktop", "cloud"]).notNull().default("desktop"),
+    execution_target: text("execution_target", { enum: ["desktop", "cloud"] }).notNull().default("desktop"),
     workspace_id: varchar("workspace_id", { length: 240 }),
     agent_revision_id: denTypeIdColumn("personalAgentRevision", "agent_revision_id"),
-    maximum_runtime_ms: int("maximum_runtime_ms").notNull(),
+    maximum_runtime_ms: integer("maximum_runtime_ms").notNull(),
     digest: varchar("digest", { length: 128 }).notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     uniqueIndex("automation_revision_version").on(table.automation_id, table.version),
   ],
 )
 
-export const AutomationRunnerTable = mysqlTable(
+export const AutomationRunnerTable = pgTable(
   "automation_runner",
   {
     id: varchar("id", { length: 160 }).notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
-    protocol_version: int("protocol_version").notNull(),
+    protocol_version: integer("protocol_version").notNull(),
     supported_execution_targets: json("supported_execution_targets").$type<Array<"desktop">>().notNull(),
     capabilities: json("capabilities").$type<AutomationDesktopRunnerCapability[]>(),
     app_version: varchar("app_version", { length: 80 }).notNull(),
-    platform: mysqlEnum("platform", ["darwin", "win32", "linux"]).notNull(),
-    concurrency: int("concurrency").notNull(),
-    last_seen_at: timestamp("last_seen_at", { fsp: 3 }).notNull(),
+    platform: text("platform", { enum: ["darwin", "win32", "linux"] }).notNull(),
+    concurrency: integer("concurrency").notNull(),
+    last_seen_at: timestamp("last_seen_at", { precision: 3 }).notNull(),
     inventory: compatJsonColumn<DesktopRunnerInventory>("inventory"),
-    inventory_updated_at: timestamp("inventory_updated_at", { fsp: 3 }),
+    inventory_updated_at: timestamp("inventory_updated_at", { precision: 3 }),
     session_access: varchar("session_access", { length: 16 }).$type<RemoteSessionAccessMode>(),
     sessions: compatJsonColumn<RunnerReportedSession[]>("sessions"),
-    sessions_updated_at: timestamp("sessions_updated_at", { fsp: 3 }),
+    sessions_updated_at: timestamp("sessions_updated_at", { precision: 3 }),
     install_id: varchar("install_id", { length: 160 }),
     auth_session_id: denTypeIdColumn("session", "auth_session_id"),
     ...timestamps,
@@ -127,41 +127,41 @@ export const AutomationRunnerTable = mysqlTable(
   ],
 )
 
-export const AutomationRunTable = mysqlTable(
+export const AutomationRunTable = pgTable(
   "automation_run",
   {
     id: denTypeIdColumn("automationRun", "id").notNull().primaryKey(),
     automation_id: denTypeIdColumn("automation", "automation_id").notNull(),
     revision_id: denTypeIdColumn("automationRevision", "revision_id").notNull(),
-    trigger: mysqlEnum("trigger", runTriggers).notNull(),
-    scheduled_for: timestamp("scheduled_for", { fsp: 3 }),
+    trigger: text("trigger", { enum: runTriggers }).notNull(),
+    scheduled_for: timestamp("scheduled_for", { precision: 3 }),
     idempotency_key: varchar("idempotency_key", { length: 512 }).notNull(),
-    status: mysqlEnum("status", runStatuses).notNull().default("queued"),
-    execution_target: mysqlEnum("execution_target", ["desktop", "cloud"]).notNull().default("desktop"),
-    claim_deadline_at: timestamp("claim_deadline_at", { fsp: 3 }),
+    status: text("status", { enum: runStatuses }).notNull().default("queued"),
+    execution_target: text("execution_target", { enum: ["desktop", "cloud"] }).notNull().default("desktop"),
+    claim_deadline_at: timestamp("claim_deadline_at", { precision: 3 }),
     lease_owner: varchar("lease_owner", { length: 240 }),
-    lease_expires_at: timestamp("lease_expires_at", { fsp: 3 }),
-    heartbeat_at: timestamp("heartbeat_at", { fsp: 3 }),
-    attempt_count: int("attempt_count").notNull().default(0),
+    lease_expires_at: timestamp("lease_expires_at", { precision: 3 }),
+    heartbeat_at: timestamp("heartbeat_at", { precision: 3 }),
+    attempt_count: integer("attempt_count").notNull().default(0),
     cloud_thread_id: denTypeIdColumn("automationThread", "cloud_thread_id").notNull(),
     engine_kind: varchar("engine_kind", { length: 160 }),
     engine_receipt: compatJsonColumn<Record<string, unknown> | null>("engine_receipt"),
-    engine_sequence: int("engine_sequence").notNull().default(0),
-    engine_admitted_at: timestamp("engine_admitted_at", { fsp: 3 }),
+    engine_sequence: integer("engine_sequence").notNull().default(0),
+    engine_admitted_at: timestamp("engine_admitted_at", { precision: 3 }),
     provider_id: varchar("provider_id", { length: 160 }).notNull(),
     model_id: varchar("model_id", { length: 240 }).notNull(),
     model_variant: varchar("model_variant", { length: 60 }),
-    started_at: timestamp("started_at", { fsp: 3 }),
-    finished_at: timestamp("finished_at", { fsp: 3 }),
+    started_at: timestamp("started_at", { precision: 3 }),
+    finished_at: timestamp("finished_at", { precision: 3 }),
     error: compatJsonColumn<AutomationError | null>("error"),
     result_summary: text("result_summary"),
     codemode_receipt_id: denTypeIdColumn("workflowRun", "codemode_receipt_id"),
     validated_result: encryptedJsonColumn<unknown>("validated_result"),
     trigger_context: encryptedJsonColumn<AutomationRunTriggerContext>("trigger_context"),
     usage: compatJsonColumn<AutomationUsage>("usage").notNull(),
-    cancel_requested_at: timestamp("cancel_requested_at", { fsp: 3 }),
+    cancel_requested_at: timestamp("cancel_requested_at", { precision: 3 }),
     mcp_token_hash: varchar("mcp_token_hash", { length: 128 }),
-    mcp_token_expires_at: timestamp("mcp_token_expires_at", { fsp: 3 }),
+    mcp_token_expires_at: timestamp("mcp_token_expires_at", { precision: 3 }),
     acting_member_id: denTypeIdColumn("member", "acting_member_id"),
     ...timestamps,
   },
@@ -173,15 +173,15 @@ export const AutomationRunTable = mysqlTable(
   ],
 )
 
-export const AutomationRunnerNotificationTable = mysqlTable(
+export const AutomationRunnerNotificationTable = pgTable(
   "automation_runner_notification",
   {
-    id: bigint("id", { mode: "number", unsigned: true }).autoincrement().primaryKey(),
+    id: bigserial("id", { mode: "number" }).primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
-    event_type: mysqlEnum("event_type", ["work_available", "cancellation"]).notNull(),
+    event_type: text("event_type", { enum: ["work_available", "cancellation"] }).notNull(),
     run_id: denTypeIdColumn("automationRun", "run_id").notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     index("automation_runner_notification_owner_cursor").on(
@@ -192,19 +192,19 @@ export const AutomationRunnerNotificationTable = mysqlTable(
   ],
 )
 
-export const AutomationRunEventTable = mysqlTable(
+export const AutomationRunEventTable = pgTable(
   "automation_run_event",
   {
     id: denTypeIdColumn("automationRunEvent", "id").notNull().primaryKey(),
     run_id: denTypeIdColumn("automationRun", "run_id").notNull(),
-    attempt: int("attempt").notNull(),
-    sequence: int("sequence").notNull(),
+    attempt: integer("attempt").notNull(),
+    sequence: integer("sequence").notNull(),
     engine_event_id: varchar("engine_event_id", { length: 240 }),
     engine_idempotency_key: varchar("engine_idempotency_key", { length: 512 }),
     engine_execution_id: varchar("engine_execution_id", { length: 240 }),
-    event_type: mysqlEnum("event_type", runEventTypes).notNull(),
+    event_type: text("event_type", { enum: runEventTypes }).notNull(),
     payload: json("payload").$type<Record<string, unknown>>().notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     uniqueIndex("automation_run_event_sequence").on(table.run_id, table.attempt, table.sequence),

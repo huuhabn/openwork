@@ -59,13 +59,13 @@ export async function appendModelsAnalyticsEvents(db: Db, input: {
     model: event.model, provider: event.provider, input_tokens: event.inputTokens, output_tokens: event.outputTokens,
     cache_read_tokens: event.cacheReadTokens, cost_usd: event.costUsd, usage_complete: event.usageComplete,
     payload: event,
-    }))).onDuplicateKeyUpdate({ set: { id: sql`id` } })
+    }))).onConflictDoNothing()
   })
 }
 
 function missingTable(error: unknown): boolean {
   if (typeof error !== "object" || error === null) return false
-  if ("code" in error && error.code === "ER_NO_SUCH_TABLE") return true
+  if ("code" in error && (error.code === "ER_NO_SUCH_TABLE" || error.code === "42P01")) return true
   return "cause" in error && missingTable(error.cause)
 }
 

@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -7,7 +7,7 @@ import { denTypeIdColumn } from "../columns"
  * text, file paths or device identifiers. Rows older than 30 days are pruned
  * opportunistically on ingest and removed with the organization.
  */
-export const DesktopStartupReportTable = mysqlTable(
+export const DesktopStartupReportTable = pgTable(
   "desktop_startup_report",
   {
     id: denTypeIdColumn("desktopStartupReport", "id").notNull().primaryKey(),
@@ -19,12 +19,12 @@ export const DesktopStartupReportTable = mysqlTable(
     success: boolean("success").notNull(),
     failedStep: varchar("failed_step", { length: 16 }),
     failureReason: varchar("failure_reason", { length: 32 }),
-    windowMs: int("window_ms"),
-    engineMs: int("engine_ms"),
-    signedInMs: int("signed_in_ms"),
-    orgToolsMs: int("org_tools_ms"),
-    observedAt: timestamp("observed_at", { fsp: 3 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    windowMs: integer("window_ms"),
+    engineMs: integer("engine_ms"),
+    signedInMs: integer("signed_in_ms"),
+    orgToolsMs: integer("org_tools_ms"),
+    observedAt: timestamp("observed_at", { precision: 3 }).notNull(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("desktop_startup_report_org_attempt").on(table.organizationId, table.attemptId),

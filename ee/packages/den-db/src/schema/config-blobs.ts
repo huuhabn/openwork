@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import {
   CONFIG_APPLY_RUN_STATUSES,
   CONFIG_CHANGE_REQUEST_SOURCES,
@@ -33,7 +33,7 @@ export type ConfigChangeRequestApplyRequest = {
 }
 
 /** One import of a blob into an organization: queued, analyzed, reviewed, applied. */
-export const ConfigChangeRequestTable = mysqlTable(
+export const ConfigChangeRequestTable = pgTable(
   "config_change_request",
   {
     id: denTypeIdColumn("configChangeRequest", "id").notNull().primaryKey(),
@@ -65,12 +65,12 @@ export const ConfigChangeRequestTable = mysqlTable(
     beforeSnapshot: encryptedJsonColumn<unknown>("before_snapshot"),
     errors: compatJsonColumn<string[]>("errors").notNull(),
     leaseOwner: varchar("lease_owner", { length: 64 }),
-    leaseUntil: timestamp("lease_until", { fsp: 3 }),
-    availableAt: timestamp("available_at", { fsp: 3 }).notNull().defaultNow(),
-    attempts: int("attempts").notNull().default(0),
+    leaseUntil: timestamp("lease_until", { precision: 3 }),
+    availableAt: timestamp("available_at", { precision: 3 }).notNull().defaultNow(),
+    attempts: integer("attempts").notNull().default(0),
     revertsChangeRequestId: denTypeIdColumn("configChangeRequest", "reverts_change_request_id"),
     revertedByChangeRequestId: denTypeIdColumn("configChangeRequest", "reverted_by_change_request_id"),
-    appliedAt: timestamp("applied_at", { fsp: 3 }),
+    appliedAt: timestamp("applied_at", { precision: 3 }),
     createdAt: timestamps.created_at,
     updatedAt: timestamps.updated_at,
   },
@@ -86,13 +86,13 @@ export const ConfigChangeRequestTable = mysqlTable(
  * every item, finalized at the end, so a crash leaves an accurate partial
  * report. The failure columns repeat the first failed item for listing.
  */
-export const ConfigApplyRunTable = mysqlTable(
+export const ConfigApplyRunTable = pgTable(
   "config_apply_run",
   {
     id: denTypeIdColumn("configApplyRun", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     changeRequestId: denTypeIdColumn("configChangeRequest", "change_request_id").notNull(),
-    attempt: int("attempt").notNull(),
+    attempt: integer("attempt").notNull(),
     status: varchar("status", { length: 16, enum: CONFIG_APPLY_RUN_STATUSES }).notNull().default("running"),
     requestedByMemberId: denTypeIdColumn("member", "requested_by_member_id"),
     requestedByApiKeyId: varchar("requested_by_api_key_id", { length: 64 }),
@@ -101,8 +101,8 @@ export const ConfigApplyRunTable = mysqlTable(
     failureArea: varchar("failure_area", { length: 64 }).$type<ConfigAreaKey>(),
     failureRef: varchar("failure_ref", { length: 200 }),
     failureCode: varchar("failure_code", { length: 100 }),
-    startedAt: timestamp("started_at", { fsp: 3 }).notNull(),
-    finishedAt: timestamp("finished_at", { fsp: 3 }),
+    startedAt: timestamp("started_at", { precision: 3 }).notNull(),
+    finishedAt: timestamp("finished_at", { precision: 3 }),
     createdAt: timestamps.created_at,
     updatedAt: timestamps.updated_at,
   },
@@ -113,7 +113,7 @@ export const ConfigApplyRunTable = mysqlTable(
 )
 
 /** A source item id (from another org or instance) that was created under a different local id. */
-export const ConfigBlobAliasTable = mysqlTable(
+export const ConfigBlobAliasTable = pgTable(
   "config_blob_alias",
   {
     id: denTypeIdColumn("configBlobAlias", "id").notNull().primaryKey(),
@@ -131,7 +131,7 @@ export const ConfigBlobAliasTable = mysqlTable(
 )
 
 /** Recent exports per org, keyed by `base_hash`: field-level base values for the three-way diff. */
-export const ConfigBlobExportTable = mysqlTable(
+export const ConfigBlobExportTable = pgTable(
   "config_blob_export",
   {
     id: denTypeIdColumn("configBlobExport", "id").notNull().primaryKey(),

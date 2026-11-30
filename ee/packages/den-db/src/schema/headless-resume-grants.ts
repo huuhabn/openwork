@@ -1,4 +1,4 @@
-import { boolean, index, int, mysqlTable, primaryKey, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, pgTable, primaryKey, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { compatJsonColumn, denTypeIdColumn } from "../columns"
 
 /**
@@ -8,7 +8,7 @@ import { compatJsonColumn, denTypeIdColumn } from "../columns"
  * it. Den keeps only the SHA-256 hash of the grant. Rows are revoked when the member leaves the organization or the
  * user is deleted, and expired rows are pruned when a new grant is minted.
  */
-export const HeadlessResumeGrantTable = mysqlTable(
+export const HeadlessResumeGrantTable = pgTable(
   "headless_resume_grant",
   {
     id: denTypeIdColumn("headlessResumeGrant", "id").notNull().primaryKey(),
@@ -19,11 +19,11 @@ export const HeadlessResumeGrantTable = mysqlTable(
     readOnly: boolean("read_only").notNull().default(false),
     scopes: compatJsonColumn<string[]>("scopes"),
     tokenHash: varchar("token_hash", { length: 64 }).notNull(),
-    expiresAt: timestamp("expires_at", { fsp: 3 }).notNull(),
-    revokedAt: timestamp("revoked_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    lastUsedAt: timestamp("last_used_at", { fsp: 3 }),
-    useCount: int("use_count").notNull().default(0),
+    expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
+    revokedAt: timestamp("revoked_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    lastUsedAt: timestamp("last_used_at", { precision: 3 }),
+    useCount: integer("use_count").notNull().default(0),
   },
   (table) => [
     uniqueIndex("headless_resume_grant_token_hash").on(table.tokenHash),
@@ -37,12 +37,12 @@ export const HeadlessResumeGrantTable = mysqlTable(
  * changed, ownership transferred). The exchange refuses every resume grant authorized before this moment, so a grant
  * minted concurrently with a revocation, and written after it swept the live grants, cannot be used afterwards.
  */
-export const HeadlessResumeRevocationTable = mysqlTable(
+export const HeadlessResumeRevocationTable = pgTable(
   "headless_resume_revocation",
   {
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     userId: denTypeIdColumn("user", "user_id").notNull(),
-    revokedAt: timestamp("revoked_at", { fsp: 3 }).notNull(),
+    revokedAt: timestamp("revoked_at", { precision: 3 }).notNull(),
   },
   (table) => [primaryKey({ columns: [table.organizationId, table.userId] })],
 )

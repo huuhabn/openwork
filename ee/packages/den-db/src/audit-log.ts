@@ -432,20 +432,20 @@ async function appendAuditEventCore(tx: AuditTx, input: AppendAuditEventInput): 
       id: createdId, organization_id: organizationId, binding_key: key, kind: context.kind, scope: context.scope, principal_key: context.principalKey,
       initiating_actor: identity.initiatingActor, origin: context.origin, origin_trust: context.originTrust, first_recorded_at: now,
       attachment_expires_at: new Date(now.getTime() + policy.attachmentWindowSeconds * 1000), event_count: 0, logical_bytes: 0,
-    }).onDuplicateKeyUpdate({ set: { id: sql`${AuditOperationTable.id}` } })
+    }).onConflictDoNothing()
     const row = await findOperation(key)
     if (!row) throw new AuditLogError("audit_storage_inconsistent")
     if (row.retention_state !== "retained" || !matchesContext(row)) throw new AuditLogError("audit_operation_unavailable")
     if (row.id === createdId) {
       await tx.insert(AuditUsageFactTable).values({ id: createDenTypeId("auditUsageFact"), organization_id: organizationId, operation_id: row.id, delta: 1, effective_at: now, policy_revision: policy.revision, allowance: policy.allowance, excess_mode: policy.excessMode })
-        .onDuplicateKeyUpdate({ set: { id: sql`${AuditUsageFactTable.id}` } })
+        .onConflictDoNothing()
     }
     return row
   }
   if (!operation) operation = await ensureOperation(bindingKey)
   if (claimStep && claim) {
     await tx.insert(AuditOperationStepTable).values({ organization_id: organizationId, operation_id: operation.id, step_hash: claim.hash, workflow_step: claim.step, step_scope: claim.scope, request_id: claim.requestId })
-      .onDuplicateKeyUpdate({ set: { step_hash: sql`${AuditOperationStepTable.step_hash}` } })
+      .onConflictDoNothing()
     const [owner] = await tx.select({ requestId: AuditOperationStepTable.request_id }).from(AuditOperationStepTable)
       .where(and(eq(AuditOperationStepTable.organization_id, organizationId), eq(AuditOperationStepTable.operation_id, operation.id), eq(AuditOperationStepTable.step_hash, claim.hash))).limit(1)
     if (!owner) throw new AuditLogError("audit_storage_inconsistent")
@@ -508,7 +508,7 @@ export async function refreshAuditUsageCounts(database: AuditDatabase, options: 
     : (await database.select({ id: AuditPolicyTable.organization_id }).from(AuditPolicyTable)).map((row) => row.id)
   for (const organizationId of organizationIds) {
     const [usage] = await database.select({
-      retainedOperations: sql<number>`coalesce(sum(${AuditOperationTable.retention_state} = 'retained'), 0)`.mapWith(Number),
+      retainedOperations: sql<number>`coalesce(sum(CASE WHEN ${AuditOperationTable.retention_state} = 'retained' THEN 1 ELSE 0 END), 0)`.mapWith(Number),
       eventCount: sql<number>`coalesce(sum(${AuditOperationTable.event_count}), 0)`.mapWith(Number),
       logicalBytes: sql<number>`coalesce(sum(${AuditOperationTable.logical_bytes}), 0)`.mapWith(Number),
     }).from(AuditOperationTable).where(eq(AuditOperationTable.organization_id, organizationId))
@@ -516,7 +516,7 @@ export async function refreshAuditUsageCounts(database: AuditDatabase, options: 
     if (!Object.values(totals).every((value) => Number.isSafeInteger(value) && value >= 0)) throw new AuditLogError("audit_counter_overflow")
     const updatedAt = new Date()
     await database.insert(AuditStateTable).values({ organization_id: organizationId, ...totals, updated_at: updatedAt })
-      .onDuplicateKeyUpdate({ set: { ...totals, updated_at: updatedAt } })
+      .onConflictDoUpdate({ target: AuditStateTable.organization_id, set: { ...totals, updated_at: updatedAt } })
   }
   return { organizations: organizationIds.length, refreshedAt: new Date().toISOString() }
 }

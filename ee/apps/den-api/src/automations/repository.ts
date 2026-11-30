@@ -1239,7 +1239,9 @@ export class DenAutomationRepository implements AutomationRepository {
         ...signIn,
         created_at: now,
         updated_at: now,
-      }).onDuplicateKeyUpdate({ set: {
+      }).onConflictDoUpdate({
+        target: AutomationRunnerTable.id,
+        set: {
         protocol_version: input.protocolVersion,
         supported_execution_targets: input.supportedExecutionTargets,
         capabilities: input.capabilities,
@@ -1547,8 +1549,7 @@ export class DenAutomationRepository implements AutomationRepository {
     notifications: number
   }> {
     const runners = automationAffectedRows(await db.delete(AutomationRunnerTable)
-      .where(lt(AutomationRunnerTable.last_seen_at, new Date(input.runnersSeenBefore)))
-      .limit(input.limit))
+      .where(lt(AutomationRunnerTable.last_seen_at, new Date(input.runnersSeenBefore))))
     const oldest = await db.select({ id: AutomationRunnerNotificationTable.id, createdAt: AutomationRunnerNotificationTable.created_at })
       .from(AutomationRunnerNotificationTable)
       .orderBy(asc(AutomationRunnerNotificationTable.id))
@@ -1564,7 +1565,7 @@ export class DenAutomationRepository implements AutomationRepository {
 
   async revisionExecutionTarget(revisionId: string): Promise<AutomationExecutionTarget | null> {
     const rows = await db.select({ executionTarget: AutomationRevisionTable.execution_target })
-      .from(AutomationRevisionTable).where(eq(AutomationRevisionTable.id, normalizeRevisionId(revisionId))).limit(1)
+      .from(AutomationRevisionTable).where(eq(AutomationRevisionTable.id, normalizeRevisionId(revisionId)))
     return rows[0]?.executionTarget ?? null
   }
 

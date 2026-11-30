@@ -70,9 +70,12 @@ async function writeMirror(tx: AuditTx, row: CloudCodingInstallationRow, reposit
       githubRepositoryId: repo.id, fullName: repo.full_name, defaultBranch: repo.default_branch, isPrivate: repo.private,
     }))
     for (let start = 0; start < values.length; start += 500) {
-      await tx.insert(Repositories).values(values.slice(start, start + 500)).onDuplicateKeyUpdate({ set: {
-        fullName: sql`VALUES(full_name)`, defaultBranch: sql`VALUES(default_branch)`, isPrivate: sql`VALUES(is_private)`,
-      } })
+      await tx.insert(Repositories).values(values.slice(start, start + 500)).onConflictDoUpdate({
+        target: [Repositories.organizationId, Repositories.githubRepositoryId],
+        set: {
+          fullName: sql`excluded.full_name`, defaultBranch: sql`excluded.default_branch`, isPrivate: sql`excluded.is_private`,
+        },
+      })
     }
   }
   await tx.delete(Repositories).where(and(eq(Repositories.installationId, row.id),

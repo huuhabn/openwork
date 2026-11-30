@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -8,7 +8,7 @@ import { denTypeIdColumn } from "../columns"
  * organization has at most one row per scope: `scope_key` is "everyone" or the
  * team's id. No row means no organization default, or a team that uses it.
  */
-export const OrgDefaultModelTable = mysqlTable(
+export const OrgDefaultModelTable = pgTable(
   "org_default_model",
   {
     id: denTypeIdColumn("orgDefaultModel", "id").notNull().primaryKey(),
@@ -18,10 +18,10 @@ export const OrgDefaultModelTable = mysqlTable(
     providerId: varchar("provider_id", { length: 128 }).notNull(),
     modelId: varchar("model_id", { length: 255 }).notNull(),
     updatedByOrgMemberId: denTypeIdColumn("member", "updated_by_org_member_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("org_default_model_scope").on(table.organizationId, table.scopeKey),

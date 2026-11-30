@@ -41,7 +41,7 @@ export async function importCase(id: string, expected?: Notice) {
   return db.transaction(async tx => {
     await tx.insert(Cases).values({ case_key: caseKey, case_id: id, notice: type, identifier,
       reason: notice.reason?.slice(0, 100) ?? null, state: type === "deactivation" && identifier ? "blocked" : "review",
-      issued_at: new Date(notice.created_at * 1000) }).onDuplicateKeyUpdate({ set: { case_key: caseKey } })
+      issued_at: new Date(notice.created_at * 1000) }).onConflictDoNothing()
     const [row] = await tx.select().from(Cases).where(eq(Cases.case_key, caseKey)).for("update")
     if (!row || row.identifier !== identifier) throw new Error("safety_case_identity_changed")
     if (type === "deactivation" && row.notice === "warning") {
@@ -62,7 +62,7 @@ export async function openRequestCase(requestId: string, actor: NonNullable<Row[
   const key = keyFor(id)
   await db.insert(Cases).values({ case_key: key, case_id: id, identifier: request.hash, issued_at: request.at,
     notice: "local_review", state: "review", reason: "reviewed_request", reviewer_id: actor })
-    .onDuplicateKeyUpdate({ set: { case_key: key } })
+    .onConflictDoNothing()
   return id
 }
 

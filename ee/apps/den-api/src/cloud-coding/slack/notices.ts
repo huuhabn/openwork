@@ -34,7 +34,7 @@ export async function queueCloudCodingSlackNotice(tx: AuditTx, { approval, task 
   await tx.insert(Notice).values({
     approvalId: approval.id, organizationId: approval.organizationId, orgMembershipId: approval.orgMembershipId,
     connectionId: event.connectionId, eventId: event.id, requesterSlackUserId: event.slackUserId, ...coordinates,
-  }).onDuplicateKeyUpdate({ set: { approvalId: approval.id } })
+  }).onConflictDoNothing()
 }
 
 export type NoticeSweepDeps = { slack: typeof slackClient; now: () => number }
@@ -89,7 +89,7 @@ async function enqueueContinuation(notice: CloudCodingSlackNotice, approval: Clo
     })
     await tx.insert(Event).values({ id, connectionId: source.connectionId, teamId: source.teamId, slackUserId: source.slackUserId,
       channelId: source.channelId, threadTs: source.threadTs, checkpoint: JSON.stringify(checkpoint), payload: JSON.stringify(payload),
-      createdAt: now, availableAt: now }).onDuplicateKeyUpdate({ set: { id } })
+      createdAt: now, availableAt: now }).onConflictDoNothing()
     return true
   })
 }

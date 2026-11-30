@@ -1,4 +1,4 @@
-import { index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -7,14 +7,14 @@ import { denTypeIdColumn } from "../columns"
  * metadata so ordinary member reads never receive the list, and indexed by
  * origin so the CORS check can resolve a request origin without an org.
  */
-export const OrganizationWebOriginTable = mysqlTable(
+export const OrganizationWebOriginTable = pgTable(
   "organization_web_origin",
   {
     id: denTypeIdColumn("organizationWebOrigin", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     origin: varchar("origin", { length: 255 }).notNull(),
     createdByOrgMemberId: denTypeIdColumn("member", "created_by_org_member_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("organization_web_origin_org_origin").on(table.organizationId, table.origin),

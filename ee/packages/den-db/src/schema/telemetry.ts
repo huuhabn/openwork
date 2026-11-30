@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { boolean, index, int, json, mysqlTable, uniqueIndex, varchar, timestamp } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 /**
@@ -50,19 +50,19 @@ export const TELEMETRY_EVENT_PLATFORM_WINDOW_INDEX = "telemetry_event_ts_window"
  * opaque correlation id; `source` distinguishes desktop/web ("app") from
  * remote runtimes ("worker").
  */
-export const TelemetryEventTable = mysqlTable(
+export const TelemetryEventTable = pgTable(
   "telemetry_event",
   {
     id: denTypeIdColumn("telemetryEvent", "id").notNull().primaryKey(),
     org_id: denTypeIdColumn("organization", "org_id").notNull(),
     member_id: denTypeIdColumn("member", "member_id").notNull(),
     event_type: varchar("event_type", { length: 64 }).notNull(),
-    event_timestamp: timestamp("event_timestamp", { fsp: 3 }).notNull(),
+    event_timestamp: timestamp("event_timestamp", { precision: 3 }).notNull(),
     source: varchar("source", { length: 32 }),
     session_id: varchar("session_id", { length: 128 }),
-    duration_ms: int("duration_ms"),
+    duration_ms: integer("duration_ms"),
     success: boolean("success"),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("telemetry_event_org_id_type_ts").on(table.org_id, table.event_type, table.event_timestamp),
@@ -94,7 +94,7 @@ export const TelemetryEventTable = mysqlTable(
  * slugs; labels are display text; metadata is a small JSON blob. Sessions are
  * joined back to events per (org, session, source).
  */
-export const TelemetrySessionDimensionTable = mysqlTable(
+export const TelemetrySessionDimensionTable = pgTable(
   "telemetry_session_dimension",
   {
     id: denTypeIdColumn("telemetrySessionDimension", "id").notNull().primaryKey(),
@@ -105,11 +105,11 @@ export const TelemetrySessionDimensionTable = mysqlTable(
     dimension_value: varchar("dimension_value", { length: 128 }).notNull(),
     dimension_label: varchar("dimension_label", { length: 255 }).notNull(),
     metadata: json("metadata").$type<Record<string, unknown> | null>(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updated_at: timestamp("updated_at", { fsp: 3 })
+    created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updated_at: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    last_seen_at: timestamp("last_seen_at", { fsp: 3 }).notNull().defaultNow(),
+      .defaultNow().$onUpdate(() => new Date()),
+    last_seen_at: timestamp("last_seen_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("telemetry_session_dimension_org_source_session_type").on(

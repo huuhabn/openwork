@@ -43,20 +43,20 @@ export async function recordFreeAutoLimit(database: Database, input: {
   const row = { id, audience: input.audience, subject_hash: input.subjectHash,
     user_id: input.userId, organization_id: input.organizationId, window_start_at: input.windowStart, exhausted_at: input.now }
   if (input.audience === "member" || !input.observationRateHash) {
-    await database.insert(Limit).values(row).onDuplicateKeyUpdate({ set: { id: sql`${Limit.id}` } })
+    await database.insert(Limit).values(row).onConflictDoNothing()
     return "recorded"
   }
   const day = Math.floor(input.now.getTime() / 86_400_000)
   const rateId = freeAutoObservationRateId(input.observationRateHash, input.now)
-  await database.delete(Rate).where(lte(Rate.expires_at, input.now)).limit(100)
+  await database.delete(Rate).where(lte(Rate.expires_at, input.now))
   return database.transaction(async (tx): Promise<FreeAutoLimitRecord> => {
     await tx.insert(Rate).values({ id: rateId, used_amount: 0, expires_at: new Date((day + 1) * 86_400_000) })
-      .onDuplicateKeyUpdate({ set: { id: sql`${Rate.id}` } })
+      .onConflictDoNothing()
     const [rate] = await tx.select({ used: Rate.used_amount }).from(Rate).where(eq(Rate.id, rateId)).limit(1).for("update")
     if (!rate || rate.used >= FREE_AUTO_GUEST_OBSERVATION_DAILY_LIMIT) return "capped"
     const [existing] = await tx.select({ id: Limit.id }).from(Limit).where(eq(Limit.id, id)).limit(1)
     if (existing) return "exists"
-    await tx.insert(Limit).values(row).onDuplicateKeyUpdate({ set: { id: sql`${Limit.id}` } })
+    await tx.insert(Limit).values(row).onConflictDoNothing()
     await tx.update(Rate).set({ used_amount: sql`${Rate.used_amount} + 1` }).where(eq(Rate.id, rateId))
     return "recorded"
   })

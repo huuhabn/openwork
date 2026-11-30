@@ -140,10 +140,11 @@ export const dbSnapshotStore: SnapshotStore = {
     const free = force
       ? sql`(${AdminMetricRefreshLeaseTable.lease_until} IS NULL OR ${AdminMetricRefreshLeaseTable.lease_until} < ${now} OR ${AdminMetricRefreshLeaseTable.owner} IS NULL)`
       : sql`(${AdminMetricRefreshLeaseTable.lease_until} IS NULL OR ${AdminMetricRefreshLeaseTable.lease_until} < ${now})`
-    await db.insert(AdminMetricRefreshLeaseTable).values({ metric_key: metricKey, owner, lease_until: until }).onDuplicateKeyUpdate({
+    await db.insert(AdminMetricRefreshLeaseTable).values({ metric_key: metricKey, owner, lease_until: until }).onConflictDoUpdate({
+      target: AdminMetricRefreshLeaseTable.metric_key,
       set: {
-        owner: sql`IF(${free}, ${owner}, ${AdminMetricRefreshLeaseTable.owner})`,
-        lease_until: sql`IF(${AdminMetricRefreshLeaseTable.owner} <=> ${owner}, ${until}, ${AdminMetricRefreshLeaseTable.lease_until})`,
+        owner: sql`CASE WHEN ${free} THEN ${owner} ELSE ${AdminMetricRefreshLeaseTable.owner} END`,
+        lease_until: sql`CASE WHEN ${AdminMetricRefreshLeaseTable.owner} IS NOT DISTINCT FROM ${owner} THEN ${until} ELSE ${AdminMetricRefreshLeaseTable.lease_until} END`,
       },
     })
     const [row] = await db.$primary.select({ owner: AdminMetricRefreshLeaseTable.owner }).from(AdminMetricRefreshLeaseTable)
@@ -157,13 +158,19 @@ export const dbSnapshotStore: SnapshotStore = {
   async saveSuccess(metricKey, payloads, durationMs, now) {
     for (const [rangeKey, payload] of Object.entries(payloads)) {
       const values = { payload, computed_at: now, duration_ms: durationMs, error: null, attempted_at: now }
-      await db.insert(AdminMetricSnapshotTable).values({ metric_key: metricKey, range_key: rangeKey, ...values }).onDuplicateKeyUpdate({ set: values })
+      await db.insert(AdminMetricSnapshotTable).values({ metric_key: metricKey, range_key: rangeKey, ...values }).onConflictDoUpdate({
+        target: [AdminMetricSnapshotTable.metric_key, AdminMetricSnapshotTable.range_key],
+        set: values,
+      })
     }
   },
   async saveFailure(metricKey, ranges, error, durationMs, now) {
     for (const rangeKey of ranges) {
       const values = { error, duration_ms: durationMs, attempted_at: now }
-      await db.insert(AdminMetricSnapshotTable).values({ metric_key: metricKey, range_key: rangeKey, ...values }).onDuplicateKeyUpdate({ set: values })
+      await db.insert(AdminMetricSnapshotTable).values({ metric_key: metricKey, range_key: rangeKey, ...values }).onConflictDoUpdate({
+        target: [AdminMetricSnapshotTable.metric_key, AdminMetricSnapshotTable.range_key],
+        set: values,
+      })
     }
   },
   async read(rangeKeys) {
@@ -176,8 +183,9 @@ export const dbSnapshotStore: SnapshotStore = {
   async requestRefresh(now, minIntervalMs) {
     const cutoff = new Date(now.getTime() - minIntervalMs)
     const requested = AdminMetricRefreshLeaseTable.requested_at
-    await db.insert(AdminMetricRefreshLeaseTable).values({ metric_key: MANUAL_REFRESH_KEY, requested_at: now }).onDuplicateKeyUpdate({
-      set: { requested_at: sql`IF(${requested} IS NULL OR ${requested} <= ${cutoff}, ${now}, ${requested})` },
+    await db.insert(AdminMetricRefreshLeaseTable).values({ metric_key: MANUAL_REFRESH_KEY, requested_at: now }).onConflictDoUpdate({
+      target: AdminMetricRefreshLeaseTable.metric_key,
+      set: { requested_at: sql`CASE WHEN ${requested} IS NULL OR ${requested} <= ${cutoff} THEN ${now} ELSE ${requested} END` },
     })
     const last = await dbSnapshotStore.lastRequestedAt()
     if (!last || last.getTime() === now.getTime()) return { accepted: true }

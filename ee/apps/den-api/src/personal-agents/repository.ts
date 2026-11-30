@@ -402,7 +402,10 @@ export const personalAgentRepository = {
       workspace_id: chat.workspaceId,
       session_id: chat.sessionId,
       updated_at: updatedAt,
-    }).onDuplicateKeyUpdate({ set: { session_id: chat.sessionId, updated_at: updatedAt } })
+    }).onConflictDoUpdate({
+      target: [PersonalAgentChatTable.agent_id, PersonalAgentChatTable.member_id, PersonalAgentChatTable.workspace_id],
+      set: { session_id: chat.sessionId, updated_at: updatedAt },
+    })
     return { ...chat, agentId, updatedAt: updatedAt.toISOString() }
   },
 

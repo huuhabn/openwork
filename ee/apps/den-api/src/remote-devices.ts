@@ -278,7 +278,7 @@ export async function syncDesktopsFromRunners(scope: { organizationId: Organizat
     lastSeenAt: runner.lastSeenAt,
     createdAt: now,
     updatedAt: now,
-  }))).onDuplicateKeyUpdate({ set: { id: sql`${RemoteDeviceTable.id}` } })
+  }))).onConflictDoNothing()
   if (scope.includeStale && missing.length === SYNC_LIMIT) await syncDesktopsFromRunners(scope, now)
 }
 

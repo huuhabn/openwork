@@ -1,4 +1,4 @@
-import { boolean, index, mysqlEnum, mysqlTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, timestamps } from "../columns"
 
 /**
@@ -8,16 +8,16 @@ import { denTypeIdColumn, timestamps } from "../columns"
  * applies to a call is read together: a block wins, then ask, then allow; with
  * no rule a tool that only reads is allowed and any other tool asks first.
  */
-export const ToolPermissionRuleTable = mysqlTable(
+export const ToolPermissionRuleTable = pgTable(
   "tool_permission_rule",
   {
     id: denTypeIdColumn("toolPermissionRule", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
-    subject_kind: mysqlEnum("subject_kind", ["organization", "team", "member", "agent"]).notNull(),
+    subject_kind: text("subject_kind", { enum: ["organization", "team", "member", "agent"] }).notNull(),
     subject_id: varchar("subject_id", { length: 64 }).notNull(),
     connection_id: varchar("connection_id", { length: 160 }).notNull(),
     tool_name: varchar("tool_name", { length: 128 }).notNull(),
-    rule: mysqlEnum("rule", ["allow", "ask", "block"]).notNull(),
+    rule: text("rule", { enum: ["allow", "ask", "block"] }).notNull(),
     updated_by_member_id: denTypeIdColumn("member", "updated_by_member_id"),
     ...timestamps,
   },
@@ -28,7 +28,7 @@ export const ToolPermissionRuleTable = mysqlTable(
 )
 
 /** What an organization writes for every run to follow first. Guidance for the model; tool rules are what is enforced. */
-export const ToolPermissionOrgPolicyTable = mysqlTable(
+export const ToolPermissionOrgPolicyTable = pgTable(
   "tool_permission_org_policy",
   {
     organization_id: denTypeIdColumn("organization", "organization_id").notNull().primaryKey(),
@@ -44,13 +44,13 @@ export const ToolPermissionOrgPolicyTable = mysqlTable(
  * next run of the same agent or Automation, or the next call from a chat.
  * Never holds tool arguments or results.
  */
-export const ToolApprovalTable = mysqlTable(
+export const ToolApprovalTable = pgTable(
   "tool_approval",
   {
     id: denTypeIdColumn("toolApproval", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     requested_by_member_id: denTypeIdColumn("member", "requested_by_member_id").notNull(),
-    context_kind: mysqlEnum("context_kind", ["agent", "automation", "chat"]).notNull(),
+    context_kind: text("context_kind", { enum: ["agent", "automation", "chat"] }).notNull(),
     context_id: varchar("context_id", { length: 64 }),
     context_label: varchar("context_label", { length: 160 }),
     run_id: denTypeIdColumn("automationRun", "run_id"),
@@ -60,12 +60,12 @@ export const ToolApprovalTable = mysqlTable(
     tool_name: varchar("tool_name", { length: 128 }).notNull(),
     tool_title: varchar("tool_title", { length: 240 }).notNull(),
     connector_access: boolean("connector_access"),
-    owner_requested_at: timestamp("owner_requested_at", { fsp: 3 }),
-    status: mysqlEnum("status", ["pending", "denied", "allowed_once", "always_allowed", "used"]).notNull().default("pending"),
+    owner_requested_at: timestamp("owner_requested_at", { precision: 3 }),
+    status: text("status", { enum: ["pending", "denied", "allowed_once", "always_allowed", "used"] }).notNull().default("pending"),
     decided_by_member_id: denTypeIdColumn("member", "decided_by_member_id"),
-    decided_at: timestamp("decided_at", { fsp: 3 }),
+    decided_at: timestamp("decided_at", { precision: 3 }),
     used_by_run_id: denTypeIdColumn("automationRun", "used_by_run_id"),
-    used_at: timestamp("used_at", { fsp: 3 }),
+    used_at: timestamp("used_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [

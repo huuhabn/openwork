@@ -1,14 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import {
-  boolean,
-  index,
-  mysqlEnum,
-  mysqlTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import {
   compatJsonColumn,
   denTypeIdColumn,
@@ -30,7 +21,7 @@ import { ConfigObjectTable, PluginTable } from "./plugin-arch"
  * describing its OAuth endpoints.
  */
 
-export const OrgOAuthClientTable = mysqlTable(
+export const OrgOAuthClientTable = pgTable(
   "org_oauth_client",
   {
     id: denTypeIdColumn("orgOAuthClient", "id").notNull().primaryKey(),
@@ -46,10 +37,10 @@ export const OrgOAuthClientTable = mysqlTable(
       "member",
       "created_by_org_membership_id",
     ).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     uniqueIndex("org_oauth_client_org_provider").on(
@@ -73,7 +64,7 @@ export type ExternalMcpReadinessCheck = {
   fingerprint: string
 }
 
-export const ConnectedAccountTable = mysqlTable(
+export const ConnectedAccountTable = pgTable(
   "connected_account",
   {
     id: denTypeIdColumn("connectedAccount", "id").notNull().primaryKey(),
@@ -88,15 +79,15 @@ export const ConnectedAccountTable = mysqlTable(
     accessToken: encryptedTextColumn("access_token"),
     refreshToken: encryptedTextColumn("refresh_token"),
     tokenType: varchar("token_type", { length: 64 }),
-    expiresAt: timestamp("expires_at", { fsp: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }),
     pendingCodeVerifier: encryptedTextColumn("pending_code_verifier"),
     credentialHealth: compatJsonColumn<ExternalMcpCredentialHealth>("credential_health"),
     readinessCheck: compatJsonColumn<ExternalMcpReadinessCheck>("readiness_check"),
     readinessCredentialBinding: varchar("readiness_credential_binding", { length: 64 }),
-    connectedAt: timestamp("connected_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    connectedAt: timestamp("connected_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("connected_account_organization_id").on(table.organizationId),
@@ -156,7 +147,7 @@ export type ExternalMcpCredentialHealth = {
  * merged into the same search_capabilities/execute_capability surface as
  * every native capability.
  */
-export const ExternalMcpConnectionTable = mysqlTable(
+export const ExternalMcpConnectionTable = pgTable(
   "external_mcp_connection",
   {
     id: denTypeIdColumn("externalMcpConnection", "id").notNull().primaryKey(),
@@ -167,35 +158,35 @@ export const ExternalMcpConnectionTable = mysqlTable(
     name: varchar("name", { length: 255 }).notNull(),
     externalKey: varchar("external_key", { length: 128 }),
     url: varchar("url", { length: 2048 }).notNull(),
-    authType: mysqlEnum("auth_type", externalMcpAuthTypeValues).notNull(),
-    kind: mysqlEnum("kind", externalMcpConnectionKindValues).notNull().default("external_mcp"),
+    authType: text("auth_type", { enum: externalMcpAuthTypeValues }).notNull(),
+    kind: text("kind", { enum: externalMcpConnectionKindValues }).notNull().default("external_mcp"),
     nativeProviderKey: varchar("native_provider_key", { length: 64 }),
     oauthConfiguration: compatJsonColumn<ExternalMcpOAuthConfiguration>("oauth_configuration"),
     toolPolicy: compatJsonColumn<ExternalMcpToolPolicy>("tool_policy"),
     exposeDirectly: boolean("expose_directly").notNull().default(false),
-    credentialMode: mysqlEnum("credential_mode", externalMcpCredentialModeValues).notNull().default("shared"),
+    credentialMode: text("credential_mode", { enum: externalMcpCredentialModeValues }).notNull().default("shared"),
     apiKey: encryptedTextColumn("api_key"),
-    apiKeyAuthScheme: mysqlEnum("api_key_auth_scheme", ["bearer", "token"]).notNull().default("bearer"),
+    apiKeyAuthScheme: text("api_key_auth_scheme", { enum: ["bearer", "token"] }).notNull().default("bearer"),
     requestHeaders: encryptedTextColumn("request_headers"),
     accessToken: encryptedTextColumn("access_token"),
     refreshToken: encryptedTextColumn("refresh_token"),
     tokenType: varchar("token_type", { length: 64 }),
     scope: text("scope"),
-    expiresAt: timestamp("expires_at", { fsp: 3 }),
+    expiresAt: timestamp("expires_at", { precision: 3 }),
     pendingCodeVerifier: encryptedTextColumn("pending_code_verifier"),
     credentialHealth: compatJsonColumn<ExternalMcpCredentialHealth>("credential_health"),
     readinessCheck: compatJsonColumn<ExternalMcpReadinessCheck>("readiness_check"),
     readinessCredentialBinding: varchar("readiness_credential_binding", { length: 64 }),
-    oauthIssuerReviewRequiredAt: timestamp("oauth_issuer_review_required_at", { fsp: 3 }),
-    connectedAt: timestamp("connected_at", { fsp: 3 }),
+    oauthIssuerReviewRequiredAt: timestamp("oauth_issuer_review_required_at", { precision: 3 }),
+    connectedAt: timestamp("connected_at", { precision: 3 }),
     createdByOrgMembershipId: denTypeIdColumn(
       "member",
       "created_by_org_membership_id",
     ).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("external_mcp_connection_organization_id").on(table.organizationId),
@@ -215,7 +206,7 @@ export const ExternalMcpConnectionTable = mysqlTable(
  * (mirrors LlmProviderAccessTable). Access is never implicit: zero rows
  * means nobody (but org admins) can use the connection.
  */
-export const ExternalMcpConnectionAccessGrantTable = mysqlTable(
+export const ExternalMcpConnectionAccessGrantTable = pgTable(
   "external_mcp_connection_access_grant",
   {
     id: denTypeIdColumn("externalMcpConnectionAccessGrant", "id").notNull().primaryKey(),
@@ -236,7 +227,7 @@ export const ExternalMcpConnectionAccessGrantTable = mysqlTable(
       "member",
       "created_by_org_membership_id",
     ).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("emc_access_grant_organization_id").on(table.organizationId),
@@ -257,7 +248,7 @@ export const ExternalMcpConnectionAccessGrantTable = mysqlTable(
   ],
 )
 
-export const PluginMcpRequirementBindingTable = mysqlTable(
+export const PluginMcpRequirementBindingTable = pgTable(
   "plugin_mcp_requirement_binding",
   {
     id: denTypeIdColumn("pluginMcpRequirementBinding", "id").notNull().primaryKey(),
@@ -266,11 +257,11 @@ export const PluginMcpRequirementBindingTable = mysqlTable(
     configObjectId: denTypeIdColumn("configObject", "config_object_id").notNull(),
     serverName: varchar("server_name", { length: 255 }).notNull(),
     externalMcpConnectionId: denTypeIdColumn("externalMcpConnection", "external_mcp_connection_id").notNull(),
-    requiredAuthType: mysqlEnum("required_auth_type", externalMcpAuthTypeValues),
+    requiredAuthType: text("required_auth_type", { enum: externalMcpAuthTypeValues }),
     connectionOwnedByPlugin: boolean("connection_owned_by_plugin").notNull().default(false),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("plugin_mcp_req_binding_plugin_id").on(table.pluginId),

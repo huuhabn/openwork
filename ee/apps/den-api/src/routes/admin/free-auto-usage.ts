@@ -253,7 +253,7 @@ export function registerAdminFreeAutoUsageRoutes<T extends { Variables: AuthCont
     const { identifier, hours, reason } = c.req.valid("json")
     const expiresAt = new Date(Date.now() + hours * 3_600_000)
     const change = { expires_at: expiresAt, reason, actor_id: normalizeDenTypeId("user", c.get("user").id) }
-    await db.insert(FreeAutoSafetyPauseTable).values({ identifier, ...change }).onDuplicateKeyUpdate({ set: change })
+    await db.insert(FreeAutoSafetyPauseTable).values({ identifier, ...change }).onConflictDoUpdate({ target: FreeAutoSafetyPauseTable.identifier, set: change })
     return c.json({ expiresAt: expiresAt.toISOString() }, 200, { "cache-control": "no-store" })
   })
   app.get(

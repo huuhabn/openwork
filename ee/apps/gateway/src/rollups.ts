@@ -124,6 +124,7 @@ export function buildRollupRows(granularity: RollupRow["granularity"], bucketSta
 export function affectedRows(result: unknown): number {
   if (Array.isArray(result)) return affectedRows(result[0])
   if (typeof result !== "object" || result === null) return 0
+  if ("rowCount" in result && typeof result.rowCount === "number") return result.rowCount
   if ("rowsAffected" in result && typeof result.rowsAffected === "number") return result.rowsAffected
   if ("affectedRows" in result && typeof result.affectedRows === "number") return result.affectedRows
   return 0
@@ -256,8 +257,11 @@ function createDbRollupStore(executor: Parameters<Parameters<typeof import("./db
     },
     async upsertRollups(rows) {
       if (rows.length === 0) return
-      const set = Object.fromEntries([...ROLLUP_SUM_COLUMNS, ...ROLLUP_OBSERVATION_COLUMNS].map((column) => [column, sql`${rollup[column]} + values(${sql.identifier(column)})`]))
-      await executor.insert(rollup).values(rows).onDuplicateKeyUpdate({ set })
+      const set = Object.fromEntries([...ROLLUP_SUM_COLUMNS, ...ROLLUP_OBSERVATION_COLUMNS].map((column) => [column, sql`${rollup[column]} + excluded.${sql.identifier(column)}`]))
+      await executor.insert(rollup).values(rows).onConflictDoUpdate({
+        target: [rollup.granularity, rollup.bucket_start, rollup.dimension_key],
+        set,
+      })
     },
     foldWorkbotUsage(dayStart, ids) {
       return foldWorkbotUsage(executor, dayStart, ids)
@@ -280,7 +284,7 @@ function createDbRollupStore(executor: Parameters<Parameters<typeof import("./db
 
 async function listBuckets(executor: DbExecutor, column: typeof raw.started_at | typeof rollup.bucket_start, from: typeof raw | typeof rollup, extra: ReturnType<typeof sql> | undefined, before: Date, limit: number, sizeMs: number) {
   const seconds = sizeMs / 1000
-  const bucket = sql<number>`floor(unix_timestamp(${column}) / ${seconds})`.mapWith(Number)
+  const bucket = sql<number>`floor(extract(epoch from ${column}) / ${seconds})`.mapWith(Number)
   const rows = await executor
     .select({ bucket })
     .from(from)
@@ -300,13 +304,13 @@ export function createDbRollupRepository(db: typeof import("./db.js").db): Rollu
       return listBuckets(db, rollup.bucket_start, rollup, eq(rollup.granularity, "hour"), before, limit, DAY_MS)
     },
     async deleteExpiredOauthStates(now) {
-      const result = await db.delete(GatewayProviderOauthStateTable).where(lt(GatewayProviderOauthStateTable.expires_at, now)).limit(1000)
+      const result = await db.delete(GatewayProviderOauthStateTable).where(lt(GatewayProviderOauthStateTable.expires_at, now))
       return affectedRows(result)
     },
     transaction(run) {
       return db.transaction(async (tx) => {
         await tx.insert(GatewayRollupLockTable).values({ id: 1 })
-          .onDuplicateKeyUpdate({ set: { id: 1 } })
+          .onConflictDoNothing()
         return run(createDbRollupStore(tx))
       })
     },

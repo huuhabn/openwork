@@ -1,4 +1,4 @@
-import { bigint, int, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { WorkbotUsageSurface } from "@openwork/types/den/workbot-usage"
 import { denTypeIdColumn, timestamps } from "../columns"
 
@@ -12,15 +12,15 @@ import { denTypeIdColumn, timestamps } from "../columns"
  *
  * Ids and sums only: never a conversation id, a title or any content.
  */
-export const WorkbotUsageDayTable = mysqlTable("workbot_usage_day", {
+export const WorkbotUsageDayTable = pgTable("workbot_usage_day", {
   id: denTypeIdColumn("workbotUsageDay", "id").notNull().primaryKey(),
   organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
-  day_start: timestamp("day_start", { fsp: 3 }).notNull(),
+  day_start: timestamp("day_start", { precision: 3 }).notNull(),
   org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),
   surface: varchar("surface", { length: 32 }).$type<WorkbotUsageSurface>().notNull(),
   model: varchar("model", { length: 255 }).notNull().default(""),
-  request_count: int("request_count").notNull().default(0),
-  unpriced_request_count: int("unpriced_request_count").notNull().default(0),
+  request_count: integer("request_count").notNull().default(0),
+  unpriced_request_count: integer("unpriced_request_count").notNull().default(0),
   input_tokens: bigint("input_tokens", { mode: "number" }).notNull().default(0),
   output_tokens: bigint("output_tokens", { mode: "number" }).notNull().default(0),
   cache_read_tokens: bigint("cache_read_tokens", { mode: "number" }).notNull().default(0),

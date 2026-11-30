@@ -157,7 +157,7 @@ export async function writeOrganizationWrittenToolRules(organizationId: string, 
   const id = normalizeDenTypeId("organization", organizationId)
   const fields = { rules: rules.trim(), updated_by_member_id: normalizeDenTypeId("member", memberId) }
   await (tx ?? db).insert(ToolPermissionOrgPolicyTable).values({ organization_id: id, ...fields })
-    .onDuplicateKeyUpdate({ set: { ...fields, updated_at: new Date() } })
+    .onConflictDoUpdate({ target: ToolPermissionOrgPolicyTable.organization_id, set: { ...fields, updated_at: new Date() } })
   invalidateOrganizationWrittenToolRules(id)
 }
 

@@ -127,7 +127,7 @@ async function counterProof(
     await tx
       .insert(B)
       .values({ ...target, startAt: start, resetAt: end, historyUnknown: true })
-      .onDuplicateKeyUpdate({ set: { id: sql`${B.id}` } })
+      .onConflictDoNothing()
   const query = tx
     .select()
     .from(B)

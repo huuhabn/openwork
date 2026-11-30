@@ -281,7 +281,9 @@ export async function setAdminPersonalAgentPolicy({ organizationId, memberId }: 
       share_mode: change.shareMode,
       shared_logins: change.sharedLogins,
       updated_by_member_id: updatedBy,
-    }).onDuplicateKeyUpdate({ set: {
+    }).onConflictDoUpdate({
+      target: PersonalAgentOrgPolicyTable.organization_id,
+      set: {
       monthly_budget_micros: change.monthlyBudgetMicros,
       share_mode: change.shareMode,
       shared_logins: change.sharedLogins,

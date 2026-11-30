@@ -17,7 +17,7 @@ export async function storeSkillFileBodies(organizationId: string, files: readon
     if (present.has(entry.sha256)) continue
     await db.insert(SkillFileBlobTable)
       .values({ organizationId: normalizeDenTypeId("organization", organizationId), sha256: entry.sha256, size: entry.size, bytes: entry.bytes })
-      .onDuplicateKeyUpdate({ set: { size: entry.size } })
+      .onConflictDoNothing()
     present.add(entry.sha256)
   }
   return entries.map(({ path, sha256, size }) => ({ path, sha256, size }))

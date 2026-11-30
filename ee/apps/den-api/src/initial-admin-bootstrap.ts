@@ -199,7 +199,8 @@ async function ensureBootstrappedPlatformAdmin(email: string) {
       email,
       note: BOOTSTRAPPED_ADMIN_NOTE,
     })
-    .onDuplicateKeyUpdate({
+    .onConflictDoUpdate({
+      target: AdminAllowlistTable.email,
       set: { note: BOOTSTRAPPED_ADMIN_NOTE, updated_at: sql`CURRENT_TIMESTAMP(3)` },
     })
 }

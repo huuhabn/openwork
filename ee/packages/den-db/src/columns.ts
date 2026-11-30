@@ -1,5 +1,5 @@
 import * as crypto from "node:crypto"
-import { customType, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { customType, timestamp, varchar } from "drizzle-orm/pg-core"
 import {
   type DenTypeId,
   type DenTypeIdName,
@@ -117,7 +117,7 @@ export function encryptedColumn<TData>(
 ) {
   return customType<{ data: TData; driverData: string }>({
     dataType() {
-      return options.dataType ?? "text"
+      return options.dataType === "mediumtext" ? "text" : (options.dataType ?? "text")
     },
     toDriver(value) {
       return encryptDatabaseValue(options.serialize(value))
@@ -164,7 +164,7 @@ export const compatJsonColumn = <TData>(columnName: string) =>
 export const mediumBlobColumn = (columnName: string) =>
   customType<{ data: Uint8Array; driverData: Uint8Array }>({
     dataType() {
-      return "mediumblob"
+      return "bytea"
     },
     toDriver(value) {
       return value
@@ -178,7 +178,7 @@ export const mediumBlobColumn = (columnName: string) =>
 export const encryptedMediumBlobColumn = (columnName: string) =>
   customType<{ data: Uint8Array; driverData: Uint8Array }>({
     dataType() {
-      return "mediumblob"
+      return "bytea"
     },
     toDriver(value) {
       return encryptDatabaseBytes(value)
@@ -205,8 +205,9 @@ export const denTypeIdColumn = <TName extends DenTypeIdName>(
   })(columnName)
 
 export const timestamps = {
-  created_at: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-  updated_at: timestamp("updated_at", { fsp: 3 })
+  created_at: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+  updated_at: timestamp("updated_at", { precision: 3 })
     .notNull()
-    .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    .defaultNow()
+    .$onUpdate(() => new Date()),
 }

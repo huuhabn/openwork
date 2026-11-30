@@ -17,7 +17,8 @@ async function seedAdminAllowlist() {
         email,
         note: BOOTSTRAP_ADMIN_NOTE,
       })
-      .onDuplicateKeyUpdate({
+      .onConflictDoUpdate({
+        target: AdminAllowlistTable.email,
         set: {
           note: BOOTSTRAP_ADMIN_NOTE,
           updated_at: sql`CURRENT_TIMESTAMP(3)`,

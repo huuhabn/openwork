@@ -8,5 +8,5 @@ type Founder = typeof FreeAutoOrgFounderTable.$inferInsert
 
 export async function recordFreeAutoFounder(database: Db | Tx, organizationId: Founder["organization_id"], userId: Founder["founder_user_id"]) {
   await database.insert(FreeAutoOrgFounderTable).values({ organization_id: organizationId, founder_user_id: userId })
-    .onDuplicateKeyUpdate({ set: { founder_user_id: sql`${FreeAutoOrgFounderTable.founder_user_id}` } })
+    .onConflictDoNothing()
 }

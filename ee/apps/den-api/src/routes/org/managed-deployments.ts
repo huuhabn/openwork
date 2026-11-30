@@ -200,7 +200,7 @@ export function registerManagedDeploymentRoutes<T extends { Variables: OrgRouteV
       const { awsSignIn } = c.req.valid("json")
       if (!awsSignIn) await db.delete(ManagedDeploymentAwsSignInTable).where(eq(ManagedDeploymentAwsSignInTable.org_id, org.organization.id))
       else await db.insert(ManagedDeploymentAwsSignInTable).values({ org_id: org.organization.id, portal_url: awsSignIn.portalUrl, role_name: awsSignIn.roleName ?? "" })
-        .onDuplicateKeyUpdate({ set: { portal_url: awsSignIn.portalUrl, role_name: awsSignIn.roleName ?? "" } })
+        .onConflictDoUpdate({ target: ManagedDeploymentAwsSignInTable.org_id, set: { portal_url: awsSignIn.portalUrl, role_name: awsSignIn.roleName ?? "" } })
       markFeaturesUsed({ organizationId: org.organization.id, memberId: org.currentMember.id, keys: ["managedDeploymentAwsSignIn"] })
       return c.json({ awsSignIn })
     })

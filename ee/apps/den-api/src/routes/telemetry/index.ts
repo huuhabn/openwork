@@ -112,7 +112,15 @@ export function registerTelemetryRoutes<T extends { Variables: TelemetryRouteVar
           await db
             .insert(TelemetrySessionDimensionTable)
             .values(upsert.values)
-            .onDuplicateKeyUpdate({ set: upsert.update })
+            .onConflictDoUpdate({
+              target: [
+                TelemetrySessionDimensionTable.org_id,
+                TelemetrySessionDimensionTable.source,
+                TelemetrySessionDimensionTable.session_id,
+                TelemetrySessionDimensionTable.dimension_type,
+              ],
+              set: upsert.update,
+            })
         }
       } catch {
       }

@@ -16,6 +16,9 @@ export async function recordFreeAutoPurchase(input: {
     if (!member?.userId) return
     await db.insert(FreeAutoPurchaseTable).values({ subscription_id: subscription.id, user_id: member.userId,
       organization_id: row.organization_id, type: row.type, started_at: new Date(subscription.created * 1000), paid_at: paidAt })
-      .onDuplicateKeyUpdate({ set: { paid_at: sql`least(${FreeAutoPurchaseTable.paid_at}, values(paid_at))` } })
+      .onConflictDoUpdate({
+        target: FreeAutoPurchaseTable.subscription_id,
+        set: { paid_at: sql`least(${FreeAutoPurchaseTable.paid_at}, excluded.paid_at)` },
+      })
   } catch { appLogger.warn("Free Auto purchase behavior could not be recorded.") }
 }

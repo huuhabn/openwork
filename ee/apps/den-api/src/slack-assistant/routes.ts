@@ -251,7 +251,7 @@ export function registerSlackAssistantRoutes<T extends { Variables: OrgRouteVari
         await tx
           .insert(Installation)
           .values({ connectionId, organizationId: org.organization.id, ...body, signingSecret })
-          .onDuplicateKeyUpdate({ set: { ...body, signingSecret } })
+          .onConflictDoUpdate({ target: Installation.connectionId, set: { ...body, signingSecret } })
         return true
       })
       if (!saved) return c.json({ error: "connection_changed" }, 409)

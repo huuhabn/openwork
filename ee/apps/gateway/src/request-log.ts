@@ -111,7 +111,7 @@ export const insertRequestLogIntoDb: InsertRequestLog = async (row, options) => 
     return gatewayUsageWrites.start(row.org_membership_id, row.openwork_request_id, () => usageWriteDatabase().transaction((tx) => startGatewayUsageLog(tx, row, new Date(), options?.signal)), options?.signal)
   }
   await db.insert(GatewayRequestLogTable).values(row)
-    .onDuplicateKeyUpdate({ set: { id: sql`${GatewayRequestLogTable.id}` } })
+    .onConflictDoNothing()
 }
 
 export async function updateRequestLogInDb(row: GatewayRequestLogRow): Promise<boolean> {

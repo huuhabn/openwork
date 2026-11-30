@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { boolean, index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
 
 /**
@@ -7,7 +7,7 @@ import { denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
  * on members' desktops (packages/types/src/den/prompts.ts). Desktops append
  * every prompt assigned to a member to OpenWork's own instructions.
  */
-export const OrgPromptTable = mysqlTable(
+export const OrgPromptTable = pgTable(
   "org_prompt",
   {
     id: denTypeIdColumn("orgPrompt", "id").notNull().primaryKey(),
@@ -16,10 +16,10 @@ export const OrgPromptTable = mysqlTable(
     content: encryptedMediumTextColumn("content").notNull(),
     createdByOrgMemberId: denTypeIdColumn("member", "created_by_org_member_id"),
     updatedByOrgMemberId: denTypeIdColumn("member", "updated_by_org_member_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+      .defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [index("org_prompt_organization_id").on(table.organizationId)],
 )
@@ -28,7 +28,7 @@ export const OrgPromptTable = mysqlTable(
  * Who a prompt applies to, following the assignment pattern of other
  * organization items: everyone (`org_wide`), one member, or one team per row.
  */
-export const OrgPromptAccessTable = mysqlTable(
+export const OrgPromptAccessTable = pgTable(
   "org_prompt_access",
   {
     id: denTypeIdColumn("orgPromptAccess", "id").notNull().primaryKey(),
@@ -37,7 +37,7 @@ export const OrgPromptAccessTable = mysqlTable(
     orgWide: boolean("org_wide").notNull().default(false),
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("org_prompt_access_organization_id").on(table.organizationId),

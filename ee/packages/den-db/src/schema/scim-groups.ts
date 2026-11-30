@@ -1,7 +1,7 @@
-import { boolean, index, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
-export const ScimGroupTable = mysqlTable(
+export const ScimGroupTable = pgTable(
   "scim_group",
   {
     id: denTypeIdColumn("scimGroup", "id").notNull().primaryKey(),
@@ -12,8 +12,8 @@ export const ScimGroupTable = mysqlTable(
     externalIdKey: varchar("external_id_key", { length: 768 }),
     displayName: varchar("display_name", { length: 255 }).notNull(),
     teamId: denTypeIdColumn("team", "team_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("scim_group_scim_group_id").on(table.scimGroupId),
@@ -24,7 +24,7 @@ export const ScimGroupTable = mysqlTable(
   ],
 )
 
-export const ScimGroupMemberTable = mysqlTable(
+export const ScimGroupMemberTable = pgTable(
   "scim_group_member",
   {
     id: denTypeIdColumn("scimGroupMember", "id").notNull().primaryKey(),
@@ -36,8 +36,8 @@ export const ScimGroupMemberTable = mysqlTable(
     userId: denTypeIdColumn("user", "user_id"),
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamMemberId: denTypeIdColumn("teamMember", "team_member_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("scim_group_member_group_remote_user").on(table.groupId, table.remoteUserId),
@@ -49,19 +49,19 @@ export const ScimGroupMemberTable = mysqlTable(
   ],
 )
 
-export const ScimGroupRoleTable = mysqlTable(
+export const ScimGroupRoleTable = pgTable(
   "scim_group_role",
   {
     id: denTypeIdColumn("scimGroupRole", "id").notNull().primaryKey(),
     groupId: denTypeIdColumn("scimGroup", "group_id").notNull(),
     role: varchar("role", { length: 255 }).notNull(),
     roleKey: varchar("role_key", { length: 768 }).notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [uniqueIndex("scim_group_role_role_key").on(table.roleKey), index("scim_group_role_group_id").on(table.groupId)],
 )
 
-export const ScimGroupRoleGrantTable = mysqlTable(
+export const ScimGroupRoleGrantTable = pgTable(
   "scim_group_role_grant",
   {
     id: denTypeIdColumn("scimGroupRoleGrant", "id").notNull().primaryKey(),
@@ -72,7 +72,7 @@ export const ScimGroupRoleGrantTable = mysqlTable(
     role: varchar("role", { length: 255 }).notNull(),
     roleGrantKey: varchar("role_grant_key", { length: 768 }).notNull(),
     isRoleProjected: boolean("is_role_projected").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("scim_group_role_grant_role_grant_key").on(table.roleGrantKey),
@@ -82,7 +82,7 @@ export const ScimGroupRoleGrantTable = mysqlTable(
   ],
 )
 
-export const ScimUserTombstoneTable = mysqlTable(
+export const ScimUserTombstoneTable = pgTable(
   "scim_user_tombstone",
   {
     id: denTypeIdColumn("scimUserTombstone", "id").notNull().primaryKey(),
@@ -91,7 +91,7 @@ export const ScimUserTombstoneTable = mysqlTable(
     deprovisionedUserId: denTypeIdColumn("user", "deprovisioned_user_id"),
     externalId: varchar("external_id", { length: 191 }),
     email: varchar("email", { length: 191 }),
-    deprovisionedAt: timestamp("deprovisioned_at", { fsp: 3 }).notNull().defaultNow(),
+    deprovisionedAt: timestamp("deprovisioned_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     uniqueIndex("scim_user_tombstone_org_user").on(table.organizationId, table.deprovisionedUserId),

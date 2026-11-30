@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm"
-import { index, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn } from "../columns"
 
 export const remoteMcpAppStatusValues = ["active", "retired"] as const
@@ -9,7 +9,7 @@ export const remoteMcpAppStatusValues = ["active", "retired"] as const
  * manifest live in immutable ConfigObjectVersion rows; this table only points
  * at the explicitly selected revision and remembers the import source.
  */
-export const RemoteMcpAppTable = mysqlTable(
+export const RemoteMcpAppTable = pgTable(
   "remote_mcp_app",
   {
     configObjectId: denTypeIdColumn("configObject", "config_object_id").notNull().primaryKey(),
@@ -18,10 +18,10 @@ export const RemoteMcpAppTable = mysqlTable(
     activeVersionId: denTypeIdColumn("configObjectVersion", "active_version_id"),
     sourceUrl: varchar("source_url", { length: 2048 }).notNull(),
     resolvedSourceUrl: varchar("resolved_source_url", { length: 2048 }).notNull(),
-    status: mysqlEnum("status", remoteMcpAppStatusValues).notNull().default("active"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    retiredAt: timestamp("retired_at", { fsp: 3 }),
+    status: text("status", { enum: remoteMcpAppStatusValues }).notNull().default("active"),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
+    retiredAt: timestamp("retired_at", { precision: 3 }),
   },
   (table) => [
     index("remote_mcp_app_organization_id").on(table.organizationId),

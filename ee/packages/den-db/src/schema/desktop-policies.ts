@@ -1,11 +1,11 @@
 import { relations, sql } from "drizzle-orm"
-import { boolean, index, int, json, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { boolean, index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { DesktopPolicyDocument } from "@openwork/types/den/desktop-policies"
 import { denTypeIdColumn } from "../columns"
 import { MemberTable, OrganizationTable } from "./org"
 import { TeamTable } from "./teams"
 
-export const DesktopPolicyTable = mysqlTable(
+export const DesktopPolicyTable = pgTable(
   "desktop_policy",
   {
     externalKey: varchar("external_key", { length: 128 }),
@@ -14,14 +14,14 @@ export const DesktopPolicyTable = mysqlTable(
     policyName: varchar("policy_name", { length: 255 }).notNull(),
     isDefault: boolean("is_default"),
     isEnabled: boolean("is_enabled").notNull().default(true),
-    priority: int("priority").notNull().default(0),
+    priority: integer("priority").notNull().default(0),
     policy: json("policy").$type<DesktopPolicyDocument>().notNull().default(sql`(json_object())`),
     createdByOrgMemberId: denTypeIdColumn("member", "created_by_org_member_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 })
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 })
       .notNull()
-      .default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+      .defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
   },
   (table) => [
     uniqueIndex("desktop_policy_org_external_key").on(table.organizationId, table.externalKey),
@@ -33,7 +33,7 @@ export const DesktopPolicyTable = mysqlTable(
   ],
 )
 
-export const DesktopPolicyMemberTable = mysqlTable(
+export const DesktopPolicyMemberTable = pgTable(
   "desktop_policy_member",
   {
     id: denTypeIdColumn("desktopPolicyMember", "id").notNull().primaryKey(),
@@ -42,7 +42,7 @@ export const DesktopPolicyMemberTable = mysqlTable(
     orgMemberId: denTypeIdColumn("member", "org_member_id"),
     teamId: denTypeIdColumn("team", "team_id"),
     role: varchar("role", { length: 64 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("desktop_policy_member_organization_id").on(table.organizationId),

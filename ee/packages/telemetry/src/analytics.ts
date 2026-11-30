@@ -176,7 +176,7 @@ export async function queryWindowMetrics(db: Db, orgId: TelemetryOrgId, since: D
 export function selectWindowMetrics(db: Db, orgId: TelemetryOrgId, since: Date, filter: DimensionFilter | null): PromiseLike<WindowMetricsRow[]> {
   return db
     .select(windowMetricsSelection())
-    .from(TelemetryEventTable, orgWindowScan(filter))
+    .from(TelemetryEventTable)
     .where(and(...telemetryWindowConditions(orgId, since, filter)))
 }
 
@@ -222,7 +222,7 @@ function selectWindowEvents(db: Db, orgId: TelemetryOrgId, start: Date, filter: 
       sessionId: sql<string | null>`${TelemetryEventTable.session_id}`.as("window_session_id"),
       eventType: sql<string>`${TelemetryEventTable.event_type}`.as("window_event_type"),
     })
-    .from(TelemetryEventTable, orgWindowScan(filter))
+    .from(TelemetryEventTable)
     .where(and(...telemetryWindowConditions(orgId, start, filter)))
     .limit(Number.MAX_SAFE_INTEGER)
     .as("window_events")
@@ -245,7 +245,7 @@ export function selectWeeklyActiveMembers(db: Db, orgId: TelemetryOrgId, start: 
       week,
       count: sql<number>`count(distinct ${TelemetryEventTable.member_id})`,
     })
-    .from(TelemetryEventTable, orgWindowScan(null))
+    .from(TelemetryEventTable)
     .where(and(...telemetryWindowConditions(orgId, start, null)))
     .groupBy(week)
     .orderBy(week)
@@ -263,7 +263,7 @@ export function selectModelDimensionUsage(db: Db, orgId: TelemetryOrgId, since: 
       sessionId: sql<string | null>`${TelemetryEventTable.session_id}`.as("window_session_id"),
       source: sql<string>`coalesce(${TelemetryEventTable.source}, 'unknown')`.as("window_source"),
     })
-    .from(TelemetryEventTable, orgWindowScan(filter))
+    .from(TelemetryEventTable)
     .where(and(...telemetryWindowConditions(orgId, since, filter)))
     .as("window_sessions")
 

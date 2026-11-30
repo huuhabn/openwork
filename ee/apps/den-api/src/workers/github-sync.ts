@@ -342,7 +342,7 @@ async function seedGithubReconcileRows(now: Date) {
           pausedRevisionAt: legacy?.pausedRevisionAt ?? null,
           status: legacy?.status ?? "ok",
         }
-      })).onDuplicateKeyUpdate({ set: { connectorTargetId: sql`${ConnectorTargetReconcileTable.connectorTargetId}` } })
+      })).onConflictDoNothing()
       seeded += targets.length
     }
     if (missing.length < GITHUB_RECONCILE_SEED_LIMIT) break

@@ -1,18 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import {
-  boolean,
-  char,
-  index,
-  int,
-  json,
-  mysqlEnum,
-  mysqlTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  varchar,
-} from "drizzle-orm/mysql-core"
+import { boolean, char, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { denTypeIdColumn, encryptedColumn, encryptedMediumBlobColumn, encryptedMediumTextColumn } from "../../columns"
 import { MemberTable, OrganizationTable } from "../org"
 import { TeamTable } from "../teams"
@@ -41,26 +28,26 @@ function encryptedJsonColumn<TData extends Record<string, unknown> | Array<unkno
   })
 }
 
-export const ConfigObjectTable = mysqlTable(
+export const ConfigObjectTable = pgTable(
   "config_object",
   {
     id: denTypeIdColumn("configObject", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     externalKey: varchar("external_key", { length: 128 }),
-    objectType: mysqlEnum("object_type", configObjectTypeValues).notNull(),
-    sourceMode: mysqlEnum("source_mode", configObjectSourceModeValues).notNull(),
+    objectType: text("object_type", { enum: configObjectTypeValues }).notNull(),
+    sourceMode: text("source_mode", { enum: configObjectSourceModeValues }).notNull(),
     title: varchar("title", { length: 255 }).notNull(),
     description: text("description"),
     searchText: text("search_text"),
     currentFileName: varchar("current_file_name", { length: 255 }),
     currentFileExtension: varchar("current_file_extension", { length: 64 }),
     currentRelativePath: varchar("current_relative_path", { length: 255 }),
-    status: mysqlEnum("status", configObjectStatusValues).notNull().default("active"),
+    status: text("status", { enum: configObjectStatusValues }).notNull().default("active"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
   },
   (table) => [
     index("config_object_organization_id").on(table.organizationId),
@@ -74,7 +61,7 @@ export const ConfigObjectTable = mysqlTable(
   ],
 )
 
-export const ConfigObjectVersionTable = mysqlTable(
+export const ConfigObjectVersionTable = pgTable(
   "config_object_version",
   {
     id: denTypeIdColumn("configObjectVersion", "id").notNull().primaryKey(),
@@ -83,12 +70,12 @@ export const ConfigObjectVersionTable = mysqlTable(
     normalizedPayloadJson: encryptedJsonColumn<Record<string, unknown> | null>("normalized_payload_json"),
     rawSourceText: encryptedMediumTextColumn("raw_source_text"),
     schemaVersion: varchar("schema_version", { length: 100 }),
-    createdVia: mysqlEnum("created_via", configObjectCreatedViaValues).notNull(),
+    createdVia: text("created_via", { enum: configObjectCreatedViaValues }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
     connectorSyncEventId: denTypeIdColumn("connectorSyncEvent", "connector_sync_event_id"),
     sourceRevisionRef: varchar("source_revision_ref", { length: 255 }),
     isDeletedVersion: boolean("is_deleted_version").notNull().default(false),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("config_object_version_organization_id").on(table.organizationId),
@@ -106,19 +93,19 @@ export const ConfigObjectVersionTable = mysqlTable(
  * reuses its row, and reading a version's file list never loads contents.
  * Rows are written before the version that names them and never changed.
  */
-export const SkillFileBlobTable = mysqlTable(
+export const SkillFileBlobTable = pgTable(
   "skill_file_blob",
   {
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     sha256: char("sha256", { length: 64 }).notNull(),
-    size: int("size").notNull(),
+    size: integer("size").notNull(),
     bytes: encryptedMediumBlobColumn("bytes").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ name: "skill_file_blob_pk", columns: [table.organizationId, table.sha256] })],
 )
 
-export const PluginTable = mysqlTable(
+export const PluginTable = pgTable(
   "plugin",
   {
     id: denTypeIdColumn("plugin", "id").notNull().primaryKey(),
@@ -129,11 +116,11 @@ export const PluginTable = mysqlTable(
     sourceRepositoryUrl: varchar("source_repository_url", { length: 1024 }),
     sourceFormat: varchar("source_format", { length: 64 }),
     sourceSchemaVersion: varchar("source_schema_version", { length: 100 }),
-    status: mysqlEnum("status", pluginStatusValues).notNull().default("active"),
+    status: text("status", { enum: pluginStatusValues }).notNull().default("active"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
   },
   (table) => [
     index("plugin_organization_id").on(table.organizationId),
@@ -146,7 +133,7 @@ export const PluginTable = mysqlTable(
   ],
 )
 
-export const MarketplaceTable = mysqlTable(
+export const MarketplaceTable = pgTable(
   "marketplace",
   {
     externalKey: varchar("external_key", { length: 128 }),
@@ -155,11 +142,11 @@ export const MarketplaceTable = mysqlTable(
     name: varchar("name", { length: 255 }).notNull(),
     description: text("description"),
     logoUrl: varchar("logo_url", { length: 1024 }),
-    status: mysqlEnum("status", marketplaceStatusValues).notNull().default("active"),
+    status: text("status", { enum: marketplaceStatusValues }).notNull().default("active"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
   },
   (table) => [
     uniqueIndex("marketplace_org_external_key").on(table.organizationId, table.externalKey),
@@ -171,17 +158,17 @@ export const MarketplaceTable = mysqlTable(
   ],
 )
 
-export const MarketplacePluginTable = mysqlTable(
+export const MarketplacePluginTable = pgTable(
   "marketplace_plugin",
   {
     id: denTypeIdColumn("marketplacePlugin", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     marketplaceId: denTypeIdColumn("marketplace", "marketplace_id").notNull(),
     pluginId: denTypeIdColumn("plugin", "plugin_id").notNull(),
-    membershipSource: mysqlEnum("membership_source", membershipSourceValues).notNull().default("manual"),
+    membershipSource: text("membership_source", { enum: membershipSourceValues }).notNull().default("manual"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("marketplace_plugin_organization_id").on(table.organizationId),
@@ -190,7 +177,7 @@ export const MarketplacePluginTable = mysqlTable(
   ],
 )
 
-export const MarketplaceAccessGrantTable = mysqlTable(
+export const MarketplaceAccessGrantTable = pgTable(
   "marketplace_access_grant",
   {
     id: denTypeIdColumn("marketplaceAccessGrant", "id").notNull().primaryKey(),
@@ -199,10 +186,10 @@ export const MarketplaceAccessGrantTable = mysqlTable(
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
     orgWide: boolean("org_wide").notNull().default(false),
-    role: mysqlEnum("role", accessRoleValues).notNull(),
+    role: text("role", { enum: accessRoleValues }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("marketplace_access_grant_organization_id").on(table.organizationId),
@@ -214,18 +201,18 @@ export const MarketplaceAccessGrantTable = mysqlTable(
   ],
 )
 
-export const PluginConfigObjectTable = mysqlTable(
+export const PluginConfigObjectTable = pgTable(
   "plugin_config_object",
   {
     id: denTypeIdColumn("pluginConfigObject", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     pluginId: denTypeIdColumn("plugin", "plugin_id").notNull(),
     configObjectId: denTypeIdColumn("configObject", "config_object_id").notNull(),
-    membershipSource: mysqlEnum("membership_source", membershipSourceValues).notNull().default("manual"),
+    membershipSource: text("membership_source", { enum: membershipSourceValues }).notNull().default("manual"),
     connectorMappingId: denTypeIdColumn("connectorMapping", "connector_mapping_id"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("plugin_config_object_organization_id").on(table.organizationId),
@@ -235,7 +222,7 @@ export const PluginConfigObjectTable = mysqlTable(
   ],
 )
 
-export const ConfigObjectAccessGrantTable = mysqlTable(
+export const ConfigObjectAccessGrantTable = pgTable(
   "config_object_access_grant",
   {
     id: denTypeIdColumn("configObjectAccessGrant", "id").notNull().primaryKey(),
@@ -244,10 +231,10 @@ export const ConfigObjectAccessGrantTable = mysqlTable(
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
     orgWide: boolean("org_wide").notNull().default(false),
-    role: mysqlEnum("role", accessRoleValues).notNull(),
+    role: text("role", { enum: accessRoleValues }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("config_object_access_grant_organization_id").on(table.organizationId),
@@ -259,7 +246,7 @@ export const ConfigObjectAccessGrantTable = mysqlTable(
   ],
 )
 
-export const PluginAccessGrantTable = mysqlTable(
+export const PluginAccessGrantTable = pgTable(
   "plugin_access_grant",
   {
     id: denTypeIdColumn("pluginAccessGrant", "id").notNull().primaryKey(),
@@ -268,10 +255,10 @@ export const PluginAccessGrantTable = mysqlTable(
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
     orgWide: boolean("org_wide").notNull().default(false),
-    role: mysqlEnum("role", accessRoleValues).notNull(),
+    role: text("role", { enum: accessRoleValues }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("plugin_access_grant_organization_id").on(table.organizationId),
@@ -283,20 +270,20 @@ export const PluginAccessGrantTable = mysqlTable(
   ],
 )
 
-export const ConnectorAccountTable = mysqlTable(
+export const ConnectorAccountTable = pgTable(
   "connector_account",
   {
     id: denTypeIdColumn("connectorAccount", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }).notNull(),
     externalAccountRef: varchar("external_account_ref", { length: 255 }),
     displayName: varchar("display_name", { length: 255 }).notNull(),
-    status: mysqlEnum("status", connectorAccountStatusValues).notNull().default("active"),
+    status: text("status", { enum: connectorAccountStatusValues }).notNull().default("active"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
     metadataJson: json("metadata_json").$type<Record<string, unknown> | null>(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("connector_account_created_by_org_membership_id").on(table.createdByOrgMembershipId),
@@ -307,23 +294,23 @@ export const ConnectorAccountTable = mysqlTable(
   ],
 )
 
-export const ConnectorInstanceTable = mysqlTable(
+export const ConnectorInstanceTable = pgTable(
   "connector_instance",
   {
     id: denTypeIdColumn("connectorInstance", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     connectorAccountId: denTypeIdColumn("connectorAccount", "connector_account_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }),
     name: varchar("name", { length: 255 }).notNull(),
-    status: mysqlEnum("status", connectorInstanceStatusValues).notNull().default("active"),
+    status: text("status", { enum: connectorInstanceStatusValues }).notNull().default("active"),
     instanceConfigJson: json("instance_config_json").$type<Record<string, unknown> | null>(),
-    lastSyncedAt: timestamp("last_synced_at", { fsp: 3 }),
-    lastSyncStatus: mysqlEnum("last_sync_status", connectorSyncStatusValues),
+    lastSyncedAt: timestamp("last_synced_at", { precision: 3 }),
+    lastSyncStatus: text("last_sync_status", { enum: connectorSyncStatusValues }),
     lastSyncCursor: text("last_sync_cursor"),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("connector_instance_connector_account_id").on(table.connectorAccountId),
@@ -334,7 +321,7 @@ export const ConnectorInstanceTable = mysqlTable(
   ],
 )
 
-export const ConnectorInstanceAccessGrantTable = mysqlTable(
+export const ConnectorInstanceAccessGrantTable = pgTable(
   "connector_instance_access_grant",
   {
     id: denTypeIdColumn("connectorInstanceAccessGrant", "id").notNull().primaryKey(),
@@ -343,10 +330,10 @@ export const ConnectorInstanceAccessGrantTable = mysqlTable(
     orgMembershipId: denTypeIdColumn("member", "org_membership_id"),
     teamId: denTypeIdColumn("team", "team_id"),
     orgWide: boolean("org_wide").notNull().default(false),
-    role: mysqlEnum("role", accessRoleValues).notNull(),
+    role: text("role", { enum: accessRoleValues }).notNull(),
     createdByOrgMembershipId: denTypeIdColumn("member", "created_by_org_membership_id").notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    removedAt: timestamp("removed_at", { fsp: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    removedAt: timestamp("removed_at", { precision: 3 }),
   },
   (table) => [
     index("connector_instance_access_grant_organization_id").on(table.organizationId),
@@ -358,19 +345,19 @@ export const ConnectorInstanceAccessGrantTable = mysqlTable(
   ],
 )
 
-export const ConnectorTargetTable = mysqlTable(
+export const ConnectorTargetTable = pgTable(
   "connector_target",
   {
     id: denTypeIdColumn("connectorTarget", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }).notNull(),
-    targetKind: mysqlEnum("target_kind", connectorTargetKindValues).notNull(),
+    targetKind: text("target_kind", { enum: connectorTargetKindValues }).notNull(),
     externalTargetRef: varchar("external_target_ref", { length: 255 }),
     targetConfigJson: json("target_config_json").$type<Record<string, unknown>>().notNull(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("connector_target_organization_id").on(table.organizationId),
@@ -381,23 +368,23 @@ export const ConnectorTargetTable = mysqlTable(
   ],
 )
 
-export const ConnectorMappingTable = mysqlTable(
+export const ConnectorMappingTable = pgTable(
   "connector_mapping",
   {
     id: denTypeIdColumn("connectorMapping", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id").notNull(),
     connectorTargetId: denTypeIdColumn("connectorTarget", "connector_target_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }),
-    mappingKind: mysqlEnum("mapping_kind", connectorMappingKindValues).notNull(),
+    mappingKind: text("mapping_kind", { enum: connectorMappingKindValues }).notNull(),
     selector: varchar("selector", { length: 255 }).notNull(),
-    objectType: mysqlEnum("object_type", configObjectTypeValues).notNull(),
+    objectType: text("object_type", { enum: configObjectTypeValues }).notNull(),
     pluginId: denTypeIdColumn("plugin", "plugin_id"),
     autoAddToPlugin: boolean("auto_add_to_plugin").notNull().default(false),
     mappingConfigJson: json("mapping_config_json").$type<Record<string, unknown> | null>(),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
   },
   (table) => [
     index("connector_mapping_organization_id").on(table.organizationId),
@@ -408,24 +395,24 @@ export const ConnectorMappingTable = mysqlTable(
   ],
 )
 
-export const ConnectorSyncEventTable = mysqlTable(
+export const ConnectorSyncEventTable = pgTable(
   "connector_sync_event",
   {
     id: denTypeIdColumn("connectorSyncEvent", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id").notNull(),
     connectorTargetId: denTypeIdColumn("connectorTarget", "connector_target_id"),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }),
-    eventType: mysqlEnum("event_type", connectorSyncEventTypeValues).notNull(),
+    eventType: text("event_type", { enum: connectorSyncEventTypeValues }).notNull(),
     externalEventRef: varchar("external_event_ref", { length: 255 }),
     sourceRevisionRef: varchar("source_revision_ref", { length: 255 }),
-    status: mysqlEnum("status", connectorSyncStatusValues).notNull().default("pending"),
-    attemptCount: int("attempt_count").notNull().default(0),
-    nextAttemptAt: timestamp("next_attempt_at", { fsp: 3 }),
+    status: text("status", { enum: connectorSyncStatusValues }).notNull().default("pending"),
+    attemptCount: integer("attempt_count").notNull().default(0),
+    nextAttemptAt: timestamp("next_attempt_at", { precision: 3 }),
     summaryJson: json("summary_json").$type<Record<string, unknown> | null>(),
-    startedAt: timestamp("started_at", { fsp: 3 }).notNull().defaultNow(),
-    completedAt: timestamp("completed_at", { fsp: 3 }),
+    startedAt: timestamp("started_at", { precision: 3 }).notNull().defaultNow(),
+    completedAt: timestamp("completed_at", { precision: 3 }),
   },
   (table) => [
     index("connector_sync_event_organization_id").on(table.organizationId),
@@ -451,19 +438,19 @@ export const connectorTargetReconcileStatusValues = ["ok", "retrying", "paused"]
  * have no next_probe_at: they wait until the target, its instance or its
  * account changes after paused_revision_at.
  */
-export const ConnectorTargetReconcileTable = mysqlTable(
+export const ConnectorTargetReconcileTable = pgTable(
   "connector_target_reconcile",
   {
     connectorTargetId: denTypeIdColumn("connectorTarget", "connector_target_id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
-    status: mysqlEnum("status", connectorTargetReconcileStatusValues).notNull().default("ok"),
-    nextProbeAt: timestamp("next_probe_at", { fsp: 3 }),
-    lastProbedAt: timestamp("last_probed_at", { fsp: 3 }),
-    failureCount: int("failure_count").notNull().default(0),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
+    status: text("status", { enum: connectorTargetReconcileStatusValues }).notNull().default("ok"),
+    nextProbeAt: timestamp("next_probe_at", { precision: 3 }),
+    lastProbedAt: timestamp("last_probed_at", { precision: 3 }),
+    failureCount: integer("failure_count").notNull().default(0),
     error: varchar("error", { length: 1024 }),
-    pausedRevisionAt: timestamp("paused_revision_at", { fsp: 3 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    pausedRevisionAt: timestamp("paused_revision_at", { precision: 3 }),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("connector_target_reconcile_type_next_probe").on(table.connectorType, table.nextProbeAt, table.connectorTargetId),
@@ -472,7 +459,7 @@ export const ConnectorTargetReconcileTable = mysqlTable(
   ],
 )
 
-export const ConnectorSourceBindingTable = mysqlTable(
+export const ConnectorSourceBindingTable = pgTable(
   "connector_source_binding",
   {
     id: denTypeIdColumn("connectorSourceBinding", "id").notNull().primaryKey(),
@@ -481,15 +468,15 @@ export const ConnectorSourceBindingTable = mysqlTable(
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id").notNull(),
     connectorTargetId: denTypeIdColumn("connectorTarget", "connector_target_id").notNull(),
     connectorMappingId: denTypeIdColumn("connectorMapping", "connector_mapping_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }),
     externalLocator: varchar("external_locator", { length: 255 }).notNull(),
     externalStableRef: varchar("external_stable_ref", { length: 255 }),
     lastSeenSourceRevisionRef: varchar("last_seen_source_revision_ref", { length: 255 }),
-    status: mysqlEnum("status", configObjectStatusValues).notNull().default("active"),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
-    updatedAt: timestamp("updated_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)`),
-    deletedAt: timestamp("deleted_at", { fsp: 3 }),
+    status: text("status", { enum: configObjectStatusValues }).notNull().default("active"),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date()),
+    deletedAt: timestamp("deleted_at", { precision: 3 }),
   },
   (table) => [
     index("connector_source_binding_organization_id").on(table.organizationId),
@@ -501,7 +488,7 @@ export const ConnectorSourceBindingTable = mysqlTable(
   ],
 )
 
-export const ConnectorSourceTombstoneTable = mysqlTable(
+export const ConnectorSourceTombstoneTable = pgTable(
   "connector_source_tombstone",
   {
     id: denTypeIdColumn("connectorSourceTombstone", "id").notNull().primaryKey(),
@@ -509,13 +496,13 @@ export const ConnectorSourceTombstoneTable = mysqlTable(
     connectorInstanceId: denTypeIdColumn("connectorInstance", "connector_instance_id").notNull(),
     connectorTargetId: denTypeIdColumn("connectorTarget", "connector_target_id").notNull(),
     connectorMappingId: denTypeIdColumn("connectorMapping", "connector_mapping_id").notNull(),
-    connectorType: mysqlEnum("connector_type", connectorTypeValues).notNull(),
+    connectorType: text("connector_type", { enum: connectorTypeValues }).notNull(),
     remoteId: varchar("remote_id", { length: 255 }),
     externalLocator: varchar("external_locator", { length: 255 }).notNull(),
     formerConfigObjectId: denTypeIdColumn("configObject", "former_config_object_id").notNull(),
     deletedInSyncEventId: denTypeIdColumn("connectorSyncEvent", "deleted_in_sync_event_id").notNull(),
     deletedSourceRevisionRef: varchar("deleted_source_revision_ref", { length: 255 }),
-    createdAt: timestamp("created_at", { fsp: 3 }).notNull().defaultNow(),
+    createdAt: timestamp("created_at", { precision: 3 }).notNull().defaultNow(),
   },
   (table) => [
     index("connector_source_tombstone_organization_id").on(table.organizationId),

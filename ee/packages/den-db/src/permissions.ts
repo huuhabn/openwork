@@ -6,7 +6,7 @@ import {
   type PermissionDefaultSetKey,
   type PermissionKey,
 } from "@openwork/types/den/permissions"
-import { alias } from "drizzle-orm/mysql-core"
+import { alias } from "drizzle-orm/pg-core"
 import type { createDenDb } from "./client"
 import { and, asc, desc, eq, inArray, isNotNull, isNull, or } from "./drizzle"
 import {

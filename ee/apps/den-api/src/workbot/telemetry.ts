@@ -82,18 +82,18 @@ async function writeWorkbotEvent(actor: WorkbotTelemetryActor, type: string, ide
         id, org_id: normalizeDenTypeId("organization", actor.organizationId), member_id: normalizeDenTypeId("member", actor.memberId),
         event_type: type, event_timestamp: at, source: "workbot", session_id: sessionId,
         success: type.endsWith("_failed") ? false : true,
-      }).onDuplicateKeyUpdate({ set: { id: sql`${TelemetryEventTable.id}` } })
+      }).onConflictDoNothing()
       await tx.insert(TelemetrySessionDimensionTable).values({
         id: createDenTypeId("telemetrySessionDimension"), org_id: normalizeDenTypeId("organization", actor.organizationId),
         session_id: sessionId, source: "workbot", dimension_type: "workbot", dimension_value: type, dimension_label: type,
         metadata: facts, last_seen_at: at,
-      }).onDuplicateKeyUpdate({ set: { id: sql`${TelemetrySessionDimensionTable.id}` } })
+      }).onConflictDoNothing()
       if (facts.model) {
         await tx.insert(TelemetrySessionDimensionTable).values({
           id: createDenTypeId("telemetrySessionDimension"), org_id: normalizeDenTypeId("organization", actor.organizationId),
           session_id: sessionId, source: "workbot", dimension_type: "model", dimension_value: facts.model, dimension_label: facts.model,
           last_seen_at: at,
-        }).onDuplicateKeyUpdate({ set: { id: sql`${TelemetrySessionDimensionTable.id}` } })
+        }).onConflictDoNothing()
       }
     })
   } catch {

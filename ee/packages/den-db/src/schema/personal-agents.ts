@@ -1,5 +1,5 @@
 import { relations, sql } from "drizzle-orm"
-import { bigint, boolean, index, int, mysqlEnum, mysqlTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/mysql-core"
+import { bigint, boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { PersonalAgentChange, PersonalAgentEventDetail } from "@openwork/types/den/personal-agents"
 import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, timestamps } from "../columns"
 
@@ -8,19 +8,19 @@ import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, timestamp
  * Automation with `agent_id`) can pin the exact brief it runs with. What the
  * agent may use is in `tool_permission_rule`, read when a tool is called.
  */
-export const PersonalAgentTable = mysqlTable(
+export const PersonalAgentTable = pgTable(
   "personal_agent",
   {
     id: denTypeIdColumn("personalAgent", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     owner_member_id: denTypeIdColumn("member", "owner_member_id").notNull(),
     name: varchar("name", { length: 120 }).notNull(),
-    state: mysqlEnum("state", ["active", "archived"]).notNull().default("active"),
+    state: text("state", { enum: ["active", "archived"] }).notNull().default("active"),
     current_revision_id: denTypeIdColumn("personalAgentRevision", "current_revision_id").notNull(),
-    archived_at: timestamp("archived_at", { fsp: 3 }),
-    paused_at: timestamp("paused_at", { fsp: 3 }),
+    archived_at: timestamp("archived_at", { precision: 3 }),
+    paused_at: timestamp("paused_at", { precision: 3 }),
     paused_by_member_id: denTypeIdColumn("member", "paused_by_member_id"),
-    admin_monthly_budget_micros: bigint("admin_monthly_budget_micros", { mode: "number", unsigned: true }),
+    admin_monthly_budget_micros: bigint("admin_monthly_budget_micros", { mode: "number" }),
     created_by_member_id: denTypeIdColumn("member", "created_by_member_id"),
     idempotency_key: varchar("idempotency_key", { length: 128 }),
     legacy_connector_access: boolean("legacy_connector_access").notNull().default(true),
@@ -34,14 +34,14 @@ export const PersonalAgentTable = mysqlTable(
 )
 
 /** Who else may use an agent, and how far. The owner is not listed here. */
-export const PersonalAgentShareTable = mysqlTable(
+export const PersonalAgentShareTable = pgTable(
   "personal_agent_share",
   {
     id: denTypeIdColumn("personalAgentShare", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     agent_id: denTypeIdColumn("personalAgent", "agent_id").notNull(),
     member_id: denTypeIdColumn("member", "member_id").notNull(),
-    role: mysqlEnum("role", ["manager", "collaborator"]).notNull(),
+    role: text("role", { enum: ["manager", "collaborator"] }).notNull(),
     created_by_member_id: denTypeIdColumn("member", "created_by_member_id").notNull(),
     ...timestamps,
   },
@@ -56,18 +56,18 @@ export const PersonalAgentShareTable = mysqlTable(
  * manager's change to the job, a routine, the tool settings or the memory.
  * A tool that waits for a yes is a `tool_approval`.
  */
-export const PersonalAgentRequestTable = mysqlTable(
+export const PersonalAgentRequestTable = pgTable(
   "personal_agent_request",
   {
     id: denTypeIdColumn("personalAgentRequest", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     agent_id: denTypeIdColumn("personalAgent", "agent_id").notNull(),
-    status: mysqlEnum("status", ["pending", "denied", "approved"]).notNull().default("pending"),
+    status: text("status", { enum: ["pending", "denied", "approved"] }).notNull().default("pending"),
     requested_by_member_id: denTypeIdColumn("member", "requested_by_member_id").notNull(),
     summary: varchar("summary", { length: 500 }),
     change: compatJsonColumn<PersonalAgentChange>("change").notNull(),
     decided_by_member_id: denTypeIdColumn("member", "decided_by_member_id"),
-    decided_at: timestamp("decided_at", { fsp: 3 }),
+    decided_at: timestamp("decided_at", { precision: 3 }),
     ...timestamps,
   },
   (table) => [
@@ -76,7 +76,7 @@ export const PersonalAgentRequestTable = mysqlTable(
 )
 
 /** Which desktop chat a member uses for an agent, per workspace, so it follows them. A pointer, never a transcript. */
-export const PersonalAgentChatTable = mysqlTable(
+export const PersonalAgentChatTable = pgTable(
   "personal_agent_chat",
   {
     id: denTypeIdColumn("personalAgentChat", "id").notNull().primaryKey(),
@@ -97,7 +97,7 @@ export const PersonalAgentChatTable = mysqlTable(
  * collaborators, next to the people it is shared with one by one. `auto_add`
  * puts the agent in those people's sidebar without them opening it first.
  */
-export const PersonalAgentAudienceTable = mysqlTable(
+export const PersonalAgentAudienceTable = pgTable(
   "personal_agent_audience",
   {
     id: denTypeIdColumn("personalAgentAudience", "id").notNull().primaryKey(),
@@ -120,7 +120,7 @@ export const PersonalAgentAudienceTable = mysqlTable(
  * who runs the agent acts through it on that connection. Only where the
  * organization allows shared logins.
  */
-export const PersonalAgentSharedLoginTable = mysqlTable(
+export const PersonalAgentSharedLoginTable = pgTable(
   "personal_agent_shared_login",
   {
     id: denTypeIdColumn("personalAgentSharedLogin", "id").notNull().primaryKey(),
@@ -142,12 +142,12 @@ export const PersonalAgentSharedLoginTable = mysqlTable(
  * spend in a month. Tool rules and written rules are the organization's tool
  * permissions (`tool_permission_rule`, `tool_permission_org_policy`).
  */
-export const PersonalAgentOrgPolicyTable = mysqlTable(
+export const PersonalAgentOrgPolicyTable = pgTable(
   "personal_agent_org_policy",
   {
     organization_id: denTypeIdColumn("organization", "organization_id").notNull().primaryKey(),
-    monthly_budget_micros: bigint("monthly_budget_micros", { mode: "number", unsigned: true }),
-    share_mode: mysqlEnum("share_mode", ["everyone", "admins"]).notNull().default("everyone"),
+    monthly_budget_micros: bigint("monthly_budget_micros", { mode: "number" }),
+    share_mode: text("share_mode", { enum: ["everyone", "admins"] }).notNull().default("everyone"),
     shared_logins: boolean("shared_logins").notNull().default(false),
     updated_by_member_id: denTypeIdColumn("member", "updated_by_member_id").notNull(),
     ...timestamps,
@@ -160,13 +160,13 @@ export const PersonalAgentOrgPolicyTable = mysqlTable(
  * brief. `version` goes up on every write so two edits cannot overwrite each
  * other unseen.
  */
-export const PersonalAgentMemoryTable = mysqlTable(
+export const PersonalAgentMemoryTable = pgTable(
   "personal_agent_memory",
   {
     agent_id: denTypeIdColumn("personalAgent", "agent_id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
     notes: encryptedMediumTextColumn("notes").notNull(),
-    version: int("version").notNull().default(1),
+    version: integer("version").notNull().default(1),
     updated_by_member_id: denTypeIdColumn("member", "updated_by_member_id"),
     updated_by_run_id: denTypeIdColumn("automationRun", "updated_by_run_id"),
     ...timestamps,
@@ -177,7 +177,7 @@ export const PersonalAgentMemoryTable = mysqlTable(
 )
 
 /** What a routine's last run for the owner did, so the next run does not do it again. One row per routine. */
-export const PersonalAgentRoutineStateTable = mysqlTable(
+export const PersonalAgentRoutineStateTable = pgTable(
   "personal_agent_routine_state",
   {
     automation_id: denTypeIdColumn("automation", "automation_id").notNull().primaryKey(),
@@ -194,7 +194,7 @@ export const PersonalAgentRoutineStateTable = mysqlTable(
 )
 
 /** Who changed what about an agent. Never holds a brief, tool arguments or credentials. */
-export const PersonalAgentEventTable = mysqlTable(
+export const PersonalAgentEventTable = pgTable(
   "personal_agent_event",
   {
     id: denTypeIdColumn("personalAgentEvent", "id").notNull().primaryKey(),
@@ -203,7 +203,7 @@ export const PersonalAgentEventTable = mysqlTable(
     actor_member_id: denTypeIdColumn("member", "actor_member_id").notNull(),
     action: varchar("action", { length: 64 }).notNull(),
     detail: compatJsonColumn<PersonalAgentEventDetail>("detail").notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     index("personal_agent_event_org_created").on(table.organization_id, table.created_at),
@@ -211,17 +211,17 @@ export const PersonalAgentEventTable = mysqlTable(
   ],
 )
 
-export const PersonalAgentRevisionTable = mysqlTable(
+export const PersonalAgentRevisionTable = pgTable(
   "personal_agent_revision",
   {
     id: denTypeIdColumn("personalAgentRevision", "id").notNull().primaryKey(),
     agent_id: denTypeIdColumn("personalAgent", "agent_id").notNull(),
-    version: int("version").notNull(),
+    version: integer("version").notNull(),
     brief: encryptedMediumTextColumn("brief").notNull(),
-    default_execution_target: mysqlEnum("default_execution_target", ["desktop", "cloud"]).notNull().default("cloud"),
-    monthly_budget_micros: bigint("monthly_budget_micros", { mode: "number", unsigned: true }),
+    default_execution_target: text("default_execution_target", { enum: ["desktop", "cloud"] }).notNull().default("cloud"),
+    monthly_budget_micros: bigint("monthly_budget_micros", { mode: "number" }),
     digest: varchar("digest", { length: 128 }).notNull(),
-    created_at: timestamp("created_at", { fsp: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
+    created_at: timestamp("created_at", { precision: 3 }).notNull().default(sql`CURRENT_TIMESTAMP(3)`),
   },
   (table) => [
     uniqueIndex("personal_agent_revision_version").on(table.agent_id, table.version),
@@ -236,7 +236,7 @@ export const personalAgentRelations = relations(PersonalAgentTable, ({ one, many
   revisions: many(PersonalAgentRevisionTable),
 }))
 
-export const PersonalAgentConversationTable = mysqlTable("personal_agent_conversation", {
+export const PersonalAgentConversationTable = pgTable("personal_agent_conversation", {
   id: denTypeIdColumn("personalAgentChat", "id").notNull().primaryKey(),
   organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
   agent_id: denTypeIdColumn("personalAgent", "agent_id").notNull(),
@@ -246,15 +246,15 @@ export const PersonalAgentConversationTable = mysqlTable("personal_agent_convers
   uniqueIndex("personal_agent_conversation_member").on(table.organization_id, table.agent_id, table.member_id),
 ])
 
-export const PersonalAgentChatTurnTable = mysqlTable("personal_agent_chat_turn", {
+export const PersonalAgentChatTurnTable = pgTable("personal_agent_chat_turn", {
   id: denTypeIdColumn("personalAgentChatTurn", "id").notNull().primaryKey(),
   conversation_id: denTypeIdColumn("personalAgentChat", "conversation_id").notNull(),
   client_message_id: varchar("client_message_id", { length: 128 }).notNull(),
   message: encryptedMediumTextColumn("message").notNull(),
   reply: encryptedMediumTextColumn("reply"),
-  status: mysqlEnum("status", ["running", "succeeded", "failed"]).notNull(),
+  status: text("status", { enum: ["running", "succeeded", "failed"] }).notNull(),
   error: varchar("error", { length: 160 }),
-  finished_at: timestamp("finished_at", { fsp: 3 }),
+  finished_at: timestamp("finished_at", { precision: 3 }),
   ...timestamps,
 }, (table) => [
   uniqueIndex("personal_agent_chat_turn_client_message").on(table.conversation_id, table.client_message_id),

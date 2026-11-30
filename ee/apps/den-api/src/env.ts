@@ -25,7 +25,7 @@ const EnvSchema = z.object({
   DATABASE_READ_USERNAME: z.string().optional(),
   DATABASE_READ_PASSWORD: z.string().optional(),
   DEN_DB_ENCRYPTION_KEY: z.string().trim().min(32),
-  DB_MODE: z.enum(["mysql", "planetscale"]).optional(),
+  DB_MODE: z.enum(["postgres"]).optional(),
   BETTER_AUTH_SECRET: z.string().min(32),
   BETTER_AUTH_URL: z.string().trim().min(1).optional(),
   DEN_BASE_URL: z.string().trim().min(1).optional(),
@@ -250,26 +250,12 @@ const EnvSchema = z.object({
     })
   }
 
-  const inferredMode = value.DB_MODE ?? (value.DATABASE_URL ? "mysql" : "planetscale")
-
-  if (inferredMode === "mysql" && !value.DATABASE_URL) {
+  if (!value.DATABASE_URL) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
-      message: "DATABASE_URL is required when using mysql mode",
+      message: "DATABASE_URL is required for PostgreSQL",
       path: ["DATABASE_URL"],
     })
-  }
-
-  if (inferredMode === "planetscale") {
-    for (const key of ["DATABASE_HOST", "DATABASE_USERNAME", "DATABASE_PASSWORD"] as const) {
-      if (!value[key]) {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: `${key} is required when using planetscale mode`,
-          path: [key],
-        })
-      }
-    }
   }
 
   if ((value.CLOUD_RUNTIME_PROVIDER ?? value.PROVISIONER_MODE) === "daytona") {
@@ -679,8 +665,7 @@ const sandboxCreditUsd = Number.parseInt(optionalString(parsed.DEN_SANDBOX_CREDI
 export const env = {
   databaseUrl: parsed.DATABASE_URL,
   dbEncryptionKey: optionalString(parsed.DEN_DB_ENCRYPTION_KEY),
-  dbMode: parsed.DB_MODE ?? (parsed.DATABASE_URL ? "mysql" : "planetscale"),
-  planetscale: planetscaleCredentials,
+  dbMode: (parsed.DB_MODE ?? "postgres") as "postgres",
   readReplica: readReplicaCredentials,
   betterAuthSecret: parsed.BETTER_AUTH_SECRET,
   betterAuthUrl,

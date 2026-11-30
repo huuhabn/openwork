@@ -84,6 +84,9 @@ export async function foldWorkbotUsage(executor: DbTransaction, dayStart: Date, 
     .groupBy(raw.organization_id, raw.org_membership_id, workbotRawSession, raw.upstream_model, raw.requested_model)
   const rows = buildWorkbotUsageDayRows(dayStart, groups.map(({ upstream_model, requested_model, ...group }) => ({ ...group, model: upstream_model ?? requested_model })))
   if (!rows.length) return
-  const set = Object.fromEntries(WORKBOT_USAGE_SUM_COLUMNS.map((column) => [column, sql`${day[column]} + values(${sql.identifier(column)})`]))
-  await executor.insert(day).values(rows).onDuplicateKeyUpdate({ set })
+  const set = Object.fromEntries(WORKBOT_USAGE_SUM_COLUMNS.map((column) => [column, sql`${day[column]} + excluded.${sql.identifier(column)}`]))
+  await executor.insert(day).values(rows).onConflictDoUpdate({
+    target: [day.organization_id, day.day_start, day.org_membership_id, day.surface, day.model],
+    set,
+  })
 }

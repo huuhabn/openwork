@@ -1,4 +1,4 @@
-import { int, json, mysqlTable, primaryKey, timestamp, varchar } from "drizzle-orm/mysql-core"
+import { integer, json, pgTable, primaryKey, timestamp, varchar } from "drizzle-orm/pg-core"
 
 /**
  * Precomputed platform metrics for the admin Control Center. A background job
@@ -9,14 +9,14 @@ import { int, json, mysqlTable, primaryKey, timestamp, varchar } from "drizzle-o
  * A failed recompute keeps the last good `payload` and `computed_at` and
  * records `error`, so one broken metric never blanks the others.
  */
-export const AdminMetricSnapshotTable = mysqlTable("admin_metric_snapshot", {
+export const AdminMetricSnapshotTable = pgTable("admin_metric_snapshot", {
   metric_key: varchar("metric_key", { length: 64 }).notNull(),
   range_key: varchar("range_key", { length: 16 }).notNull(),
   payload: json("payload").$type<unknown>(),
-  computed_at: timestamp("computed_at", { fsp: 3 }),
-  duration_ms: int("duration_ms"),
+  computed_at: timestamp("computed_at", { precision: 3 }),
+  duration_ms: integer("duration_ms"),
   error: varchar("error", { length: 500 }),
-  attempted_at: timestamp("attempted_at", { fsp: 3 }).notNull().defaultNow(),
+  attempted_at: timestamp("attempted_at", { precision: 3 }).notNull().defaultNow(),
 }, (table) => [
   primaryKey({ name: "admin_metric_snapshot_metric_range", columns: [table.metric_key, table.range_key] }),
 ])
@@ -27,9 +27,9 @@ export const AdminMetricSnapshotTable = mysqlTable("admin_metric_snapshot", {
  * another instance take over after a crash. The `manual_refresh` row also
  * records the last admin-requested refresh, which rate-limits that endpoint.
  */
-export const AdminMetricRefreshLeaseTable = mysqlTable("admin_metric_refresh_lease", {
+export const AdminMetricRefreshLeaseTable = pgTable("admin_metric_refresh_lease", {
   metric_key: varchar("metric_key", { length: 64 }).notNull().primaryKey(),
   owner: varchar("owner", { length: 64 }),
-  lease_until: timestamp("lease_until", { fsp: 3 }),
-  requested_at: timestamp("requested_at", { fsp: 3 }),
+  lease_until: timestamp("lease_until", { precision: 3 }),
+  requested_at: timestamp("requested_at", { precision: 3 }),
 })

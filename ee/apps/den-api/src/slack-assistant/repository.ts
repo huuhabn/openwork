@@ -326,7 +326,7 @@ export async function lockSlackThread(event: EventRow, actor: SlackActor) {
         channelId: event.channelId,
         threadTs: event.threadTs,
       })
-      .onDuplicateKeyUpdate({ set: { id } })
+      .onConflictDoNothing()
     const thread = (await tx.select().from(Thread).where(eq(Thread.id, id)).for("update"))[0]
     if (!thread) return { thread: null, busy: false }
     if (thread.activeEventId && thread.activeEventId !== event.id) return { thread: null, busy: true }
@@ -585,6 +585,6 @@ export async function recordSlackFeedback(
       createdAt: new Date(),
       availableAt: new Date(),
     })
-    .onDuplicateKeyUpdate({ set: { status: `feedback_${value}` } })
+    .onConflictDoUpdate({ target: Event.id, set: { status: `feedback_${value}` } })
   return true
 }

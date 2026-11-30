@@ -99,7 +99,7 @@ export async function sendStandingChat(actor: Actor, agent: PersonalAgentAccess,
     const id = createDenTypeId("personalAgentChat")
     await tx.insert(conversations).values({ id, organization_id: normalizeDenTypeId("organization", actor.organizationId),
       agent_id: normalizeDenTypeId("personalAgent", agent.agentId), member_id: normalizeDenTypeId("member", actor.memberId) })
-      .onDuplicateKeyUpdate({ set: { id: sql`${conversations.id}` } })
+      .onConflictDoNothing()
     const [conversation] = await tx.select({ id: conversations.id }).from(conversations).where(conversationScope(actor, agent)).limit(1).for("update")
     if (!conversation) throw new Error(unavailable)
     const inConversation = eq(turns.conversation_id, conversation.id)

@@ -119,7 +119,7 @@ export async function lockFeatureForMutation(
   )).for("update")
   await database.insert(FeatureRolloutTable)
     .values({ feature_key: key, enabled: FEATURES[key].default, killed: false })
-    .onDuplicateKeyUpdate({ set: { feature_key: key } })
+    .onConflictDoNothing({ target: FeatureRolloutTable.feature_key })
   const [rollout] = await database.select().from(FeatureRolloutTable)
     .where(eq(FeatureRolloutTable.feature_key, key)).for("share")
   const overrides = await readOrganizationFeatureOverrides(database, organizationId, { lock: "share" })
@@ -150,7 +150,7 @@ export async function setFeatureRollout(
     const killed = input.killed ?? wasKilled
     await tx.insert(FeatureRolloutTable)
       .values({ feature_key: input.key, enabled, killed, updated_by_user_id: updatedByUserId })
-      .onDuplicateKeyUpdate({ set: { enabled, killed, updated_by_user_id: updatedByUserId } })
+      .onConflictDoUpdate({ target: FeatureRolloutTable.feature_key, set: { enabled, killed, updated_by_user_id: updatedByUserId } })
     const changes: FeatureChangeAction[] = []
     if (killed !== wasKilled) changes.push(killed ? "killed" : "restored")
     if (enabled !== wasEnabled) changes.push(enabled ? "on" : "off")
@@ -312,7 +312,10 @@ export async function setOrganizationFeatureOverrides(
       }
       await tx.insert(OrganizationFeatureTable)
         .values({ organization_id: organizationId, feature_key: key, enabled: value, source: input.source, set_by_user_id: setByUserId })
-        .onDuplicateKeyUpdate({ set: { enabled: value, source: input.source, set_by_user_id: setByUserId } })
+        .onConflictDoUpdate({
+          target: [OrganizationFeatureTable.organization_id, OrganizationFeatureTable.feature_key],
+          set: { enabled: value, source: input.source, set_by_user_id: setByUserId },
+        })
     }
     await recordFeatureChanges(tx, history)
 
@@ -386,7 +389,10 @@ export async function setMemberFeatureOverrides(database: Db, input: {
         await tx.delete(MemberFeatureTable).where(and(eq(MemberFeatureTable.member_id, memberId), eq(MemberFeatureTable.feature_key, key)))
       } else {
         await tx.insert(MemberFeatureTable).values({ member_id: memberId, feature_key: key, enabled: value, set_by_user_id: setByUserId })
-          .onDuplicateKeyUpdate({ set: { enabled: value, set_by_user_id: setByUserId } })
+          .onConflictDoUpdate({
+            target: [MemberFeatureTable.member_id, MemberFeatureTable.feature_key],
+            set: { enabled: value, set_by_user_id: setByUserId },
+          })
       }
     }
     await recordFeatureChanges(tx, history)
@@ -420,11 +426,14 @@ export async function recordFeatureUsage(database: FeatureDatabase, input: {
       member_id: memberId, feature_key: key, organization_id: organizationId,
       first_used_at: at, last_used_at: at, last_used_day: day, days_used: 1,
     })))
-    .onDuplicateKeyUpdate({ set: {
-      days_used: sql`${FeatureUsageTable.days_used} + if(${FeatureUsageTable.last_used_day} < values(${FeatureUsageTable.last_used_day}), 1, 0)`,
-      last_used_day: sql`greatest(${FeatureUsageTable.last_used_day}, values(${FeatureUsageTable.last_used_day}))`,
-      last_used_at: sql`greatest(${FeatureUsageTable.last_used_at}, values(${FeatureUsageTable.last_used_at}))`,
-    } })
+    .onConflictDoUpdate({
+      target: [FeatureUsageTable.member_id, FeatureUsageTable.feature_key],
+      set: {
+        days_used: sql`${FeatureUsageTable.days_used} + (CASE WHEN ${FeatureUsageTable.last_used_day} < excluded.last_used_day THEN 1 ELSE 0 END)`,
+        last_used_day: sql`greatest(${FeatureUsageTable.last_used_day}, excluded.last_used_day)`,
+        last_used_at: sql`greatest(${FeatureUsageTable.last_used_at}, excluded.last_used_at)`,
+      },
+    })
 }
 
 export type FeatureUsageRow = {
