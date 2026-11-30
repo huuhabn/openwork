@@ -38,7 +38,10 @@ export function ssoDomainsCover(value: string | null | undefined, domain: string
 
 export function ssoDomainColumnCovers(column: typeof SsoConnectionTable.domain | typeof SsoProviderTable.domain, domain: string): SQL {
   const normalized = domain.trim().toLowerCase()
-  return or(eq(column, normalized), sql`FIND_IN_SET(${normalized}, ${column}) > 0`) ?? sql`FALSE`
+  return or(
+    eq(column, normalized),
+    sql`${normalized} = ANY(string_to_array(${column}, ','))`
+  ) ?? sql`FALSE`
 }
 
 const KNOWN_IDENTITY_PROVIDERS: ReadonlyArray<{ name: string; matches: (host: string) => boolean }> = [

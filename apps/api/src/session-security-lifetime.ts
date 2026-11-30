@@ -28,8 +28,8 @@ export async function shortenMemberSessions(input: { organizationId: string; lim
   const now = input.now ?? new Date()
   const idleEnd = new Date(now.getTime() + input.limits.idleSeconds * 1000).toISOString().replace("T", " ").replace("Z", "")
   const latest = input.limits.maxSeconds === null
-    ? sql`CAST(${idleEnd} AS DATETIME(3))`
-    : sql`LEAST(CAST(${idleEnd} AS DATETIME(3)), DATE_ADD(${AuthSessionTable.createdAt}, INTERVAL ${input.limits.maxSeconds} SECOND))`
+    ? sql`CAST(${idleEnd} AS TIMESTAMPTZ)`
+    : sql`LEAST(CAST(${idleEnd} AS TIMESTAMPTZ), ${AuthSessionTable.createdAt} + (${input.limits.maxSeconds} || ' seconds')::interval)`
   const memberUserIds = db
     .select({ userId: MemberTable.userId })
     .from(MemberTable)

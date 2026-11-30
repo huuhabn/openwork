@@ -163,7 +163,7 @@ function bucketIndexExpression(
   eventTimestamp: SQL | SQL.Aliased | typeof TelemetryEventTable.event_timestamp,
 ): SQL<number> {
   const startParam = sql.param(start, TelemetryEventTable.event_timestamp)
-  const elapsedSeconds = sql`TIMESTAMPDIFF(SECOND, ${startParam}, ${eventTimestamp})`
+  const elapsedSeconds = sql`EXTRACT(EPOCH FROM (${eventTimestamp} - ${startParam}))`
   return sql<number>`LEAST(FLOOR(${elapsedSeconds} / ${sql.raw(String(bucketSeconds))}), ${sql.raw(String(bucketCount - 1))})`
 }
 

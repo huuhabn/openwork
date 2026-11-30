@@ -53,8 +53,8 @@ export function workspaceLimitReachedBody(limit: number): WorkspaceLimitReached 
 }
 
 const lowered = sql`LOWER(TRIM(${AuthUserTable.email}))`
-const emailDomain = sql`SUBSTRING_INDEX(${lowered}, '@', -1)`
-const emailBase = sql`SUBSTRING_INDEX(SUBSTRING_INDEX(${lowered}, '@', 1), '+', 1)`
+const emailDomain = sql`SPLIT_PART(${lowered}, '@', 2)`
+const emailBase = sql`SPLIT_PART(SPLIT_PART(${lowered}, '@', 1), '+', 1)`
 const emailIdentity = sql`CASE WHEN ${emailDomain} IN ('gmail.com', 'googlemail.com')
   THEN CONCAT(REPLACE(${emailBase}, '.', ''), '@gmail.com') ELSE CONCAT(${emailBase}, '@', ${emailDomain}) END`
 

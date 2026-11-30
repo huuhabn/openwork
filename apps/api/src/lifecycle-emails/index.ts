@@ -165,7 +165,7 @@ async function sendTeamNudges(now: Date) {
     .from(OrganizationTable)
     .innerJoin(MemberTable, and(
       eq(MemberTable.organizationId, OrganizationTable.id),
-      sql`find_in_set('owner', ${MemberTable.role}) > 0`,
+      sql`'owner' = ANY(string_to_array(${MemberTable.role}, ','))`,
       isNull(MemberTable.removedAt),
       eq(MemberTable.isSetupAgent, false),
     ))

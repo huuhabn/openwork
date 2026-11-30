@@ -91,7 +91,7 @@ async function incrementExistingRateLimit(key: string, maxRequests: number, wind
   const result: unknown = await db
     .update(RateLimitTable)
     .set({
-      count: sql<number>`IF(${now} - ${RateLimitTable.lastRequest} > ${windowMs}, 1, ${RateLimitTable.count} + 1)`,
+      count: sql<number>`CASE WHEN ${now} - ${RateLimitTable.lastRequest} > ${windowMs} THEN 1 ELSE ${RateLimitTable.count} + 1 END`,
       lastRequest: now,
     })
     .where(and(
@@ -160,8 +160,8 @@ async function claimFixedWindowRateLimit(key: string, maxRequests: number, windo
   const result: unknown = await db
     .update(RateLimitTable)
     .set({
-      count: sql<number>`IF(${ended}, 1, ${RateLimitTable.count} + 1)`,
-      lastRequest: sql<number>`IF(${ended}, ${now}, ${RateLimitTable.lastRequest})`,
+      count: sql<number>`CASE WHEN ${ended} THEN 1 ELSE ${RateLimitTable.count} + 1 END`,
+      lastRequest: sql<number>`CASE WHEN ${ended} THEN ${now} ELSE ${RateLimitTable.lastRequest} END`,
     })
     .where(and(eq(RateLimitTable.key, key), or(ended, lt(RateLimitTable.count, maxRequests))))
 

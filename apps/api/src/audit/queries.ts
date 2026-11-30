@@ -57,7 +57,7 @@ function resourceMatch(reader: AuditReader, organizationId: string, visibleBefor
     eq(AuditEventResourceTable.organization_id, AuditOperationTable.organization_id),
     eq(AuditEventResourceTable.operation_id, AuditOperationTable.id),
     eventScope(organizationId, visibleBefore),
-    sql`binary ${AuditEventResourceTable.resource_id} = ${resourceId}`,
+    sql`${AuditEventResourceTable.resource_id} = ${resourceId}`,
     resourceType ? eq(AuditEventResourceTable.resource_type, resourceType) : undefined,
   )).limit(1))
 }
@@ -66,15 +66,15 @@ function operationFilters(reader: AuditReader, organizationId: string, visibleBe
     retained(organizationId),
     filters.from ? gte(AuditOperationTable.first_recorded_at, new Date(filters.from)) : undefined,
     filters.to ? lte(AuditOperationTable.first_recorded_at, new Date(filters.to)) : undefined,
-    filters.actorId ? sql`json_unquote(json_extract(${AuditOperationTable.initiating_actor}, '$.type')) = 'user' and binary json_unquote(json_extract(${AuditOperationTable.initiating_actor}, '$.id')) = ${filters.actorId}` : undefined,
+    filters.actorId ? sql`(${AuditOperationTable.initiating_actor}->>'type') = 'user' and (${AuditOperationTable.initiating_actor}->>'id') = ${filters.actorId}` : undefined,
     filters.outcome ? eq(AuditOperationTable.outcome, filters.outcome) : undefined,
     filters.origin ? eq(AuditOperationTable.origin, filters.origin) : undefined,
     filters.action ? exists(reader.select({ id: AuditEventTable.id }).from(AuditEventTable).where(and(eventJoin(organizationId), eventScope(organizationId, visibleBefore), eq(AuditEventTable.action, filters.action))).limit(1)) : undefined,
     filters.searchId ? or(
-      sql`binary ${AuditOperationTable.id} = ${filters.searchId}`,
+      sql`${AuditOperationTable.id} = ${filters.searchId}`,
       exists(reader.select({ id: AuditEventTable.id }).from(AuditEventTable).where(and(
         eventJoin(organizationId), eventScope(organizationId, visibleBefore),
-        or(sql`binary ${AuditEventTable.id} = ${filters.searchId}`, sql`json_type(json_extract(${AuditEventTable.envelope}, '$.requestId')) = 'STRING' and binary json_unquote(json_extract(${AuditEventTable.envelope}, '$.requestId')) = ${filters.searchId}`),
+        or(sql`${AuditEventTable.id} = ${filters.searchId}`, sql`(${AuditEventTable.envelope}->>'requestId') = ${filters.searchId}`),
       )).limit(1)),
       resourceMatch(reader, organizationId, visibleBefore, filters.searchId),
     ) : undefined,
