@@ -1,5 +1,5 @@
 {
-  "name": "@openwork/email",
+  "name": "@saas/email",
   "private": true,
   "type": "module",
   "exports": {

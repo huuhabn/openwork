@@ -1,0 +1,34 @@
+{
+  "name": "@saas/shared",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "exports": {
+    "./utils": "./src/utils/index.ts",
+    "./utils/*": "./src/utils/*.ts",
+    "./sso": "./src/sso/index.ts",
+    "./sso/*": "./src/sso/*.ts",
+    "./telemetry": "./src/telemetry/index.ts",
+    "./gateway-catalog": "./src/gateway-catalog/index.ts",
+    "./gateway-catalog/*": "./src/gateway-catalog/*.ts",
+    "./features": "./src/features/index.ts",
+    "./features/*": "./src/features/*.ts",
+    "./types": "./src/types/index.ts",
+    "./types/*": "./src/types/*.ts",
+    "./managed-deployments/*": "./src/managed-deployments/*.ts",
+    "./manual-oauth": "./src/manual-oauth.ts"
+  },
+  "dependencies": {
+    "luxon": "^3.5.0",
+    "typeid-js": "^1.0.2",
+    "uuid": "^11.1.0",
+    "zod": "^4.6.6"
+  },
+  "devDependencies": {
+    "@types/luxon": "^3.4.2",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

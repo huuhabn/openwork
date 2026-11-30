@@ -1,0 +1,82 @@
+import type { Hono } from "hono"
+import type { RequestIdVariables } from "hono/request-id"
+import { delegatedRoute } from "../../middleware/index.js"
+import { registerOrgActivityRoutes } from "./activity.js"
+import { registerOrgApiKeyRoutes } from "./api-keys.js"
+import { registerOrgAuditRoutes } from "./audit.js"
+import { registerOrgBillingRoutes } from "./billing.js"
+import { registerOrgBrandAssetRoutes } from "./brand-assets.js"
+import { LEGACY_ORG_PROXY_HEADER } from "../../middleware/user-organizations.js"
+import type { OrgRouteVariables } from "./shared.js"
+import { registerOrgCoreRoutes } from "./core.js"
+import { registerDeleteOrganizationRoutes } from "./delete-organization.js"
+import { registerOrgFeatureUsageRoutes } from "./feature-usage.js"
+import { registerOrgInvitationRoutes } from "./invitations.js"
+import { registerOrgMemberRoutes } from "./members.js"
+import { registerOrgPermissionRoutes } from "./permissions.js"
+import { registerOrgScimRoutes } from "./scim.js"
+import { registerOrgSsoRoutes } from "./sso.js"
+import { registerOrgTeamRoutes } from "./teams.js"
+import { registerOrgWebOriginRoutes } from "./web-origins.js"
+
+const LEGACY_ORG_PATH_PREFIX = "/v1/orgs/"
+
+function extractLegacyOrgProxyTarget(pathname: string) {
+  if (!pathname.startsWith(LEGACY_ORG_PATH_PREFIX)) {
+    return null
+  }
+
+  const remainder = pathname.slice(LEGACY_ORG_PATH_PREFIX.length)
+  const slashIndex = remainder.indexOf("/")
+  if (slashIndex <= 0) {
+    return null
+  }
+
+  const organizationId = remainder.slice(0, slashIndex)
+  if (!organizationId.startsWith("org_")) {
+    return null
+  }
+
+  const targetPath = `/v1${remainder.slice(slashIndex)}`
+  if (targetPath === pathname) {
+    return null
+  }
+
+  return { organizationId, targetPath }
+}
+
+export function registerOrgRoutes<T extends { Variables: OrgRouteVariables & RequestIdVariables }>(app: Hono<T>) {
+  registerOrgCoreRoutes(app)
+  registerOrgActivityRoutes(app)
+  registerOrgFeatureUsageRoutes(app)
+  registerDeleteOrganizationRoutes(app)
+  registerOrgApiKeyRoutes(app)
+  registerOrgAuditRoutes(app)
+  registerOrgBillingRoutes(app)
+  registerOrgBrandAssetRoutes(app)
+  registerOrgScimRoutes(app)
+  registerOrgSsoRoutes(app)
+  registerOrgInvitationRoutes(app)
+  registerOrgMemberRoutes(app)
+  registerOrgPermissionRoutes(app)
+  registerOrgTeamRoutes(app)
+  registerOrgWebOriginRoutes(app)
+
+  app.all("/v1/orgs/:orgId/*", delegatedRoute, async (c) => {
+    const url = new URL(c.req.raw.url)
+    const target = extractLegacyOrgProxyTarget(url.pathname)
+    if (!target) {
+      return c.json({ error: "not_found" }, 404)
+    }
+
+    const proxiedUrl = new URL(url)
+    proxiedUrl.pathname = target.targetPath
+
+    const headers = new Headers(c.req.raw.headers)
+    headers.set(LEGACY_ORG_PROXY_HEADER, target.organizationId)
+
+    const proxiedRequest = new Request(new Request(proxiedUrl, c.req.raw), { headers })
+
+    return app.fetch(proxiedRequest)
+  })
+}
