@@ -1,5 +1,5 @@
 import { boolean, doublePrecision, index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedTextColumn } from "../../columns"
 
 /**
  * Task analytics consent and the existing Langfuse integration's encrypted configuration.
@@ -7,7 +7,7 @@ import { denTypeIdColumn, encryptedTextColumn } from "../columns"
  * Most likely delete within 4 weeks (by 2026-11-11) unless an org depends on it.
  * Keep consent, credentials and existing exports working until that dependency review.
  */
-export const ModelsAnalyticsSettingsTable = pgTable("models_analytics_settings", {
+export const ModelsAnalyticsSettingsTable = pgTable("models_analytics_setting", {
   org_id: denTypeIdColumn("organization", "org_id").notNull().primaryKey(),
   enabled: boolean("enabled").notNull().default(false),
   consented_at: timestamp("consented_at", { precision: 3 }),

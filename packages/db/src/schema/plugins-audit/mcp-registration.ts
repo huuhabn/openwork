@@ -1,6 +1,6 @@
 import { MCP_REGISTRATION_OUTCOMES, MCP_REGISTRATION_SOURCES, MCP_REGISTRATION_STATUSES } from "@saas/shared/types/den/mcp-registration"
 import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * Whether each MCP OAuth authorization server lets OpenWork sign people in without an admin-created OAuth app, keyed

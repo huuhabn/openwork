@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 export const remoteMcpAppStatusValues = ["active", "retired"] as const
 

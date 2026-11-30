@@ -14,9 +14,9 @@ import {
 } from "@saas/shared/types/den/gateway-usage-limits"
 import type { createDenDb } from "./client"
 import { GatewayUsageError } from "./gateway-usage-errors"
-import { GatewayProviderTable } from "./schema/inference-providers"
-import { MemberTable } from "./schema/org"
-import { TeamMemberTable, TeamTable } from "./schema/teams"
+import { GatewayProviderTable } from "./schema"
+import { MemberTable } from "./schema"
+import { TeamMemberTable, TeamTable } from "./schema"
 import {
   GatewayUsagePolicyTable as P,
   GatewayUsageLimitTable as L,
@@ -24,7 +24,7 @@ import {
   GatewayUsageBucketTable as B,
   GatewayUsageResetTable as R,
   GatewayUsageTrackingTable as T,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 
 export type GatewayUsageDb = ReturnType<typeof createDenDb>["db"]
 export type UsageTx = Parameters<Parameters<GatewayUsageDb["transaction"]>[0]>[0]

@@ -136,7 +136,7 @@ and `AGENTS.md`).
 | `apps/` | the desktop app: React UI (`apps/app`), Electron shell (`apps/desktop`), and `openwork-server` (`apps/server`) (MIT) |
 | `packages/` | shared core packages (MIT) |
 | `ee/` | OpenWork Den — the org control plane, MCP gateway, and inference (EE License, see [Licensing](#licensing)) |
-| `evals/` | executable test specs built on `@openwork/testkit` — see [`evals/README.md`](./evals/README.md) |
+| `evals/` | executable test specs built on `@saas/testkit` — see [`evals/README.md`](./evals/README.md) |
 | `worlds/` | declarative dev/test environment definitions for `pnpm world` |
 | `docs/` | operator, feature, and release docs |
 | `.opencode/skills/` | repository agent skills (verification, testing, feature flags, PRs) |

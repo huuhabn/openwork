@@ -1,8 +1,8 @@
 import { relations, sql } from "drizzle-orm"
 import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
-import { MemberTable, OrganizationTable } from "./org"
-import { TeamTable } from "./teams"
+import { denTypeIdColumn } from "../../columns"
+import { MemberTable, OrganizationTable } from "../organization/org"
+import { TeamTable } from "../organization/teams"
 
 export const permissionSetDefaultKeyValues = ["member", "admin", "super-admin", "billing-manager"] as const
 export type PermissionSetDefaultKey = (typeof permissionSetDefaultKeyValues)[number]

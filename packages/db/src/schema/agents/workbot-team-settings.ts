@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { index, json, pgTable, timestamp, uniqueIndex } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * One team's own Workbot settings, chosen by an organization's admins

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { bigint, boolean, check, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 const id = () => varchar("id", { length: 64 }).notNull().primaryKey()
 const org = () => denTypeIdColumn("organization", "organization_id").notNull()

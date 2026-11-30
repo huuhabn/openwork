@@ -1,8 +1,8 @@
 import { index, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /** Observed personal-limit refusals. Anonymous journeys are client-reported random IDs, never IP matches. */
-export const FreeAutoLimitEventTable = pgTable("free_auto_limit_events", {
+export const FreeAutoLimitEventTable = pgTable("free_auto_limit_event", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   audience: text("audience", { enum: ["guest", "member"] }).notNull(),
   subject_hash: varchar("subject_hash", { length: 64 }).notNull(),
@@ -19,7 +19,7 @@ export const FreeAutoLimitEventTable = pgTable("free_auto_limit_events", {
 ])
 
 /** Only positive payment evidence; subscription creation, trials and failed checkouts do not qualify. */
-export const FreeAutoPurchaseTable = pgTable("free_auto_purchases", {
+export const FreeAutoPurchaseTable = pgTable("free_auto_purchase", {
   subscription_id: varchar("subscription_id", { length: 255 }).notNull().primaryKey(),
   user_id: denTypeIdColumn("user", "user_id").notNull(),
   organization_id: denTypeIdColumn("organization", "organization_id").notNull(),

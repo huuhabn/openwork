@@ -1,6 +1,6 @@
 import { index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { ACCOUNT_CONFIRMED_OPPORTUNITIES, ACCOUNT_FOLLOW_UP_ACTIONS, ACCOUNT_FOLLOW_UP_STAGES } from "@saas/shared/types/den/admin-organization"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * Platform-admin sales follow-up for one organization. Internal context only:

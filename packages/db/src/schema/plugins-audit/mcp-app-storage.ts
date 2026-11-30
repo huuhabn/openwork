@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { bigint, index, integer, pgTable, timestamp, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * One row per artifact that has a database of saved data. The data itself is

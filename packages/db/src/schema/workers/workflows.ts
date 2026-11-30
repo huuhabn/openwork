@@ -1,5 +1,5 @@
 import { index, integer, json, pgTable, text, timestamp, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedColumn, encryptedMediumTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedColumn, encryptedMediumTextColumn } from "../../columns"
 
 const encryptedJsonColumn = <TData>(name: string) => encryptedColumn<TData>(name, {
   dataType: "mediumtext",

@@ -1,6 +1,6 @@
 import { bigint, boolean, char, index, integer, pgTable, primaryKey, smallint, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn, timestamps } from "../columns"
-import type { AuditActor, AuditCategory } from "../audit-log"
+import { compatJsonColumn, denTypeIdColumn, timestamps } from "../../columns"
+import type { AuditActor, AuditCategory } from "../../audit-log"
 
 export const AuditPolicyTable = pgTable("audit_policy", {
   organization_id: denTypeIdColumn("organization", "organization_id").notNull().primaryKey(),

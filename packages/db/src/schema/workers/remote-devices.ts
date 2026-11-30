@@ -11,7 +11,7 @@ import type {
   RemoteDeviceSource,
   RemoteDeviceState,
 } from "@saas/shared/types/den/remote-devices"
-import { compatJsonColumn, denTypeIdColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn } from "../../columns"
 
 /**
  * The computers a member can reach through OpenWork (feature `remoteDevices`,

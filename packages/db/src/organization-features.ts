@@ -14,9 +14,9 @@ import {
   type ResolvedFeature,
 } from "@saas/shared/features"
 import type { createDenDb } from "./client"
-import { AuthUserTable } from "./schema/auth"
-import { MemberTable, OrganizationTable } from "./schema/org"
-import { FeatureChangeTable, FeatureRolloutTable, FeatureUsageTable, MemberFeatureTable, OrganizationFeatureTable } from "./schema/organization-features"
+import { AuthUserTable } from "./schema"
+import { MemberTable, OrganizationTable } from "./schema"
+import { FeatureChangeTable, FeatureRolloutTable, FeatureUsageTable, MemberFeatureTable, OrganizationFeatureTable } from "./schema"
 
 type Db = ReturnType<typeof createDenDb>["db"]
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]

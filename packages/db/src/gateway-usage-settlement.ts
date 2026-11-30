@@ -1,13 +1,13 @@
 import { and, eq, inArray, or, sql } from "drizzle-orm"
 import { gatewaySafeMoney, gatewayUsageTimeframes } from "@saas/shared/types/den/gateway-usage-limits"
-import { GatewayRequestLogTable as Log } from "./schema/inference"
+import { GatewayRequestLogTable as Log } from "./schema"
 import {
   GatewayUsageBucketTable as B,
   GatewayUsageEventTable as E,
   GatewayUsageChargeTable as C,
   GatewayUsageQuarantineTable as Q,
   GatewayUsageTrackingTable as T,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 import {
   bucketWindow,
   usageFail,

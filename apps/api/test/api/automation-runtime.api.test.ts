@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { after, test } from "node:test"
-import { automationRevisionDigest } from "@openwork/automations"
+import { automationRevisionDigest } from "@saas/shared/types/automations"
 import { AUTOMATION_CLOUD_DEFAULT_MODEL, AUTOMATION_FREE_MODEL, automationDetailSchema, automationRunReceiptSchema, automationRunSchema } from "@saas/shared/types/automations"
 import { bootDen, field, summary } from "./harness.js"
 

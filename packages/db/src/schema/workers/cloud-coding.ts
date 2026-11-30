@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { bigint, boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn, encryptedTextColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedTextColumn } from "../../columns"
 
 const createdAt = () => timestamp("created_at", { precision: 3 }).notNull().defaultNow()
 const updatedAt = () => timestamp("updated_at", { precision: 3 }).notNull().defaultNow().$onUpdate(() => new Date())

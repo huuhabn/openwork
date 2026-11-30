@@ -16,9 +16,9 @@
     "check": "pnpm typecheck"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "turbo": "^2.10.7",
-    "typescript": "^5.9.0"
+    "@types/node": "^24.19.4",
+    "turbo": "^2.11.13",
+    "typescript": "^5.9.3"
   },
   "packageManager": "pnpm@11.4.0"
 }

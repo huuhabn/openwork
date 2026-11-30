@@ -1,5 +1,5 @@
 import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, encryptedTextColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, encryptedTextColumn } from "../../columns"
 
 /** A trusted hosted turn binding, never accepted from MCP tool arguments. No bearer token is retained. */
 export const McpEventTurnTable = pgTable("mcp_event_turn", {

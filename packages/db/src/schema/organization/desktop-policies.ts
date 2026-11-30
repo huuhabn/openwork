@@ -1,7 +1,7 @@
 import { relations, sql } from "drizzle-orm"
 import { boolean, index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { DesktopPolicyDocument } from "@saas/shared/types/den/desktop-policies"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 import { MemberTable, OrganizationTable } from "./org"
 import { TeamTable } from "./teams"
 

@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * The friendly name of a public App's URL, `/mcp/public/apps/<name>`. A name

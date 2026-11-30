@@ -1,5 +1,5 @@
 import { index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedMediumTextColumn } from "../../columns"
 
 export const HARNESS_FEEDBACK_SURFACES: readonly ["tool", "instructions", "skill", "connector", "environment", "other"] =
   ["tool", "instructions", "skill", "connector", "environment", "other"]

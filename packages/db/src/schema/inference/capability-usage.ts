@@ -1,5 +1,5 @@
 import { index, integer, json, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 export const capabilityUsageKindValues = ["skill", "connector_tool"] as const
 export type CapabilityUsageKind = (typeof capabilityUsageKindValues)[number]
@@ -59,7 +59,7 @@ export const CapabilityUsageRollupLockTable = pgTable("capability_usage_rollup_l
  * Daily (UTC) aggregates of capability_usage_event, one row per dimension
  * combination per day. Dimensions are ids only; names are looked up when read.
  */
-export const CapabilityUsageRollupTable = pgTable("capability_usage_rollups", {
+export const CapabilityUsageRollupTable = pgTable("capability_usage_rollup", {
   id: denTypeIdColumn("capabilityUsageRollup", "id").notNull().primaryKey(),
   bucket_start: timestamp("bucket_start", { precision: 3 }).notNull(),
   dimension_key: varchar("dimension_key", { length: 64 }).notNull(),

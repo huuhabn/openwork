@@ -4,8 +4,8 @@ import { createDenTypeId, normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import type { createDenDb } from "./client"
 import { auditEventEnvelopeSchema, type AuditActor, type AuditCategory, type AuditEventEnvelope, type AuditPolicy } from "@saas/shared/types/den/audit"
 export type { AuditActor, AuditCategory, AuditEventEnvelope, AuditPolicy } from "@saas/shared/types/den/audit"
-import { AuditEventResourceTable, AuditOperationStepTable, AuditOperationTable, AuditPolicyTable, AuditStateTable, AuditUsageFactTable, PlatformAuditEventTable } from "./schema/audit"
-import { AuditEventTable } from "./schema/workers"
+import { AuditEventResourceTable, AuditOperationStepTable, AuditOperationTable, AuditPolicyTable, AuditStateTable, AuditUsageFactTable, PlatformAuditEventTable } from "./schema"
+import { AuditEventTable } from "./schema"
 
 export type AuditDatabase = ReturnType<typeof createDenDb>["db"]
 export type AuditTx = Parameters<Parameters<AuditDatabase["transaction"]>[0]>[0]

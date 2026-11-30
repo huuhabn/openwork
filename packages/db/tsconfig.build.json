@@ -1,11 +1,10 @@
 {
-  "extends": [
-    "./tsconfig.json",
-    "../../tsconfig.declarations.json"
-  ],
+  "extends": "./tsconfig.json",
   "compilerOptions": {
-    "rootDir": ".",
-    "outDir": "dist/types"
+    "rootDir": "src",
+    "outDir": "dist/types",
+    "declaration": true,
+    "emitDeclarationOnly": true
   },
   "include": [
     "src"

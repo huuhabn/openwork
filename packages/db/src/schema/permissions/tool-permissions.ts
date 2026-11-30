@@ -1,5 +1,5 @@
 import { boolean, index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 /**
  * One Allow, Ask or Block for one tool of one connection, set for everyone in

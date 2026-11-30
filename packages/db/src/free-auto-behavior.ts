@@ -1,7 +1,7 @@
 import { and, eq, gte, isNull, lt, lte, sql } from "drizzle-orm"
 import type { createDenDb } from "./client"
-import { FreeAutoLimitEventTable as Limit } from "./schema/free-auto-behavior"
-import { AnonymousInferenceRateBucketTable as Rate } from "./schema/inference"
+import { FreeAutoLimitEventTable as Limit } from "./schema"
+import { AnonymousInferenceRateBucketTable as Rate } from "./schema"
 import { freeInferenceDigest } from "@saas/shared/utils/free-inference-digest"
 
 type Database = ReturnType<typeof createDenDb>["db"]

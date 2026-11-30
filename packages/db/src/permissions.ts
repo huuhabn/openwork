@@ -441,7 +441,7 @@ export async function listAuthoritativeTeamMemberships(
       eq(ProjectionProviderTable.organizationId, organizationId),
     ))
     .where(membershipFilter)
-  const rows = input.lock ? await query.for(input.lock) : await query
+  const rows = input.lock ? await query.for(input.lock, { of: [TeamTable, TeamMemberTable, MemberTable] }) : await query
 
   const byMembership = new Map<string, { membership: AuthoritativeTeamMembership; facts: TeamMembershipScimFacts }>()
   for (const row of rows) {

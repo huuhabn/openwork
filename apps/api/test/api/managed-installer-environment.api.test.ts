@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { randomUUID } from "node:crypto"
 import { after, test } from "node:test"
 import { ManagedInstallerConfigTable } from "@saas/db/schema"
-import { managedDeploymentConfigurationSchema, managedDeploymentLaunchSchema } from "@openwork/managed-deployments/schema"
+import { managedDeploymentConfigurationSchema, managedDeploymentLaunchSchema } from "@saas/managed-deployments/schema"
 import { bootDen, field, summary, text } from "./harness.js"
 
 const path = "/v1/managed-deployments"

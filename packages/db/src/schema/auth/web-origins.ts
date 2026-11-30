@@ -1,5 +1,5 @@
 import { index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * Exact HTTPS web origins an organization's owners have approved for web
@@ -7,8 +7,7 @@ import { denTypeIdColumn } from "../columns"
  * metadata so ordinary member reads never receive the list, and indexed by
  * origin so the CORS check can resolve a request origin without an org.
  */
-export const OrganizationWebOriginTable = pgTable(
-  "organization_web_origin",
+export const OrganizationWebOriginTable = pgTable("web_origin",
   {
     id: denTypeIdColumn("organizationWebOrigin", "id").notNull().primaryKey(),
     organizationId: denTypeIdColumn("organization", "organization_id").notNull(),

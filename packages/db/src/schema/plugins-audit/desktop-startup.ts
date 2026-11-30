@@ -1,5 +1,5 @@
 import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * One desktop app launch reported by a signed-in member (Settings › Diagnostics).

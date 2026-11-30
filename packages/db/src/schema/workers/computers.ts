@@ -9,7 +9,7 @@ import type {
   ComputerOwnerChoice,
   ComputerToolCall,
 } from "@saas/shared/types/den/computers"
-import { compatJsonColumn, denTypeIdColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn } from "../../columns"
 
 /** The last access choice the owner reported for this computer. */
 export const ComputerAccessTable = pgTable(

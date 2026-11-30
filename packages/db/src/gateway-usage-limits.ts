@@ -34,10 +34,10 @@ import {
   type UsageTx,
 } from "./gateway-usage-read"
 import { settleGatewayUsage, type UsageLogRow } from "./gateway-usage-settlement"
-import { AuthUserTable } from "./schema/auth"
-import { GatewayProviderTable } from "./schema/inference-providers"
-import { MemberTable } from "./schema/org"
-import { TeamMemberTable, TeamTable } from "./schema/teams"
+import { AuthUserTable } from "./schema"
+import { GatewayProviderTable } from "./schema"
+import { MemberTable } from "./schema"
+import { TeamMemberTable, TeamTable } from "./schema"
 import {
   GatewayUsagePolicyTable as P,
   GatewayUsageLimitTable as L,
@@ -45,7 +45,7 @@ import {
   GatewayUsageBucketTable as B,
   GatewayUsageResetTable as R,
   GatewayUsageAuditTable as H,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 
 export { GatewayUsageError, safeUsageDatabaseCode } from "./gateway-usage-errors"
 export { withGatewayUsageEntitlementMutation, lockUsageOrganization, moveUsageMemberAssignments } from "./gateway-usage-entitlements"

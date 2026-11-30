@@ -187,7 +187,7 @@ function filesUnder(directory) {
   })
 }
 
-/** Workspace package specifiers (`@openwork/…`, `@openwork-ee/…`) the compiled service imports. */
+/** Workspace package specifiers (`@saas/…`, `@openwork-ee/…`) the compiled service imports. */
 export function workspaceSpecifiersIn(directory) {
   const specifiers = new Set()
   for (const file of filesUnder(directory)) {

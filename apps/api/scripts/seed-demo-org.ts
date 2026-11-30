@@ -188,8 +188,8 @@ function assertSafeDevTarget() {
   if (!env.devMode) {
     throw new Error("Refusing to seed demo data unless OPENWORK_DEV_MODE=1.")
   }
-  if (env.dbMode !== "mysql") {
-    throw new Error(`Refusing to seed demo data into DB_MODE=${env.dbMode}; use local MySQL dev mode.`)
+  if (env.dbMode !== "mysql" && env.dbMode !== "postgres") {
+    throw new Error(`Refusing to seed demo data into DB_MODE=${env.dbMode}; use local dev mode.`)
   }
 
   const parsed = env.databaseUrl ? new URL(env.databaseUrl) : null
@@ -422,43 +422,59 @@ async function ensureDemoSeatSubscription(input: { createdByOrgMembershipId: Mem
   const now = new Date()
   const currentPeriodEnd = new Date(now.getTime() + 1000 * 60 * 60 * 24 * 30)
   const quantity = calculateOrganizationBillingQuantities({ users: input.memberCount }).seats.chargeable
-  await db.insert(OrgSubscriptionTable).values({
-    cancel_at_period_end: false,
-    canceled_at: null,
-    created_at: now,
-    created_by_org_membership_id: input.createdByOrgMembershipId,
-    current_period_end: currentPeriodEnd,
-    current_period_start: now,
-    ended_at: null,
-    id: createDenTypeId("orgSubscription"),
-    last_event_id: "demo-seed-seat-subscription",
-    organization_id: input.organizationId,
-    quantity,
-    status: "active",
-    stripe_customer_id: `cus_demo_${input.organizationId}`,
-    stripe_price_id: "price_demo_seats",
-    stripe_subscription_id: `sub_demo_seats_${input.organizationId}`,
-    stripe_subscription_item_id: null,
-    type: "seat",
-    updated_at: now,
-  }).onDuplicateKeyUpdate({
-    set: {
+
+  const [existing] = await db
+    .select({ id: OrgSubscriptionTable.id })
+    .from(OrgSubscriptionTable)
+    .where(
+      and(
+        eq(OrgSubscriptionTable.organization_id, input.organizationId),
+        eq(OrgSubscriptionTable.type, "seat")
+      )
+    )
+
+  if (existing) {
+    await db
+      .update(OrgSubscriptionTable)
+      .set({
+        cancel_at_period_end: false,
+        canceled_at: null,
+        created_by_org_membership_id: input.createdByOrgMembershipId,
+        current_period_end: currentPeriodEnd,
+        current_period_start: now,
+        ended_at: null,
+        last_event_id: "demo-seed-seat-subscription",
+        quantity,
+        status: "active",
+        stripe_customer_id: `cus_demo_${input.organizationId}`,
+        stripe_price_id: "price_demo_seats",
+        stripe_subscription_id: `sub_demo_seats_${input.organizationId}`,
+        stripe_subscription_item_id: null,
+        updated_at: now,
+      })
+      .where(eq(OrgSubscriptionTable.id, existing.id))
+  } else {
+    await db.insert(OrgSubscriptionTable).values({
       cancel_at_period_end: false,
       canceled_at: null,
+      created_at: now,
       created_by_org_membership_id: input.createdByOrgMembershipId,
       current_period_end: currentPeriodEnd,
       current_period_start: now,
       ended_at: null,
+      id: createDenTypeId("orgSubscription"),
       last_event_id: "demo-seed-seat-subscription",
+      organization_id: input.organizationId,
       quantity,
       status: "active",
       stripe_customer_id: `cus_demo_${input.organizationId}`,
       stripe_price_id: "price_demo_seats",
       stripe_subscription_id: `sub_demo_seats_${input.organizationId}`,
       stripe_subscription_item_id: null,
+      type: "seat",
       updated_at: now,
-    },
-  })
+    })
+  }
 }
 
 async function ensureInvitation(input: {

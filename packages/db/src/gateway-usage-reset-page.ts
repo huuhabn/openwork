@@ -14,16 +14,16 @@ import {
 import type { createDenDb } from "./client"
 import { GatewayUsageError } from "./gateway-usage-errors"
 import { usageProviderNames } from "./gateway-usage-read"
-import { AuthUserTable } from "./schema/auth"
-import { MemberTable } from "./schema/org"
-import { TeamMemberTable, TeamTable } from "./schema/teams"
+import { AuthUserTable } from "./schema"
+import { MemberTable } from "./schema"
+import { TeamMemberTable, TeamTable } from "./schema"
 import {
   GatewayUsageAssignmentTable as Assignment,
   GatewayUsageBucketTable as Bucket,
   GatewayUsageLimitTable as Limit,
   GatewayUsagePolicyTable as Policy,
   GatewayUsageResetTable as Reset,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 
 type Db = ReturnType<typeof createDenDb>["db"]
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0]

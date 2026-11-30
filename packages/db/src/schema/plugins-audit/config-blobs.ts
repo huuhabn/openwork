@@ -11,7 +11,7 @@ import {
   type ConfigPlan,
   type ConfigSecretInput,
 } from "@saas/shared/types/den/config-blobs"
-import { compatJsonColumn, denTypeIdColumn, encryptedColumn, timestamps } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedColumn, timestamps } from "../../columns"
 
 const encryptedJsonColumn = <TData>(name: string) => encryptedColumn<TData>(name, {
   dataType: "mediumtext",

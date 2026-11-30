@@ -13,12 +13,12 @@ import {
 } from "./gateway-usage-entitlements"
 import { GatewayUsageError } from "./gateway-usage-errors"
 import { usageFail, type GatewayUsageScope, type UsageTx } from "./gateway-usage-read"
-import { GatewayProviderTable } from "./schema/inference-providers"
+import { GatewayProviderTable } from "./schema"
 import {
   GatewayUsageAuditTable as H,
   GatewayUsageLimitTable as L,
   GatewayUsagePolicyTable as P,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 
 /** Deleting a provider would orphan these active usage limits; the caller must choose move or archive. */
 export class GatewayProviderUsageLimitsError extends GatewayUsageError {

@@ -4,8 +4,8 @@ import {
   compatJsonColumn,
   denTypeIdColumn,
   encryptedTextColumn,
-} from "../../columns"
-import { MemberTable, OrganizationTable } from "../org"
+} from "../../../columns"
+import { MemberTable, OrganizationTable } from "../../organization/org"
 import { ConfigObjectTable, PluginTable } from "./plugin-arch"
 
 /**

@@ -4,13 +4,13 @@ import {
   gatewayUsageTimeframes,
   gatewayUsagePeriod,
 } from "@saas/shared/types/den/gateway-usage-limits"
-import { GatewayRequestLogTable as Log } from "./schema/inference"
+import { GatewayRequestLogTable as Log } from "./schema"
 import {
   GatewayUsageEventTable as E,
   GatewayUsageTrackingTable as T,
   GatewayUsageBucketTable as B,
   GatewayUsageAuditTable as H,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 import {
   activeUsageMember,
   bucketWindow,

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { agentLedgerKey, parseAgentState } from "@openwork/automations/proactive"
+import { agentLedgerKey, parseAgentState } from "@saas/automations/proactive"
 import { createDenTypeId } from "@saas/shared/utils/typeid"
 import { DEFAULT_AGENT_TEMPLATE, DEFAULT_WORKBOT_PROACTIVE_SETTINGS } from "@saas/shared/types/den/workbot-proactive"
 import type { AgentInstanceRow } from "../src/workbot-proactive/repository.js"

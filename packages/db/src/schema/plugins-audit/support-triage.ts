@@ -1,10 +1,10 @@
 import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedMediumTextColumn } from "../../columns"
 
 export const SUPPORT_TRIAGE_ACTION_CATEGORIES: readonly ["bug", "enterprise", "job_ask", "pitch"] = ["bug", "enterprise", "job_ask", "pitch"]
 export const SUPPORT_TRIAGE_CATEGORIES: readonly [...typeof SUPPORT_TRIAGE_ACTION_CATEGORIES, "needs_review", "other"] = [...SUPPORT_TRIAGE_ACTION_CATEGORIES, "needs_review", "other"]
 
-export const SupportTriageSettingsTable = pgTable("support_triage_settings", {
+export const SupportTriageSettingsTable = pgTable("support_triage_setting", {
   id: varchar("id", { length: 16, enum: ["default"] }).primaryKey(),
   plainApiKey: encryptedMediumTextColumn("plain_api_key"),
   slackWebhookUrl: encryptedMediumTextColumn("slack_webhook_url"),

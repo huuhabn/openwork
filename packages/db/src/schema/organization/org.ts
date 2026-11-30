@@ -2,7 +2,7 @@ import { relations, sql } from "drizzle-orm"
 import { boolean, index, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { DesktopAppRestrictions } from "@saas/shared/types/den/desktop-app-restrictions"
 import type { ConnectLinkClaims } from "@saas/shared/types/connect-link"
-import { denTypeIdColumn, mediumBlobColumn } from "../columns"
+import { denTypeIdColumn, mediumBlobColumn } from "../../columns"
 
 export const DesktopHandoffGrantTable = pgTable(
   "desktop_handoff_grant",

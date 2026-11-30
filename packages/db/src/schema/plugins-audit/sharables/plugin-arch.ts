@@ -1,8 +1,8 @@
 import { relations, sql } from "drizzle-orm"
 import { boolean, char, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedColumn, encryptedMediumBlobColumn, encryptedMediumTextColumn } from "../../columns"
-import { MemberTable, OrganizationTable } from "../org"
-import { TeamTable } from "../teams"
+import { denTypeIdColumn, encryptedColumn, encryptedMediumBlobColumn, encryptedMediumTextColumn } from "../../../columns"
+import { MemberTable, OrganizationTable } from "../../organization/org"
+import { TeamTable } from "../../organization/teams"
 
 export const configObjectTypeValues = ["skill", "agent", "command", "tool", "mcp", "hook", "context", "custom", "script", "workflow", "app"] as const
 export const configObjectSourceModeValues = ["cloud", "import", "connector"] as const

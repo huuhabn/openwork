@@ -1,7 +1,7 @@
 import * as crypto from "node:crypto"
 import { sql } from "drizzle-orm"
 import { bigint, boolean, index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedTextColumn } from "../../columns"
 
 export const AuthUserTable = pgTable(
   "user",
@@ -78,8 +78,7 @@ export const AuthVerificationTable = pgTable(
   (table) => [index("verification_identifier").on(table.identifier)],
 )
 
-export const AuthApiKeyTable = pgTable(
-  "apikey",
+export const AuthApiKeyTable = pgTable("api_key",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
     configId: varchar("config_id", { length: 255 }).notNull().default("default"),
@@ -126,8 +125,7 @@ export const AuthJwksTable = pgTable("jwks", {
   crv: varchar("crv", { length: 32 }),
 })
 
-export const OAuthClientTable = pgTable(
-  "oauthClient",
+export const OAuthClientTable = pgTable("oauth_client",
   {
     id: denTypeIdColumn("oauthClient", "id").notNull().primaryKey(),
     clientId: varchar("client_id", { length: 255 }).notNull(),
@@ -177,8 +175,7 @@ export const OAuthClientTable = pgTable(
   ],
 )
 
-export const OAuthRefreshTokenTable = pgTable(
-  "oauthRefreshToken",
+export const OAuthRefreshTokenTable = pgTable("oauth_refresh_token",
   {
     id: denTypeIdColumn("oauthRefreshToken", "id").notNull().primaryKey(),
     token: text("token").notNull(),
@@ -208,8 +205,7 @@ export const OAuthRefreshTokenTable = pgTable(
   ],
 )
 
-export const OAuthAccessTokenTable = pgTable(
-  "oauthAccessToken",
+export const OAuthAccessTokenTable = pgTable("oauth_access_token",
   {
     id: denTypeIdColumn("oauthAccessToken", "id").notNull().primaryKey(),
     token: text("token").notNull(),
@@ -237,8 +233,7 @@ export const OAuthAccessTokenTable = pgTable(
   ],
 )
 
-export const OAuthConsentTable = pgTable(
-  "oauthConsent",
+export const OAuthConsentTable = pgTable("oauth_consent",
   {
     id: denTypeIdColumn("oauthConsent", "id").notNull().primaryKey(),
     clientId: varchar("client_id", { length: 255 }).notNull(),
@@ -259,8 +254,7 @@ export const OAuthConsentTable = pgTable(
   ],
 )
 
-export const OAuthResourceTable = pgTable(
-  "oauthResource",
+export const OAuthResourceTable = pgTable("oauth_resource",
   {
     id: varchar("id", { length: 64 }).notNull().primaryKey(),
     identifier: varchar("identifier", { length: 255 }).notNull(),
@@ -283,8 +277,7 @@ export const OAuthResourceTable = pgTable(
   (table) => [uniqueIndex("oauth_resource_identifier").on(table.identifier)],
 )
 
-export const OAuthClientResourceTable = pgTable(
-  "oauthClientResource",
+export const OAuthClientResourceTable = pgTable("oauth_client_resource",
   {
     id: varchar("id", { length: 512 }).notNull().primaryKey(),
     clientId: varchar("client_id", { length: 255 }).notNull(),
@@ -298,13 +291,12 @@ export const OAuthClientResourceTable = pgTable(
   ],
 )
 
-export const OAuthClientAssertionTable = pgTable("oauthClientAssertion", {
+export const OAuthClientAssertionTable = pgTable("oauth_client_assertion", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   expiresAt: timestamp("expires_at", { precision: 3 }).notNull(),
 })
 
-export const DeviceCodeTable = pgTable(
-  "deviceCode",
+export const DeviceCodeTable = pgTable("device_code",
   {
     id: denTypeIdColumn("deviceCode", "id").notNull().primaryKey(),
     deviceCode: varchar("device_code", { length: 128 }).notNull(),

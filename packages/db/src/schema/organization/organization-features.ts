@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { bigint, bigserial, boolean, date, index, integer, pgTable, primaryKey, text, timestamp, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * Per-organization feature overrides. A row exists only when someone set an

@@ -1,6 +1,6 @@
 import { relations, sql } from "drizzle-orm"
 import { boolean, index, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 import { MemberTable, OrganizationTable } from "./org"
 
 export const TeamTable = pgTable(

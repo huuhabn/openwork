@@ -1,6 +1,6 @@
 import { bigint, char, index, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn, timestamps } from "../columns"
-import type { AuditEventEnvelope } from "../audit-log"
+import { compatJsonColumn, denTypeIdColumn, timestamps } from "../../columns"
+import type { AuditEventEnvelope } from "../../audit-log"
 
 export const WorkerDestination = ["local", "cloud"] as const
 export const WorkerStatus = ["provisioning", "healthy", "failed", "stopped"] as const
@@ -121,8 +121,7 @@ export const WorkerBundleTable = pgTable(
   (table) => [index("worker_bundle_worker_id").on(table.worker_id)],
 )
 
-export const AuditEventTable = pgTable(
-  "audit_event",
+export const AuditEventTable = pgTable("worker_audit_event",
   {
     id: denTypeIdColumn("auditEvent", "id").notNull().primaryKey(),
     org_id: denTypeIdColumn("org", "org_id").notNull(),

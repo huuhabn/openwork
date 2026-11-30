@@ -1,9 +1,9 @@
 import { and, eq, isNull } from "drizzle-orm"
 import { normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import type { FeatureDatabase } from "./organization-features"
-import { FundedModelSuspensionTable as Holds } from "./schema/inference"
-import { MemberTable } from "./schema/org"
-import { SandboxOrganizationTable } from "./schema/sandbox-organizations"
+import { FundedModelSuspensionTable as Holds } from "./schema"
+import { MemberTable } from "./schema"
+import { SandboxOrganizationTable } from "./schema"
 
 export async function fundedUserSuspended(primary: FeatureDatabase, userId: string) {
   const [row] = await primary.select({ id: Holds.reference_hash }).from(Holds)

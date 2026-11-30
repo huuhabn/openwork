@@ -1,4 +1,4 @@
-import { automationOccurrenceIdentity, automationRevisionDigest } from "@openwork/automations"
+import { automationOccurrenceIdentity, automationRevisionDigest } from "@saas/shared/types/automations"
 import { automationOccurrencesInRange, nextAutomationOccurrence } from "@saas/shared/types/automation-schedule"
 import {
   AUTOMATION_CLOUD_DEFAULT_MODEL,

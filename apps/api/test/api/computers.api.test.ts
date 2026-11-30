@@ -4,7 +4,7 @@ import { and, eq } from "@saas/db/drizzle"
 import { AutomationRunnerTable, ComputerCommandTable, RemoteDeviceTable } from "@saas/db/schema"
 import { createDenTypeId, normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import { workbotSessionId } from "@openwork-ee/headless-protocol/workbot-routing"
-import { decide } from "@openwork/computers"
+import { decide } from "@saas/computers"
 import {
   COMPUTER_COMMAND_PICKUP_MS, COMPUTER_COMMAND_RETENTION_MS, COMPUTER_SHELL_RUNNER_CAPABILITY, computerCommandClaimResponseSchema, computerCommandListResponseSchema, computerDecisionSchema,
   computerExecutionSchema, computerSchema, type ComputerAccessReport, type ComputerCommandAssignment, type ComputerCommandCompleteRequest,

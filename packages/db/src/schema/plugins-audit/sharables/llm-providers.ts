@@ -1,8 +1,8 @@
 import { relations, sql } from "drizzle-orm"
 import { index, integer, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedTextColumn } from "../../columns"
-import { MemberTable, OrganizationTable } from "../org"
-import { TeamTable } from "../teams"
+import { denTypeIdColumn, encryptedTextColumn } from "../../../columns"
+import { MemberTable, OrganizationTable } from "../../organization/org"
+import { TeamTable } from "../../organization/teams"
 
 export const LlmProviderTable = pgTable(
   "llm_provider",

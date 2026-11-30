@@ -1,11 +1,11 @@
 import { and, asc, eq, gt, inArray, isNotNull, isNull, or } from "drizzle-orm"
-import { MemberTable, OrganizationTable } from "./schema/org"
-import { TeamMemberTable } from "./schema/teams"
+import { MemberTable, OrganizationTable } from "./schema"
+import { TeamMemberTable } from "./schema"
 import {
   GatewayUsageAssignmentTable as A,
   GatewayUsageBucketTable as B,
   GatewayUsageResetTable as R,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 import {
   effectiveUsagePolicyScopes,
   usageFail,

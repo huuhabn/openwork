@@ -2,7 +2,7 @@ import assert from "node:assert/strict"
 import { createHash, randomUUID } from "node:crypto"
 import { after, test } from "node:test"
 import { ManagedDeploymentTable } from "@saas/db/schema"
-import { healthRoleName, heartbeatProof } from "@openwork/managed-deployments/aws"
+import { healthRoleName, heartbeatProof } from "@saas/managed-deployments/aws"
 import { bootDen, field, summary } from "./harness.js"
 
 const den = await bootDen({ productionLike: true })

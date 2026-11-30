@@ -63,7 +63,7 @@ export type AgentToolOverride = (typeof AGENT_TOOL_OVERRIDES)[number]
 export const agentToolOverrideSchema = z.enum(AGENT_TOOL_OVERRIDES)
 
 /**
- * Why a tool may or may not be called by members' agents (`decideAgentReadTool` in @openwork/automations), in the
+ * Why a tool may or may not be called by members' agents (`decideAgentReadTool` in @saas/automations), in the
  * order they are checked. `destructive` and `native_write` are locked: no admin can allow them.
  */
 export const AGENT_TOOL_DECISION_REASONS = [

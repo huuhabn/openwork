@@ -1,5 +1,5 @@
 import { boolean, index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 export const ScimGroupTable = pgTable(
   "scim_group",

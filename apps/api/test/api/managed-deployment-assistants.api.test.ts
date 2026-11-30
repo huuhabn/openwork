@@ -3,7 +3,7 @@ import { randomBytes, randomUUID } from "node:crypto"
 import { after, test } from "node:test"
 import { eq } from "@saas/db/drizzle"
 import { ManagedDeploymentRunTable, ManagedDeploymentTable } from "@saas/db/schema"
-import { hashToken } from "@openwork/managed-deployments/lifecycle"
+import { hashToken } from "@saas/managed-deployments/lifecycle"
 import { bootDen, field, summary, text } from "./harness.js"
 
 const den = await bootDen({ env: {

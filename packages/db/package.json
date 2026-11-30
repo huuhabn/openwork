@@ -24,91 +24,131 @@
     },
     "./schema/auth": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/auth.d.ts",
-        "default": "./src/schema/auth.ts"
+        "openwork-build": "./dist/types/src/schema/auth/index.d.ts",
+        "default": "./src/schema/auth/index.ts"
       },
-      "development": "./src/schema/auth.ts",
-      "default": "./dist/schema/auth.js"
+      "development": "./src/schema/auth/index.ts",
+      "default": "./dist/schema/auth/index.js"
+    },
+    "./schema/base": {
+      "types": {
+        "openwork-build": "./dist/types/src/schema/base/index.d.ts",
+        "default": "./src/schema/base/index.ts"
+      },
+      "development": "./src/schema/base/index.ts",
+      "default": "./dist/schema/base/index.js"
+    },
+    "./schema/organization": {
+      "types": {
+        "openwork-build": "./dist/types/src/schema/organization/index.d.ts",
+        "default": "./src/schema/organization/index.ts"
+      },
+      "development": "./src/schema/organization/index.ts",
+      "default": "./dist/schema/organization/index.js"
+    },
+    "./schema/permissions": {
+      "types": {
+        "openwork-build": "./dist/types/src/schema/permissions/index.d.ts",
+        "default": "./src/schema/permissions/index.ts"
+      },
+      "development": "./src/schema/permissions/index.ts",
+      "default": "./dist/schema/permissions/index.js"
+    },
+    "./schema/agents": {
+      "types": {
+        "openwork-build": "./dist/types/src/schema/agents/index.d.ts",
+        "default": "./src/schema/agents/index.ts"
+      },
+      "development": "./src/schema/agents/index.ts",
+      "default": "./dist/schema/agents/index.js"
+    },
+    "./schema/plugins-audit": {
+      "types": {
+        "openwork-build": "./dist/types/src/schema/plugins-audit/index.d.ts",
+        "default": "./src/schema/plugins-audit/index.ts"
+      },
+      "development": "./src/schema/plugins-audit/index.ts",
+      "default": "./dist/schema/plugins-audit/index.js"
     },
     "./schema/computers": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/computers.d.ts",
-        "default": "./src/schema/computers.ts"
+        "openwork-build": "./dist/types/src/schema/workers/computers.d.ts",
+        "default": "./src/schema/workers/computers.ts"
       },
-      "development": "./src/schema/computers.ts",
-      "default": "./dist/schema/computers.js"
+      "development": "./src/schema/workers/computers.ts",
+      "default": "./dist/schema/workers/computers.js"
     },
     "./schema/desktop-policies": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/desktop-policies.d.ts",
-        "default": "./src/schema/desktop-policies.ts"
+        "openwork-build": "./dist/types/src/schema/organization/desktop-policies.d.ts",
+        "default": "./src/schema/organization/desktop-policies.ts"
       },
-      "development": "./src/schema/desktop-policies.ts",
-      "default": "./dist/schema/desktop-policies.js"
+      "development": "./src/schema/organization/desktop-policies.ts",
+      "default": "./dist/schema/organization/desktop-policies.js"
     },
     "./schema/inference": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/inference.d.ts",
-        "default": "./src/schema/inference.ts"
+        "openwork-build": "./dist/types/src/schema/inference/index.d.ts",
+        "default": "./src/schema/inference/index.ts"
       },
-      "development": "./src/schema/inference.ts",
-      "default": "./dist/schema/inference.js"
+      "development": "./src/schema/inference/index.ts",
+      "default": "./dist/schema/inference/index.js"
     },
     "./schema/org": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/org.d.ts",
-        "default": "./src/schema/org.ts"
+        "openwork-build": "./dist/types/src/schema/organization/org.d.ts",
+        "default": "./src/schema/organization/org.ts"
       },
-      "development": "./src/schema/org.ts",
-      "default": "./dist/schema/org.js"
+      "development": "./src/schema/organization/org.ts",
+      "default": "./dist/schema/organization/org.js"
     },
     "./schema/remote-session-commands": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/remote-session-commands.d.ts",
-        "default": "./src/schema/remote-session-commands.ts"
+        "openwork-build": "./dist/types/src/schema/workers/remote-session-commands.d.ts",
+        "default": "./src/schema/workers/remote-session-commands.ts"
       },
-      "development": "./src/schema/remote-session-commands.ts",
-      "default": "./dist/schema/remote-session-commands.js"
+      "development": "./src/schema/workers/remote-session-commands.ts",
+      "default": "./dist/schema/workers/remote-session-commands.js"
     },
     "./schema/teams": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/teams.d.ts",
-        "default": "./src/schema/teams.ts"
+        "openwork-build": "./dist/types/src/schema/organization/teams.d.ts",
+        "default": "./src/schema/organization/teams.ts"
       },
-      "development": "./src/schema/teams.ts",
-      "default": "./dist/schema/teams.js"
+      "development": "./src/schema/organization/teams.ts",
+      "default": "./dist/schema/organization/teams.js"
     },
     "./schema/subscriptions": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/subscriptions.d.ts",
-        "default": "./src/schema/subscriptions.ts"
+        "openwork-build": "./dist/types/src/schema/organization/subscriptions.d.ts",
+        "default": "./src/schema/organization/subscriptions.ts"
       },
-      "development": "./src/schema/subscriptions.ts",
-      "default": "./dist/schema/subscriptions.js"
+      "development": "./src/schema/organization/subscriptions.ts",
+      "default": "./dist/schema/organization/subscriptions.js"
     },
     "./schema/workers": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/workers.d.ts",
-        "default": "./src/schema/workers.ts"
+        "openwork-build": "./dist/types/src/schema/workers/index.d.ts",
+        "default": "./src/schema/workers/index.ts"
       },
-      "development": "./src/schema/workers.ts",
-      "default": "./dist/schema/workers.js"
+      "development": "./src/schema/workers/index.ts",
+      "default": "./dist/schema/workers/index.js"
     },
     "./schema/system": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/system.d.ts",
-        "default": "./src/schema/system.ts"
+        "openwork-build": "./dist/types/src/schema/base/system.d.ts",
+        "default": "./src/schema/base/system.ts"
       },
-      "development": "./src/schema/system.ts",
-      "default": "./dist/schema/system.js"
+      "development": "./src/schema/base/system.ts",
+      "default": "./dist/schema/base/system.js"
     },
     "./schema/telemetry": {
       "types": {
-        "openwork-build": "./dist/types/src/schema/telemetry.d.ts",
-        "default": "./src/schema/telemetry.ts"
+        "openwork-build": "./dist/types/src/schema/base/telemetry.d.ts",
+        "default": "./src/schema/base/telemetry.ts"
       },
-      "development": "./src/schema/telemetry.ts",
-      "default": "./dist/schema/telemetry.js"
+      "development": "./src/schema/base/telemetry.ts",
+      "default": "./dist/schema/base/telemetry.js"
     },
     "./audit-accounting": {
       "types": {
@@ -174,6 +214,7 @@
     "db:migrate:local": "node --import tsx scripts/dev-migrate.ts",
     "db:bootstrap": "pnpm run build && node dist/scripts/bootstrap.js",
     "db:generate": "node --conditions=development --import tsx ./node_modules/drizzle-kit/bin.cjs generate --config drizzle.config.ts",
+    "db:generate:split": "node --conditions=development --import tsx scripts/generate-split-migrations.ts",
     "db:migrate": "node --conditions=development --import tsx ./node_modules/drizzle-kit/bin.cjs migrate --config drizzle.config.ts && node --conditions=development --import tsx scripts/ensure-schema-repairs.ts && node --conditions=development --import tsx scripts/reconcile-permissions.ts",
     "db:push": "node --conditions=development --import tsx ./node_modules/drizzle-kit/bin.cjs push --config drizzle.config.ts && node --conditions=development --import tsx scripts/ensure-schema-repairs.ts && node --conditions=development --import tsx scripts/reconcile-permissions.ts",
     "db:reconcile-permissions": "node --conditions=development --import tsx scripts/reconcile-permissions.ts",

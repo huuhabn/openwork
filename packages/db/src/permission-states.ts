@@ -6,7 +6,7 @@ import {
   type PermissionDefinition,
   type PermissionKey,
 } from "@saas/shared/types/den/permissions"
-import type { PermissionChangeSource, PermissionSetPermissionTable, PermissionSetTable, PermissionStatus } from "./schema/permissions"
+import type { PermissionChangeSource, PermissionSetPermissionTable, PermissionSetTable, PermissionStatus } from "./schema"
 
 type OrganizationId = typeof PermissionSetTable.$inferSelect.organizationId
 type PermissionSetId = typeof PermissionSetTable.$inferSelect.id

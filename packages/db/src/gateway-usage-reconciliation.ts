@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto"
 import { and, eq, gte, lt, or, sql } from "drizzle-orm"
 import { gatewaySafeMoney, gatewayUsageTimeframes } from "@saas/shared/types/den/gateway-usage-limits"
-import { GatewayRequestLogTable as Log } from "./schema/inference"
+import { GatewayRequestLogTable as Log } from "./schema"
 import {
   GatewayUsageEventTable as E,
   GatewayUsageSubjectTable as S,
@@ -9,7 +9,7 @@ import {
   GatewayUsageAuditTable as H,
   GatewayUsageBucketTable as B,
   GatewayUsageChargeTable as C,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 import {
   activeUsageMember,
   bucketWindow,

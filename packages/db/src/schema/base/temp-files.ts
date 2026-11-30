@@ -1,5 +1,5 @@
 import { bigint, index, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 const tempFileStorageTiers = ["volume", "s3"] as const
 const tempFileStatuses = ["pending", "uploaded"] as const

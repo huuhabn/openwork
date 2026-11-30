@@ -1,5 +1,5 @@
 import { bigint, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 export const RateLimitTable = pgTable(
   "rate_limit",

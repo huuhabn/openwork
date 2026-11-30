@@ -2,8 +2,8 @@ import { and, inArray, sql } from "drizzle-orm"
 import { createDenTypeId } from "@saas/shared/utils/typeid"
 import { parseHeadlessSessionHeader, workbotUsageSurfaceOfSession } from "@saas/shared/types/den/workbot-usage"
 import type { createDenDb } from "./client"
-import { GatewayRequestLogTable as raw } from "./schema/inference"
-import { WorkbotUsageDayTable as day } from "./schema/workbot-usage"
+import { GatewayRequestLogTable as raw } from "./schema"
+import { WorkbotUsageDayTable as day } from "./schema"
 
 function sum(expression: ReturnType<typeof sql>) {
   return sql<number>`coalesce(sum(${expression}), 0)`.mapWith(Number)

@@ -1,6 +1,6 @@
 import { and, eq, inArray } from "drizzle-orm"
 import type { createDenDb } from "./client"
-import { OrganizationTable } from "./schema/org"
+import { OrganizationTable } from "./schema"
 import { fenceUsageOrganizationDeletion } from "./gateway-usage-lifecycle"
 import {
   GatewayUsageAssignmentTable as Assignment,
@@ -14,7 +14,7 @@ import {
   GatewayUsageResetTable as Reset,
   GatewayUsageSubjectTable as Subject,
   GatewayUsageTrackingTable as Tracking,
-} from "./schema/gateway-usage-limits"
+} from "./schema"
 
 type Db = ReturnType<typeof createDenDb>["db"]
 type Transaction = Parameters<Parameters<Db["transaction"]>[0]>[0]

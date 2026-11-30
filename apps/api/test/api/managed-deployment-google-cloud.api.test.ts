@@ -1,10 +1,10 @@
 import assert from "node:assert/strict"
 import { createHash } from "node:crypto"
 import { after, test } from "node:test"
-import { enrollmentAudience, heartbeatAudience, serviceAccountEmail } from "@openwork/managed-deployments/gcp"
+import { enrollmentAudience, heartbeatAudience, serviceAccountEmail } from "@saas/managed-deployments/gcp"
 import {
   deploymentStepSchema, managedDeploymentConfigurationSchema, managedDeploymentLaunchSchema, managedDeploymentListSchema, managedDeploymentSchema,
-} from "@openwork/managed-deployments/schema"
+} from "@saas/managed-deployments/schema"
 import { exportJWK, generateKeyPair, SignJWT } from "jose"
 import { bootDen, field, list, summary, text } from "./harness.js"
 

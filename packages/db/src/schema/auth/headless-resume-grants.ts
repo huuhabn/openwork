@@ -1,5 +1,5 @@
 import { boolean, index, integer, pgTable, primaryKey, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn } from "../../columns"
 
 /**
  * A resume grant for one headless runner turn (saved step turns). The runner keeps the grant and

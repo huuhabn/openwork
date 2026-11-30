@@ -1,5 +1,5 @@
 import { index, integer, json, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 export const RemoteSessionCommandTable = pgTable(
   "remote_session_command",

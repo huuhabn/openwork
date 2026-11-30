@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import { after, test } from "node:test"
-import { enrollmentAudience, serviceAccountEmail } from "@openwork/managed-deployments/gcp"
-import { deploymentStepSchema } from "@openwork/managed-deployments/schema"
+import { enrollmentAudience, serviceAccountEmail } from "@saas/managed-deployments/gcp"
+import { deploymentStepSchema } from "@saas/managed-deployments/schema"
 import { exportJWK, generateKeyPair, SignJWT } from "jose"
 import { bootDen, field, summary, text } from "./harness.js"
 

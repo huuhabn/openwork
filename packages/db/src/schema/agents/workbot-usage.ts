@@ -1,6 +1,6 @@
 import { bigint, integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { WorkbotUsageSurface } from "@saas/shared/types/den/workbot-usage"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 /**
  * What Workbot spent on models, one row per UTC day, member, surface and model

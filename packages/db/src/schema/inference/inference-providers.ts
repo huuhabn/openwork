@@ -14,12 +14,11 @@ import {
   encryptedMediumTextColumn,
   encryptedTextColumn,
   timestamps,
-} from "../columns"
-import { MemberTable, OrganizationTable } from "./org"
-import { TeamTable } from "./teams"
+} from "../../columns"
+import { MemberTable, OrganizationTable } from "../organization/org"
+import { TeamTable } from "../organization/teams"
 
-export const GatewayProviderTable = pgTable(
-  "gateway_providers",
+export const GatewayProviderTable = pgTable("gateway_provider",
   {
     id: denTypeIdColumn("inferenceProvider", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -47,8 +46,7 @@ export const GatewayProviderTable = pgTable(
   ],
 )
 
-export const GatewayProviderModelTable = pgTable(
-  "gateway_provider_models",
+export const GatewayProviderModelTable = pgTable("gateway_provider_model",
   {
     id: denTypeIdColumn("inferenceProviderModel", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn(
@@ -69,8 +67,7 @@ export const GatewayProviderModelTable = pgTable(
   ],
 )
 
-export const GatewayKeyTable = pgTable(
-  "gateway_keys",
+export const GatewayKeyTable = pgTable("gateway_key",
   {
     id: denTypeIdColumn("gatewayKey", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -96,8 +93,7 @@ export const GatewayKeyTable = pgTable(
  * digest is stored: the key is shown once when it is created. A key authenticates as its member, so it
  * reaches exactly what that member's grants allow.
  */
-export const GatewayApiKeyTable = pgTable(
-  "gateway_api_keys",
+export const GatewayApiKeyTable = pgTable("gateway_api_key",
   {
     id: denTypeIdColumn("gatewayApiKey", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -119,8 +115,7 @@ export const GatewayApiKeyTable = pgTable(
   ],
 )
 
-export const GatewayModelGroupTable = pgTable(
-  "gateway_model_groups",
+export const GatewayModelGroupTable = pgTable("gateway_model_group",
   {
     id: denTypeIdColumn("gatewayModelGroup", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
@@ -132,8 +127,7 @@ export const GatewayModelGroupTable = pgTable(
   (table) => [index("gateway_model_groups_provider_id").on(table.gateway_provider_id)],
 )
 
-export const GatewayModelGroupModelTable = pgTable(
-  "gateway_model_group_models",
+export const GatewayModelGroupModelTable = pgTable("gateway_model_group_model",
   {
     id: denTypeIdColumn("gatewayModelGroupModel", "id").notNull().primaryKey(),
     model_group_id: denTypeIdColumn("gatewayModelGroup", "model_group_id").notNull(),
@@ -146,8 +140,7 @@ export const GatewayModelGroupModelTable = pgTable(
   ],
 )
 
-export const GatewayCredentialSetTable = pgTable(
-  "gateway_credential_sets",
+export const GatewayCredentialSetTable = pgTable("gateway_credential_set",
   {
     id: denTypeIdColumn("gatewayCredentialSet", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
@@ -164,8 +157,7 @@ export const GatewayCredentialSetTable = pgTable(
   (table) => [index("gateway_credential_sets_provider_id").on(table.gateway_provider_id)],
 )
 
-export const GatewayProviderCredentialTable = pgTable(
-  "gateway_provider_credentials",
+export const GatewayProviderCredentialTable = pgTable("gateway_provider_credential",
   {
     id: denTypeIdColumn("inferenceProviderCredential", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn(
@@ -235,8 +227,7 @@ export const GatewayProviderAccessTable = pgTable(
   ],
 )
 
-export const GatewayProviderOauthStateTable = pgTable(
-  "gateway_provider_oauth_states",
+export const GatewayProviderOauthStateTable = pgTable("gateway_provider_oauth_state",
   {
     id: denTypeIdColumn("inferenceProviderOauthState", "id").notNull().primaryKey(),
     gateway_provider_id: denTypeIdColumn(
@@ -267,8 +258,7 @@ export const GatewayProviderOauthStateTable = pgTable(
  * lives in gateway_provider_credentials; LiteLLM's token hash is kept so the
  * key can be deleted in LiteLLM when access ends.
  */
-export const GatewayLiteLlmIssuedKeyTable = pgTable(
-  "gateway_litellm_issued_keys",
+export const GatewayLiteLlmIssuedKeyTable = pgTable("gateway_litellm_issued_key",
   {
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
     org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),
@@ -300,8 +290,7 @@ export const GatewayLiteLlmIssuedKeyTable = pgTable(
  * after access is lost only until the token can delete itself in TrueFoundry
  * (admin keys cannot delete another user's tokens).
  */
-export const GatewayTrueFoundryUserTable = pgTable(
-  "gateway_truefoundry_users",
+export const GatewayTrueFoundryUserTable = pgTable("gateway_truefoundry_user",
   {
     gateway_provider_id: denTypeIdColumn("inferenceProvider", "gateway_provider_id").notNull(),
     org_membership_id: denTypeIdColumn("member", "org_membership_id").notNull(),

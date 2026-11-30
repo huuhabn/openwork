@@ -5,7 +5,7 @@ import {
   EnterpriseMcpClientError,
   createEnterpriseMcpClient,
   type EnterpriseMcpOAuthPersistence,
-} from "@openwork/mcp-enterprise-client"
+} from "@saas/mcp-enterprise-client"
 import {
   ExternalMcpDiagnosticTracker,
   createExternalMcpDiagnosticFetch,

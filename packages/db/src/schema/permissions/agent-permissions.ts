@@ -1,7 +1,7 @@
 import { sql } from "drizzle-orm"
 import { index, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { AGENT_PERMISSION_DECISIONS } from "@saas/shared/types/den/agent-permissions"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * Agent permissions an organization's admins set for everyone or for one team

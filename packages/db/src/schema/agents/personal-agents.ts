@@ -1,7 +1,7 @@
 import { relations, sql } from "drizzle-orm"
 import { bigint, boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import type { PersonalAgentChange, PersonalAgentEventDetail } from "@saas/shared/types/den/personal-agents"
-import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, timestamps } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn, timestamps } from "../../columns"
 
 /**
  * A member's own agent. The brief lives in its revisions, so a routine (an

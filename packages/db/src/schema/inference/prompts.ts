@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import { boolean, index, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
+import { denTypeIdColumn, encryptedMediumTextColumn } from "../../columns"
 
 /**
  * A system prompt an organization's admins write to steer the work agents do

@@ -1,7 +1,7 @@
 import { and, eq, isNotNull, lte, or, sql } from "drizzle-orm"
 import { normalizeDenTypeId } from "@saas/shared/utils/typeid"
 import type { FeatureDatabase } from "./organization-features"
-import { SandboxOrganizationTable } from "./schema/sandbox-organizations"
+import { SandboxOrganizationTable } from "./schema"
 
 /**
  * Whether the organization is a sandbox that was closed or whose time ran out.

@@ -11,7 +11,7 @@ import {
   GATEWAY_ROLLUP_GRANULARITIES,
   GATEWAY_USAGE_SOURCES,
 } from "@saas/shared/types/den/gateway"
-import { compatJsonColumn, denTypeIdColumn, encryptedTextColumn, timestamps } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedTextColumn, timestamps } from "../../columns"
 import {
   GatewayCredentialSetTable,
   GatewayKeyTable,
@@ -20,13 +20,12 @@ import {
   GatewayProviderCredentialTable,
   GatewayProviderTable,
 } from "./inference-providers"
-import { MemberTable, OrganizationTable } from "./org"
+import { MemberTable, OrganizationTable } from "../organization/org"
 
 export const InferenceKeyStatus = ["active", "revoked"] as const
 export const InferenceOrgUpstreamProviderKeyStatus = ["active", "revoked"] as const
 
-export const InferenceKeyTable = pgTable(
-  "inference_keys",
+export const InferenceKeyTable = pgTable("inference_key",
   {
     id: denTypeIdColumn("inferenceKey", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -47,8 +46,7 @@ export const InferenceKeyTable = pgTable(
   ],
 )
 
-export const InferenceOrgLimitPolicyTable = pgTable(
-  "inference_org_limit_policies",
+export const InferenceOrgLimitPolicyTable = pgTable("inference_org_limit_policy",
   {
     id: denTypeIdColumn("inferenceOrgLimitPolicy", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -67,8 +65,7 @@ export const InferenceOrgLimitPolicyTable = pgTable(
   ],
 )
 
-export const InferenceOrgUsageBucketTable = pgTable(
-  "inference_org_usage_buckets",
+export const InferenceOrgUsageBucketTable = pgTable("inference_org_usage_bucket",
   {
     id: denTypeIdColumn("inferenceOrgUsageBucket", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -93,8 +90,7 @@ export const InferenceOrgUsageBucketTable = pgTable(
   ],
 )
 
-export const InferenceOrgUpstreamProviderKeyTable = pgTable(
-  "inference_org_upstream_provider_keys",
+export const InferenceOrgUpstreamProviderKeyTable = pgTable("inference_org_upstream_provider_key",
   {
     id: denTypeIdColumn("inferenceOrgProviderKey", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -117,8 +113,7 @@ export const InferenceOrgUpstreamProviderKeyTable = pgTable(
   ],
 )
 
-export const InferenceUsageLedgerEntryTable = pgTable(
-  "inference_usage_ledger_entries",
+export const InferenceUsageLedgerEntryTable = pgTable("inference_usage_ledger_entry",
   {
     id: denTypeIdColumn("inferenceUsageLedgerEntry", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -157,8 +152,7 @@ export const InferenceUsageLedgerEntryTable = pgTable(
   ],
 )
 
-export const InferenceUsageLedgerBucketChargeTable = pgTable(
-  "inference_usage_ledger_bucket_charges",
+export const InferenceUsageLedgerBucketChargeTable = pgTable("inference_usage_ledger_bucket_charge",
   {
     id: denTypeIdColumn("inferenceUsageLedgerBucketCharge", "id").notNull().primaryKey(),
     ledger_entry_id: denTypeIdColumn("inferenceUsageLedgerEntry", "ledger_entry_id").notNull(),
@@ -175,8 +169,7 @@ export const InferenceUsageLedgerBucketChargeTable = pgTable(
   ],
 )
 
-export const GatewayRequestLogTable = pgTable(
-  "gateway_request_logs",
+export const GatewayRequestLogTable = pgTable("gateway_request_log",
   {
     id: denTypeIdColumn("inferenceRequestLog", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),
@@ -238,8 +231,7 @@ export const GatewayRollupLockTable = pgTable("gateway_rollup_lock", {
   id: integer("id").notNull().primaryKey(),
 })
 
-export const GatewayUsageRollupTable = pgTable(
-  "gateway_usage_rollups",
+export const GatewayUsageRollupTable = pgTable("gateway_usage_rollup",
   {
     id: denTypeIdColumn("inferenceUsageRollup", "id").notNull().primaryKey(),
     granularity: text("granularity", { enum: GATEWAY_ROLLUP_GRANULARITIES }).notNull(),
@@ -455,7 +447,7 @@ export const gatewayUsageRollupRelations = relations(GatewayUsageRollupTable, ({
 
 const freeAccountingWindows = ["weekly", "daily", "monthly"] as const
 
-export const AnonymousInferenceUsageBucketTable = pgTable("anonymous_inference_usage_buckets", {
+export const AnonymousInferenceUsageBucketTable = pgTable("anonymous_inference_usage_bucket", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   scope: text("scope", { enum: ["installation", "global"] }).notNull(),
   identity_hash: varchar("identity_hash", { length: 64 }).notNull(),
@@ -482,14 +474,14 @@ export const AnonymousInferenceUsageTable = pgTable("anonymous_inference_usage",
   index("anonymous_inference_usage_principal_created").on(table.principal_hash, table.created_at)])
 
 /** Daily count of new machines per IP. */
-export const AnonymousInferenceRateBucketTable = pgTable("anonymous_inference_rate_buckets", {
+export const AnonymousInferenceRateBucketTable = pgTable("anonymous_inference_rate_bucket", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   used_amount: integer("used_amount").notNull().default(0),
   expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
 }, (table) => [index("anonymous_inference_rate_expiry").on(table.expires_at)])
 
 /** Each guest machine's time with the app open, credited from signed heartbeats; the guest allowance grows with it. */
-export const AnonymousInferenceIdentityTable = pgTable("anonymous_inference_identities", {
+export const AnonymousInferenceIdentityTable = pgTable("anonymous_inference_identity", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   first_seen_at: timestamp("first_seen_at", { precision: 3 }).notNull(),
   last_seen_at: timestamp("last_seen_at", { precision: 3 }).notNull(),
@@ -497,7 +489,7 @@ export const AnonymousInferenceIdentityTable = pgTable("anonymous_inference_iden
 })
 
 /** Desktop proof signatures already seen, so a signed proof cannot be replayed. */
-export const DesktopFreeProofNonceTable = pgTable("desktop_free_proof_nonces", {
+export const DesktopFreeProofNonceTable = pgTable("desktop_free_proof_nonce", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   expires_at: timestamp("expires_at", { precision: 3 }).notNull(),
 }, (table) => [index("desktop_free_proof_nonce_expiry").on(table.expires_at)])
@@ -540,7 +532,7 @@ export const FreeAutoSafetyPauseTable = pgTable("free_auto_safety_pause", {
   updated_at: timestamps.updated_at,
 })
 
-export const InferenceFreeUsageBucketTable = pgTable("inference_free_usage_buckets", {
+export const InferenceFreeUsageBucketTable = pgTable("inference_free_usage_bucket", {
   id: varchar("id", { length: 64 }).notNull().primaryKey(),
   identity_hash: varchar("identity_hash", { length: 64 }).notNull(),
   window_start_at: timestamp("window_start_at", { precision: 3 }).notNull(),

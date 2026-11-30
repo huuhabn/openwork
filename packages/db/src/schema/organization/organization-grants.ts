@@ -1,6 +1,6 @@
 import { bigint, index, pgTable, primaryKey, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
 import { ORGANIZATION_BENEFITS, ORGANIZATION_GRANT_TYPES } from "@saas/shared/types/den/organization-grants"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 export const OrganizationBenefitSettingTable = pgTable("organization_benefit_setting", {
   organizationId: denTypeIdColumn("organization", "organization_id").notNull(),

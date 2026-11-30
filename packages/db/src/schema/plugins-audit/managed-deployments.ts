@@ -1,10 +1,10 @@
 import { index, integer, json, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 
 /**
  * An OpenWork installation in a customer's own cloud account. Provider-neutral:
  * cloud-specific target fields (AWS account, Azure subscription, GCP project)
- * live in `target`, validated by @openwork/managed-deployments on every read.
+ * live in `target`, validated by @saas/managed-deployments on every read.
  */
 export const ManagedDeploymentTable = pgTable("managed_deployment", {
   id: varchar("id", { length: 36 }).notNull().primaryKey(),

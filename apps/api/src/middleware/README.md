@@ -45,7 +45,7 @@ Every route registers exactly one access marker (deny by default):
 
 - `orgMemberRoute()`: any active member of the organization.
 - `orgPermissionRoute(key)`: the member must hold permission `key` from the catalog in
-  `@openwork/types/den/permissions`. Sensitive keys also require a recent sign-in.
+  `@saas/types/den/permissions`. Sensitive keys also require a recent sign-in.
   With the `permissions` feature off, admins hold every key and members none.
 - `orgRoleRoute(["owner"])`: owner-only actions (delete organization, transfer ownership).
 - `requireOrgPermission(key)`: not a marker. Same check as `orgPermissionRoute`, for routes

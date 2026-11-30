@@ -1,6 +1,6 @@
 import { relations } from "drizzle-orm"
 import { boolean, index, integer, pgTable, text, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn, timestamps } from "../columns"
+import { denTypeIdColumn, timestamps } from "../../columns"
 import { MemberTable, OrganizationTable } from "./org"
 
 export const OrgSubscriptionType = ["inference", "seat", "web", "enterprise"] as const
@@ -16,8 +16,7 @@ export const OrgSubscriptionStatus = [
   "expired",
 ] as const
 
-export const OrgSubscriptionTable = pgTable(
-  "org_subscriptions",
+export const OrgSubscriptionTable = pgTable("org_subscription",
   {
     id: denTypeIdColumn("orgSubscription", "id").notNull().primaryKey(),
     organization_id: denTypeIdColumn("organization", "organization_id").notNull(),

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { after, test } from "node:test"
-import { automationRevisionDigest } from "@openwork/automations"
+import { automationRevisionDigest } from "@saas/shared/types/automations"
 import { AUTOMATION_CLOUD_DEFAULT_MODEL, automationDetailSchema, automationListSchema, automationRunReceiptSchema } from "@saas/shared/types/automations"
 import {
   personalAgentDetailSchema,

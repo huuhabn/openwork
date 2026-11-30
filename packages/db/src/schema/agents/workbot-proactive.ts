@@ -1,5 +1,5 @@
 import { index, integer, pgTable, primaryKey, timestamp, varchar } from "drizzle-orm/pg-core"
-import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn } from "../columns"
+import { compatJsonColumn, denTypeIdColumn, encryptedMediumTextColumn } from "../../columns"
 
 /** A member's own choices for their agent, within what the organization allows. */
 export type AgentInstanceOverrides = {

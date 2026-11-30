@@ -1,5 +1,5 @@
 import { integer, pgTable, timestamp, uniqueIndex, varchar } from "drizzle-orm/pg-core"
-import { denTypeIdColumn } from "../columns"
+import { denTypeIdColumn } from "../../columns"
 
 /**
  * A try-it-out organization created by a platform admin. The organization itself is an ordinary organization;

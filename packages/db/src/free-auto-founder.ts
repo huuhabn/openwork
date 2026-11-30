@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm"
 import type { createDenDb } from "./client"
-import { FreeAutoOrgFounderTable } from "./schema/inference"
+import { FreeAutoOrgFounderTable } from "./schema"
 
 type Db = ReturnType<typeof createDenDb>["db"]
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0]

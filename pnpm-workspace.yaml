@@ -17,6 +17,15 @@ catalog:
 linkWorkspacePackages: true
 preferWorkspacePackages: true
 dedupePeerDependents: true
+peerDependencyRules:
+  allowedVersions:
+    better-call: "1.3.7"
+    effect: "4.0.6"
+    "@standard-community/standard-json": "0.3.7"
+  ignoreMissing:
+    - better-call
+    - effect
+    - "@standard-community/standard-json"
 publicHoistPattern:
   - "*@better-auth*"
 onlyBuiltDependencies:
