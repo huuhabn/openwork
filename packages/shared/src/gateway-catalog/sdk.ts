@@ -1,9 +1,3 @@
-/**
- * The provider SDK packages AI Gateway can proxy, keyed by the models.dev `npm`
- * package, and the protocol family each one speaks. Den API (create-time
- * checks), Den Web (provider picker) and the Gateway (routing) all read this one
- * table. A package missing here is rejected as `unsupported_provider`.
- */
 export type ProtocolFamily =
   | "anthropic"
   | "openai"

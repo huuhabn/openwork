@@ -1,6 +1,5 @@
 import { liteLlmEntraScope, liteLlmOidcSettings } from "@saas/shared/gateway-catalog/litellm"
 
-/** Only pass env names from the trusted catalog, never request bodies or stored custom config. */
 export function inferenceCredentialEnvNames(trustedEnvNames: readonly string[]): string[] {
   const ranked = [...new Set(trustedEnvNames)].flatMap((name) => {
     if (!/^[A-Z][A-Z0-9_]*$/.test(name)

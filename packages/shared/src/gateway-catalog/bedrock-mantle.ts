@@ -1,12 +1,3 @@
-/**
- * Amazon Bedrock Mantle (the OpenAI-compatible Bedrock endpoint) models are
- * listed by models.dev under `amazon-bedrock` with a model-level
- * `@ai-sdk/amazon-bedrock/mantle` SDK override. The gateway routes one SDK per
- * provider, so Den and the gateway both derive a separate
- * `amazon-bedrock-mantle` provider from those models with this one function.
- * A real upstream `amazon-bedrock-mantle` entry always wins over the derivation.
- */
-
 export const BEDROCK_PROVIDER_ID = "amazon-bedrock"
 export const BEDROCK_MANTLE_PROVIDER_ID = "amazon-bedrock-mantle"
 export const BEDROCK_MANTLE_NPM = "@ai-sdk/amazon-bedrock/mantle"

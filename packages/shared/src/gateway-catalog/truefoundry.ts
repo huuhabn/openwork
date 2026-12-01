@@ -1,16 +1,3 @@
-/**
- * TrueFoundry is a customer-run AI gateway, not a models.dev provider. Den and
- * the gateway both see one synthetic `truefoundry` catalog provider with no
- * models: each organization's models come from syncing its own TrueFoundry
- * tenant, and the upstream URL always comes from the provider's
- * `settings.upstreamBaseUrl` (the tenant's OpenAI-compatible `/api/llm` base).
- *
- * Every person calls TrueFoundry with their own personal access token, which
- * OpenWork creates with the organization's TrueFoundry admin key. TrueFoundry
- * budgets and logs those tokens; OpenWork prices and limits them only when the
- * provider tracks usage costs in OpenWork, for models with public pricing.
- */
-
 export const TRUEFOUNDRY_PROVIDER_ID = "truefoundry"
 export const TRUEFOUNDRY_PROVIDER_NAME = "TrueFoundry"
 export const TRUEFOUNDRY_NPM = "@ai-sdk/openai-compatible"

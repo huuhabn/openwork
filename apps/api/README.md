@@ -1,4 +1,4 @@
-# Den API
+# Saas API
 
 Hono-based Den control plane implementation (`den-api`, formerly `den-controller`).
 
