@@ -1,3 +1,4 @@
+import "../src/load-env.js"
 import { createDenDb, type DenDbMode } from "@saas/db"
 import { and, asc, eq, isNull, sql } from "@saas/db/drizzle"
 import {

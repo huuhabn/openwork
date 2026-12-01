@@ -32,6 +32,7 @@ import { DenEmailSendError, sendEmail } from "../../utils/email/send-email.js"
 import { findSsoAccessBlock, listMemberSsoSignIns, ssoRequiredErrorBody, ssoSignInUrl } from "../../organization-sso-access.js"
 import { registerMeActivationRoutes } from "./activation.js"
 import { registerMeFeatureIntroRoutes } from "./feature-intros.js"
+import { registerMeLibraryRoutes } from "./library.js"
 import { registerMePersonalSkillsRoutes } from "./personal-skills.js"
 
 const describeDesktopRoute = (options: DescribeRouteOptions & { "x-mcp": false }) => describeRoute(options)
@@ -207,6 +208,7 @@ async function checkDownloadLinkRateLimit(userId: string, now: number) {
 export function registerMeRoutes<T extends { Variables: AuthContextVariables & Partial<UserOrganizationsContext> & Partial<OrganizationContextVariables> }>(app: Hono<T>) {
   registerMeActivationRoutes(app)
   registerMeFeatureIntroRoutes(app)
+  registerMeLibraryRoutes(app)
   registerMePersonalSkillsRoutes(app)
 
   app.get(

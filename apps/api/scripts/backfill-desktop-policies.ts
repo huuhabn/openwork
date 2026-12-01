@@ -1,3 +1,4 @@
+import "../src/load-env.js"
 import { and, asc, eq, isNull } from "@saas/db/drizzle"
 import { DesktopPolicyTable, MemberTable, OrganizationTable } from "@saas/db/schema"
 import { createDenTypeId } from "@saas/shared/utils/typeid"

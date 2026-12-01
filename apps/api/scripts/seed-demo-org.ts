@@ -1,3 +1,4 @@
+import "../src/load-env.js"
 import { and, eq, inArray } from "@saas/db/drizzle"
 import {
   AuthUserTable,

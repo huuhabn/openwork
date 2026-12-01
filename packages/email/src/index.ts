@@ -1,3 +1,5 @@
+export { resolveEmailConfigFromEnv } from "./env.js"
+export { loadEmailEnv } from "./load-env.js"
 export {
   EmailSendError,
   sendEmail,

@@ -1,6 +1,7 @@
 import { render } from "@react-email/render"
 import nodemailer from "nodemailer"
 import { Resend } from "resend"
+import { resolveEmailConfigFromEnv } from "./env.js"
 import { emailReplyTo, emailSubjects, type EmailTemplate, type EmailTemplateProps, renderEmailTemplate } from "./templates/index.js"
 
 export type EmailProvider = "dev" | "resend" | "nodemailer"
@@ -58,7 +59,7 @@ export type SendEmailInput<Template extends EmailTemplate = EmailTemplate> = {
   to: string
   template: Template
   props: EmailTemplateProps[Template]
-  config: EmailSendConfig
+  config?: EmailSendConfig
   subject?: string
   headers?: Record<string, string>
 }
@@ -69,9 +70,10 @@ export async function sendEmail<Template extends EmailTemplate>(input: SendEmail
     return
   }
 
+  const config = input.config ?? resolveEmailConfigFromEnv()
   const subject = input.subject ?? emailSubjects[input.template](input.props)
   const replyTo = emailReplyTo[input.template](input.props)?.trim() || undefined
-  const provider = getEmailProvider(input.config)
+  const provider = getEmailProvider(config)
 
   if (provider === "dev") {
     console.info(`[email] dev email payload for ${to}: ${JSON.stringify({ template: input.template, subject, replyTo, props: input.props })}`)
@@ -85,11 +87,11 @@ export async function sendEmail<Template extends EmailTemplate>(input: SendEmail
   ])
 
   if (provider === "resend") {
-    await sendViaResend({ to, subject, replyTo, html, text, headers: input.headers, template: input.template, config: input.config })
+    await sendViaResend({ to, subject, replyTo, html, text, headers: input.headers, template: input.template, config })
     return
   }
 
-  await sendViaNodemailer({ to, subject, replyTo, html, text, headers: input.headers, template: input.template, config: input.config })
+  await sendViaNodemailer({ to, subject, replyTo, html, text, headers: input.headers, template: input.template, config })
 }
 
 function getEmailProvider(config: EmailSendConfig): EmailProvider {

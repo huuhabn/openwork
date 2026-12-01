@@ -1,3 +1,4 @@
+import "../src/load-env.js"
 import { pathToFileURL } from "node:url"
 import type { AuditDatabase } from "@saas/db/audit-log"
 import { AUDIT_PILOT_HELP, AuditPilotError, initializeAuditPilot, parsePilotArgs, pilotConfigSummary, previewPilotRetention, type PilotFlags } from "../src/audit/pilot-policy.js"

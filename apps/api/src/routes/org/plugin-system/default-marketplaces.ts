@@ -12,17 +12,11 @@ export const RETIRED_STARTER_MARKETPLACE_DESCRIPTION = "Starter marketplace for 
 export const RETIRED_STARTER_MARKETPLACE_LOGO_URL = "https://cdn.simpleicons.org/anthropic"
 export const RETIRED_STARTER_PLUGIN_NAMES = [
   "Productivity",
-  "Enterprise Search",
   "Sales",
   "Customer Support",
   "Product Management",
   "Marketing",
-  "Legal",
   "Finance",
-  "Data",
-  "Engineering",
-  "Design",
-  "Operations",
   "Human Resources",
   "PDF Viewer",
 ] as const

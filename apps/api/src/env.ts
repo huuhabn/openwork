@@ -1,3 +1,4 @@
+import "./load-env.js"
 import os from "node:os"
 import { readFileSync } from "node:fs"
 import path from "node:path"
@@ -741,13 +742,17 @@ export const env = {
   resend: {
     apiKey: optionalString(parsed.RESEND_API_KEY),
   },
-  smtp: {
-    host: optionalString(parsed.SMTP_HOST),
-    port: Number(parsed.SMTP_PORT ?? "587"),
-    user: optionalString(parsed.SMTP_USER),
-    pass: optionalString(parsed.SMTP_PASS),
-    secure: (parsed.SMTP_SECURE ?? "false").toLowerCase() === "true",
-  },
+  smtp: (() => {
+    const port = Number(optionalString(parsed.SMTP_PORT) ?? "587")
+    const secure = optionalString(parsed.SMTP_SECURE)
+    return {
+      host: optionalString(parsed.SMTP_HOST),
+      port,
+      user: optionalString(parsed.SMTP_USER),
+      pass: optionalString(parsed.SMTP_PASS),
+      secure: secure ? secure.toLowerCase() === "true" : port === 465,
+    }
+  })(),
   loops: {
     apiKey: optionalString(parsed.LOOPS_API_KEY),
     marketingEnabled: parsed.LOOPS_MARKETING_ENABLED?.trim() === "1",

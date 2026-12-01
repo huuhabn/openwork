@@ -37,8 +37,6 @@ apps/desktop/server/
 .env
 .env.*
 !.env.example
-# Committed local-dev defaults (throwaway secrets) loaded by scripts/dev-local.mjs.
-!.env.dev
 
 # Bun build artifacts
 *.bun-build

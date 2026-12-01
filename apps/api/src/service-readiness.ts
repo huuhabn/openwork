@@ -209,8 +209,9 @@ export function emailReadiness(source: Environment): Fact {
   if (present("SMTP_HOST")) {
     const missing = ["EMAIL_FROM", ...(present("SMTP_USER") ? ["SMTP_PASS"] : []), ...(present("SMTP_PASS") ? ["SMTP_USER"] : [])].filter((name) => !present(name))
     if (missing.length) return fact("misconfigured", "missing_configuration", false, missing, notes)
-    const port = source.SMTP_PORT ?? "587"
-    if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || (source.SMTP_SECURE !== undefined && !/^(true|false)$/i.test(source.SMTP_SECURE))) return fact("misconfigured", "invalid_configuration", false, [], notes)
+    const port = source.SMTP_PORT?.trim() || "587"
+    const secure = source.SMTP_SECURE?.trim() || undefined
+    if (!/^\d+$/.test(port) || Number(port) < 1 || Number(port) > 65535 || (secure !== undefined && !/^(true|false)$/i.test(secure))) return fact("misconfigured", "invalid_configuration", false, [], notes)
     return fact("unknown", "not_checked", true, [], notes)
   }
   if (present("RESEND_API_KEY")) return present("EMAIL_FROM") ? fact("unknown", "not_checked", true, [], notes) : fact("misconfigured", "missing_configuration", false, ["EMAIL_FROM"], notes)

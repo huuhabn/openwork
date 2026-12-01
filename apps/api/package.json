@@ -6,12 +6,12 @@
   },
   "type": "module",
   "scripts": {
-    "dev": "OPENWORK_DEV_MODE=1 NODE_OPTIONS=\"${NODE_OPTIONS:-} --conditions=development\" tsx watch src/main.ts",
-    "dev:local": "OPENWORK_DEV_MODE=1 NODE_OPTIONS=\"${NODE_OPTIONS:-} --conditions=development\" PORT=${DEN_API_PORT:-8790} tsx watch src/main.ts",
+    "dev": "tsx watch --conditions=development src/main.ts",
+    "dev:local": "tsx watch --conditions=development src/main.ts",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "start": "node dist/main.js",
-    "seed:demo-org": "pnpm --filter @saas/db build && OPENWORK_DEV_MODE=${OPENWORK_DEV_MODE:-1} DEN_ORG_MODE=${DEN_ORG_MODE:-multi_org} DEN_SINGLE_ORG_ALLOW_PUBLIC_SIGNUP=${DEN_SINGLE_ORG_ALLOW_PUBLIC_SIGNUP:-1} DATABASE_URL=${DATABASE_URL:-postgresql://huuha@127.0.0.1:5432/openwork_den} DEN_DB_ENCRYPTION_KEY=${DEN_DB_ENCRYPTION_KEY:-local-dev-db-encryption-key-please-change-1234567890} BETTER_AUTH_SECRET=${BETTER_AUTH_SECRET:-local-dev-secret-not-for-production-use!!} BETTER_AUTH_URL=${BETTER_AUTH_URL:-http://localhost:${DEN_WEB_PORT:-3005}} tsx --conditions=development scripts/seed-demo-org.ts"
+    "seed:demo-org": "pnpm --filter @saas/db build && tsx --conditions=development scripts/seed-demo-org.ts"
   },
   "dependencies": {
     "@better-auth/api-key": "1.7.7",

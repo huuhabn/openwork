@@ -74,8 +74,8 @@ export function windowMetricsSelection() {
   return {
     activeMembers: sql<number>`count(distinct ${TelemetryEventTable.member_id})`,
     sessions: sql<number>`count(distinct ${TelemetryEventTable.session_id})`,
-    tasksCompleted: sql<number>`coalesce(sum(${TelemetryEventTable.event_type} = 'task.completed'), 0)`,
-    tasksFailed: sql<number>`coalesce(sum(${TelemetryEventTable.event_type} = 'task.failed'), 0)`,
+    tasksCompleted: sql<number>`coalesce(sum(case when ${TelemetryEventTable.event_type} = 'task.completed' then 1 else 0 end), 0)`,
+    tasksFailed: sql<number>`coalesce(sum(case when ${TelemetryEventTable.event_type} = 'task.failed' then 1 else 0 end), 0)`,
     avgTaskDurationMs: sql<number | null>`avg(case when ${TelemetryEventTable.event_type} = 'task.completed' then ${TelemetryEventTable.duration_ms} end)`,
   }
 }
@@ -162,8 +162,11 @@ function bucketIndexExpression(
   bucketCount: number,
   eventTimestamp: SQL | SQL.Aliased | typeof TelemetryEventTable.event_timestamp,
 ): SQL<number> {
-  const startParam = sql.param(start, TelemetryEventTable.event_timestamp)
-  const elapsedSeconds = sql`EXTRACT(EPOCH FROM (${eventTimestamp} - ${startParam}))`
+  const startEpochSeconds = start.getTime() / 1000
+  if (!Number.isFinite(startEpochSeconds)) {
+    throw new Error("Invalid telemetry bucket start timestamp")
+  }
+  const elapsedSeconds = sql`(EXTRACT(EPOCH FROM ${eventTimestamp}) - ${sql.raw(String(startEpochSeconds))})`
   return sql<number>`LEAST(FLOOR(${elapsedSeconds} / ${sql.raw(String(bucketSeconds))}), ${sql.raw(String(bucketCount - 1))})`
 }
 
@@ -232,8 +235,8 @@ function bucketActivitySelection(windowEvents: ReturnType<typeof selectWindowEve
   return {
     activeMembers: sql<number>`count(distinct ${windowEvents.memberId})`,
     sessions: sql<number>`count(distinct ${windowEvents.sessionId})`,
-    tasksCompleted: sql<number>`coalesce(sum(${windowEvents.eventType} = 'task.completed'), 0)`,
-    tasksFailed: sql<number>`coalesce(sum(${windowEvents.eventType} = 'task.failed'), 0)`,
+    tasksCompleted: sql<number>`coalesce(sum(case when ${windowEvents.eventType} = 'task.completed' then 1 else 0 end), 0)`,
+    tasksFailed: sql<number>`coalesce(sum(case when ${windowEvents.eventType} = 'task.failed' then 1 else 0 end), 0)`,
   }
 }
 

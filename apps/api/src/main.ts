@@ -1,3 +1,5 @@
+import "./load-env.js"
+
 const DEVELOPMENT_CONDITIONS_REEXEC = "OPENWORK_DEN_DEVELOPMENT_CONDITIONS_REEXEC"
 
 export {}

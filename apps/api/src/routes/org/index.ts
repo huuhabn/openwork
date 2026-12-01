@@ -11,6 +11,7 @@ import type { OrgRouteVariables } from "./shared.js"
 import { registerOrgCoreRoutes } from "./core.js"
 import { registerDeleteOrganizationRoutes } from "./delete-organization.js"
 import { registerOrgFeatureUsageRoutes } from "./feature-usage.js"
+import { registerOrgInferenceProviderRoutes } from "./inference-providers.js"
 import { registerOrgInvitationRoutes } from "./invitations.js"
 import { registerOrgMemberRoutes } from "./members.js"
 import { registerOrgPermissionRoutes } from "./permissions.js"
@@ -49,6 +50,7 @@ export function registerOrgRoutes<T extends { Variables: OrgRouteVariables & Req
   registerOrgCoreRoutes(app)
   registerOrgActivityRoutes(app)
   registerOrgFeatureUsageRoutes(app)
+  registerOrgInferenceProviderRoutes(app)
   registerDeleteOrganizationRoutes(app)
   registerOrgApiKeyRoutes(app)
   registerOrgAuditRoutes(app)
